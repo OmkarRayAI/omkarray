@@ -11,1619 +11,678 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Omkar Ray</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="color-scheme" content="light">
+  <title>Omkar Ray, AI Product Manager</title>
+  <meta name="description" content="Omkar Ray builds AI products: Compound, an AI research analyst for Indian stocks; Eval Factory, which turns agent failures into tests; and field guides that explain AI in plain words.">
+  <meta property="og:title" content="Omkar Ray, AI Product Manager">
+  <meta property="og:description" content="I build AI products: research agents, eval systems, and guides that explain AI in plain words.">
+  <meta property="og:url" content="https://omkarray.com/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=Space+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f8f8f5; --ink: #161615; --muted: #5c5c57; --rule: #e3e2dc; --line: #cfcdc5;
+      --accent: #2563a8; --accent-dark: #1d4f88; --accent-soft: #e8eef6;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "Nunito Sans", system-ui, sans-serif;
+      --mono: "Space Mono", ui-monospace, monospace;
+      --s-display: clamp(48px, 7.4vw, 112px);
+      --s-title: clamp(28px, 3vw, 44px);
+      --s-body: 17px; --s-meta: 12px;
+      --gutter: clamp(20px, 5vw, 64px);
+      --section: clamp(96px, 13vw, 168px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    body { background: var(--page); color: var(--ink); font: 400 var(--s-body)/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; }
+    img { display: block; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
+    .meta { font: 400 var(--s-meta)/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+    .muted { color: var(--muted); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; font: 600 15px/1 var(--sans); padding: 14px 22px; border-radius: 999px; border: 1px solid var(--ink); transition: background .2s, color .2s, border-color .2s, transform .2s; cursor: pointer; background: transparent; color: var(--ink); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .btn-secondary:hover { background: var(--ink); color: var(--page); }
+
+    /* top bar */
+    .bar { position: fixed; inset: 0 0 auto 0; z-index: 30; transition: background .25s, border-color .25s; border-bottom: 1px solid transparent; }
+    .bar.scrolled { background: var(--page); border-bottom-color: var(--rule); }
+    .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { font: 700 var(--s-body)/1 var(--sans); }
+    .nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 30px); }
+    .nav a { font: 400 var(--s-meta)/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 6px 0; border-bottom: 1px solid transparent; }
+    .nav a:hover { color: var(--ink); }
+    .nav a[aria-current="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ===== hero: the 3D carousel stage ===== */
+    .hero { position: relative; min-height: 100svh; padding-top: clamp(92px, 11vh, 128px); background:
+      radial-gradient(120% 80% at 50% 62%, #ffffff 0%, #f6f6f3 45%, #e7e7e2 100%); overflow: hidden; }
+    .hero::after { /* film grain: keeps the big gradient from banding */
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+    .intro { position: relative; z-index: 2; text-align: center; }
+    .intro .meta { color: var(--accent); }
+    .intro h1 { font: 500 clamp(40px, 5.2vw, 80px)/1 var(--serif); letter-spacing: -.03em; margin: 14px auto 0; max-width: 22ch; }
+    .intro h1 em { color: var(--accent); }
+    .intro p { max-width: 36em; margin: 16px auto 0; color: var(--muted); }
+
+    .stage { position: relative; height: clamp(280px, 44vh, 440px); margin-top: clamp(4px, 1vh, 16px); perspective: 1400px; perspective-origin: 50% 40%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+    .stage.dragging { cursor: grabbing; }
+    .ring { position: absolute; inset: 0; transform-style: preserve-3d; }
+    .card { position: absolute; left: 50%; top: 50%; width: var(--cw); aspect-ratio: 16 / 10; margin-left: calc(var(--cw) / -2); margin-top: calc(var(--cw) * -0.3125);
+      border-radius: 14px; overflow: hidden; background: #fff; will-change: transform, opacity;
+      box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 30px 60px -20px rgba(22,22,21,.28), 0 10px 20px -12px rgba(22,22,21,.18); }
+    .card img { width: 100%; height: 100%; object-fit: cover; object-position: top left; pointer-events: none; }
+    .card::after { /* sheen: shows the card's angle as it turns */
+      content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,var(--sheen, 0)) 52%, rgba(255,255,255,0) 64%); pointer-events: none; }
+    .floor { position: absolute; left: 50%; bottom: 2%; width: min(980px, 90vw); height: 60px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(22,22,21,.16), rgba(22,22,21,0)); filter: blur(6px); }
+
+    .caption { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 24px; padding: 4px 0 36px; }
+    .cap-text { grid-column: 2; text-align: center; max-width: 34em; min-height: 150px; }
+    .cap-title { font: 500 var(--s-title)/1.1 var(--serif); letter-spacing: -.015em; margin-top: 6px; }
+    .cap-line { color: var(--muted); margin-top: 6px; }
+    .cap-text .btn { margin-top: 14px; }
+    .ctrl { display: flex; align-items: center; gap: 10px; }
+    .ctrl.left { justify-content: flex-start; }
+    .ctrl.right { justify-content: flex-end; }
+    .round { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.7); font: 400 18px/1 var(--sans); cursor: pointer; color: var(--ink); transition: border-color .2s, background .2s; }
+    .round:hover { border-color: var(--ink); background: #fff; }
+    .fade { transition: opacity .25s ease, transform .25s ease; }
+    .fade.out { opacity: 0; transform: translateY(6px); }
+
+    /* ===== sections ===== */
+    section { padding: var(--section) 0 0; }
+    .kicker { display: flex; align-items: baseline; gap: 14px; margin-bottom: 28px; }
+    .kicker h2 { font: 500 var(--s-title)/1.05 var(--serif); letter-spacing: -.015em; }
+
+    /* product features */
+    .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding: clamp(40px, 6vw, 80px) 0; border-top: 1px solid var(--rule); }
+    .feature.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .feature.flip .f-text { order: 2; }
+    .f-name { font: 500 var(--s-display)/.95 var(--serif); letter-spacing: -.03em; margin: 12px 0 18px; font-size: clamp(48px, 6vw, 88px); }
+    .f-lede { font-size: 20px; line-height: 1.45; }
+    .facts { margin-top: 26px; border-top: 1px solid var(--rule); }
+    .facts li { display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--rule); color: var(--muted); }
+    .facts li .meta { padding-top: 4px; color: var(--accent); }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .tag { font: 400 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px; }
+    .shots { position: relative; perspective: 1600px; aspect-ratio: 16 / 11; }
+    .shot { position: absolute; width: 86%; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #fff;
+      box-shadow: 0 40px 80px -30px rgba(22,22,21,.35), 0 12px 24px -16px rgba(22,22,21,.2); transition: transform .5s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+    .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+    .shot.back { right: 0; top: 0; transform: rotateY(-14deg) rotateX(6deg) translateZ(-120px); filter: saturate(.9); }
+    .shot.front { left: 0; bottom: 0; transform: rotateY(-14deg) rotateX(6deg) translateZ(0); }
+    .flip .shot.back { left: 0; right: auto; transform: rotateY(14deg) rotateX(6deg) translateZ(-120px); }
+    .flip .shot.front { left: auto; right: 0; transform: rotateY(14deg) rotateX(6deg); }
+    .shots-note { margin-top: 14px; }
+
+    /* day job */
+    .numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); padding: 40px 0 56px; border-top: 1px solid var(--rule); }
+    .num { font: 500 clamp(56px, 7vw, 104px)/1 var(--serif); letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
+    .num small { font-size: .45em; color: var(--muted); margin-left: .1em; }
+    .num-label { margin-top: 12px; max-width: 22em; }
+    .jobs li { display: grid; grid-template-columns: 150px 200px 1fr; gap: 20px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--rule); }
+    .job-org { font-weight: 700; }
+
+    /* writing shelf */
+    .shelf { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(260px, 28vw, 360px); gap: 24px; overflow-x: auto; padding: 8px var(--gutter) 28px; margin: 0 calc(var(--gutter) * -1); scroll-snap-type: x mandatory; scrollbar-width: thin; cursor: grab; }
+    .shelf.dragging { cursor: grabbing; scroll-snap-type: none; }
+    .shelf-item { scroll-snap-align: start; }
+    .shelf-img { display: block; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: #fff; margin-bottom: 14px; box-shadow: 0 18px 40px -24px rgba(22,22,21,.35); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+    .shelf-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+    .shelf-item:hover .shelf-img { transform: translateY(-6px) rotateX(4deg); box-shadow: 0 30px 50px -24px rgba(22,22,21,.4); }
+    .shelf-title { display: block; font: 500 24px/1.15 var(--serif); margin-top: 4px; transition: color .2s; }
+    .shelf-item:hover .shelf-title { color: var(--accent); }
+    .all-toggle { margin-top: 8px; }
+    .all { margin-top: 28px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .chip { font: 400 var(--s-meta)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; cursor: pointer; }
+    .chip:hover { border-color: var(--ink); }
+    .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .chip-n { opacity: .6; margin-left: 4px; }
+    .post { display: grid; grid-template-columns: 110px minmax(0, 1fr) 120px; gap: 20px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+    .post-title { font-weight: 600; transition: color .2s; }
+    .post:hover .post-title { color: var(--accent); }
+    .post-kind { text-align: right; }
+    .ext { font: 400 var(--s-meta)/1 var(--mono); color: var(--muted); }
+    li[hidden], [hidden] { display: none !important; }
+
+    /* contact */
+    .contact { padding: var(--section) 0 40px; }
+    .contact h2 { font: 500 var(--s-display)/.95 var(--serif); letter-spacing: -.03em; }
+    .contact p { color: var(--muted); margin-top: 18px; max-width: 32em; }
+    .contact .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .notes { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--rule); }
+    .notes .meta { width: 100%; }
+    .notes a { border-bottom: 1px solid var(--line); }
+    .notes a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    footer { display: flex; justify-content: space-between; gap: 16px; padding: 48px 0 36px; }
+
+    @media (max-width: 900px) {
+      .feature, .feature.flip { grid-template-columns: minmax(0, 1fr); }
+      .feature.flip .f-text { order: 0; }
+      .numbers { grid-template-columns: minmax(0, 1fr); padding-bottom: 32px; }
+      .jobs li { grid-template-columns: 1fr; gap: 2px; }
+      .post { grid-template-columns: 1fr; gap: 2px; }
+      .post-kind { text-align: left; }
+      .caption { grid-template-columns: 1fr 1fr; }
+      .cap-text { grid-column: 1 / -1; grid-row: 1; }
+      .ctrl.left { grid-row: 2; }
+      .ctrl.right { grid-row: 2; }
+    }
+    @media (max-width: 560px) {
+      .nav a:not(.keep) { display: none; }
+      .intro p { font-size: 16px; }
+      .stage { height: 250px; }
+      .hero { min-height: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
 </head>
 <body>
-
-  <!-- ─── Daily AI Fact ─── -->
-  <div class="fact-strip" id="factStrip">
-    <span class="fact-label">Today's fact</span>
-    <span class="fact-text" id="factText"></span>
-    <a class="fact-source" id="factSource" href="#"></a>
-    <button class="fact-close" id="factClose" type="button" aria-label="Dismiss">&times;</button>
-  </div>
-
-  <!-- ─── Hero ─── -->
-  <section class="hero">
-    <h1 class="hero-name">Omkar Ray</h1>
-    <p class="hero-bio">Curious, first principles thinker. AMA Music, Tech and Product.</p>
-    <div class="hero-links">
-      <a href="https://x.com/OmkarRay9" target="_blank" rel="noopener">X</a>
-      <a href="https://www.linkedin.com/in/omkarray/" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="https://omkarray.substack.com/" target="_blank" rel="noopener">Substack</a>
-      <a href="mailto:omkardray.mml@gmail.com">Email</a>
+  <header class="bar" id="bar">
+    <div class="wrap">
+      <a class="brand" href="#top">Omkar Ray</a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#building" class="keep">Building</a>
+        <a href="#work">Work</a>
+        <a href="#writing" class="keep">Writing</a>
+        <a href="#contact" class="keep">Contact</a>
+      </nav>
     </div>
-  </section>
+  </header>
 
-  <!-- ─── Spotify Random Song ─── -->
-  <div class="sp-float" id="spFloat">
-    <button class="sp-fab" id="spFab" type="button" aria-label="Play a random song">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
-    </button>
-    <div class="sp-player" id="spPlayer">
-      <div class="sp-player-bar">
-        <button class="sp-shuffle-btn" id="spShuffle" type="button" aria-label="Shuffle to another song">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-        </button>
-        <button class="sp-close-btn" id="spClose" type="button" aria-label="Close player">&times;</button>
-      </div>
-      <div class="sp-player-embed" id="spEmbed"></div>
-    </div>
-  </div>
-
-  <!-- ─── Floppy Section ─── -->
-  <div class="floppy-section">
-    <p class="floppy-section-label">What I write about</p>
-
-    <!-- Row 1: Deepdives · Thesis · Blogs -->
-    <div class="floppy-row">
-      <div class="floppy fade-in" data-folder="deepdives" tabindex="0" role="button" aria-expanded="false">
-        <div class="floppy-disk">
-          <svg viewBox="0 0 170 176" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="1" y="1" width="168" height="174" rx="8" fill="#E8E5D8" stroke="#D6D3C6" stroke-width="1"/>
-            <rect class="floppy-shutter" x="36" y="1" width="98" height="42" rx="3" fill="#C8C5B8"/>
-            <rect x="68" y="7" width="34" height="30" rx="2" fill="#B0ADA0"/>
-            <rect x="20" y="68" width="130" height="96" rx="4" fill="#fdf0ee" stroke="#e8c4be" stroke-width="0.5"/>
-            <line x1="30" y1="102" x2="140" y2="102" stroke="#e8c4be" stroke-width="0.4"/>
-            <line x1="30" y1="116" x2="140" y2="116" stroke="#e8c4be" stroke-width="0.4"/>
-            <line x1="30" y1="130" x2="140" y2="130" stroke="#e8c4be" stroke-width="0.4"/>
-            <line x1="30" y1="144" x2="140" y2="144" stroke="#e8c4be" stroke-width="0.4"/>
-            <text x="85" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#993025">Deepdives</text>
-            <rect x="4" y="4" width="14" height="14" rx="3" fill="#D6D3C6"/>
-          </svg>
-        </div>
-        <span class="floppy-count">19 explorations</span>
+  <main id="top">
+    <div class="hero">
+      <div class="wrap intro">
+        <p class="meta">Omkar Ray &middot; AI Product Manager</p>
+        <h1>I <em>build</em> AI products, not just roadmaps.</h1>
+        <p>Research agents, eval systems, and guides that explain AI in plain words. By day I run the AI behind 750K+ customer calls a month at ixigo.</p>
       </div>
 
-      <div class="floppy fade-in" data-folder="thesis" tabindex="0" role="button" aria-expanded="false">
-        <div class="floppy-disk">
-          <svg viewBox="0 0 170 176" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="1" y="1" width="168" height="174" rx="8" fill="#E8E5D8" stroke="#D6D3C6" stroke-width="1"/>
-            <rect class="floppy-shutter" x="36" y="1" width="98" height="42" rx="3" fill="#C8C5B8"/>
-            <rect x="68" y="7" width="34" height="30" rx="2" fill="#B0ADA0"/>
-            <rect x="20" y="68" width="130" height="96" rx="4" fill="#eef2f8" stroke="#b8c8de" stroke-width="0.5"/>
-            <line x1="30" y1="102" x2="140" y2="102" stroke="#b8c8de" stroke-width="0.4"/>
-            <line x1="30" y1="116" x2="140" y2="116" stroke="#b8c8de" stroke-width="0.4"/>
-            <line x1="30" y1="130" x2="140" y2="130" stroke="#b8c8de" stroke-width="0.4"/>
-            <line x1="30" y1="144" x2="140" y2="144" stroke="#b8c8de" stroke-width="0.4"/>
-            <text x="85" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#1a4a7a">Thesis</text>
-            <rect x="4" y="4" width="14" height="14" rx="3" fill="#D6D3C6"/>
-          </svg>
+      <div class="stage" id="stage" role="region" aria-roledescription="carousel" aria-label="Things I have built" tabindex="0">
+        <div class="floor" aria-hidden="true"></div>
+        <div class="ring" id="ring">
+      <a class="card" href="#compound" data-i="0" data-title="Compound" data-kind="Building now · AI research" data-line="An AI research analyst for Indian stocks. Every number traced to the filing it came from." aria-label="Compound: An AI research analyst for Indian stocks. Every number traced to the filing it came from.">
+        <img src="assets/previews/compound.jpg" alt="" draggable="false" >
+      </a>
+      <a class="card" href="#eval-factory" data-i="1" data-title="Eval Factory" data-kind="Building now · AI evals" data-line="Turns an AI agent&#x27;s real failures into tests, and blocks releases that make it worse." aria-label="Eval Factory: Turns an AI agent&#x27;s real failures into tests, and blocks releases that make it worse.">
+        <img src="assets/previews/ef-loop.jpg" alt="" draggable="false" >
+      </a>
+      <a class="card" href="behalf.html" data-i="2" data-title="Behalf" data-kind="Prototype · AI agents" data-line="An AI that calls customer care for you, waits on hold, and comes back with proof." aria-label="Behalf: An AI that calls customer care for you, waits on hold, and comes back with proof.">
+        <img src="assets/previews/behalf.jpg" alt="" draggable="false" >
+      </a>
+      <a class="card" href="https://github.com/OmkarRayAI/wiki-trace" target="_blank" rel="noopener" data-i="3" data-title="wiki-trace" data-kind="Open source · LLM tracing" data-line="One line of code traces every LLM request, cost and agent step, on your own servers." aria-label="wiki-trace: One line of code traces every LLM request, cost and agent step, on your own servers.">
+        <img src="assets/previews/wiki-trace.jpg" alt="" draggable="false" loading="lazy">
+      </a>
+      <a class="card" href="ai-moment-archive.html" data-i="4" data-title="The AI Moment Archive" data-kind="Interactive archive" data-line="129 fact-checked AI moments. The gap from lab to public fell from 3.4 years to 5 months." aria-label="The AI Moment Archive: 129 fact-checked AI moments. The gap from lab to public fell from 3.4 years to 5 months.">
+        <img src="assets/previews/archive.jpg" alt="" draggable="false" loading="lazy">
+      </a>
+      <a class="card" href="rl/" data-i="5" data-title="Reinforcement Learning, Page by Page" data-kind="Field guide · ML" data-line="52 pages, each with a live simulation, from a robot on a cliff to PPO and GRPO." aria-label="Reinforcement Learning, Page by Page: 52 pages, each with a live simulation, from a robot on a cliff to PPO and GRPO.">
+        <img src="assets/previews/rl.jpg" alt="" draggable="false" loading="lazy">
+      </a>
+      <a class="card" href="inference-engineering.html" data-i="6" data-title="The Craft of Making Models Run" data-kind="Field guide · Inference" data-line="How models get served fast and cheap, with diagrams and live calculators." aria-label="The Craft of Making Models Run: How models get served fast and cheap, with diagrams and live calculators.">
+        <img src="assets/previews/inference.jpg" alt="" draggable="false" loading="lazy">
+      </a>
+      <a class="card" href="loop-pm-field-guide.html" data-i="7" data-title="Eight PMs, One Loop" data-kind="Field guide · AI product" data-line="The eight PM roles at AI labs, and which slice of the model loop each one owns." aria-label="Eight PMs, One Loop: The eight PM roles at AI labs, and which slice of the model loop each one owns.">
+        <img src="assets/previews/loop.jpg" alt="" draggable="false" loading="lazy">
+      </a>
         </div>
-        <span class="floppy-count">4 theses</span>
       </div>
 
-      <div class="floppy fade-in" data-folder="blogs" tabindex="0" role="button" aria-expanded="false">
-        <div class="floppy-disk">
-          <svg viewBox="0 0 170 176" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="1" y="1" width="168" height="174" rx="8" fill="#E8E5D8" stroke="#D6D3C6" stroke-width="1"/>
-            <rect class="floppy-shutter" x="36" y="1" width="98" height="42" rx="3" fill="#C8C5B8"/>
-            <rect x="68" y="7" width="34" height="30" rx="2" fill="#B0ADA0"/>
-            <rect x="20" y="68" width="130" height="96" rx="4" fill="#f2f2f0" stroke="#d4d4d0" stroke-width="0.5"/>
-            <line x1="30" y1="102" x2="140" y2="102" stroke="#d4d4d0" stroke-width="0.4"/>
-            <line x1="30" y1="116" x2="140" y2="116" stroke="#d4d4d0" stroke-width="0.4"/>
-            <line x1="30" y1="130" x2="140" y2="130" stroke="#d4d4d0" stroke-width="0.4"/>
-            <line x1="30" y1="144" x2="140" y2="144" stroke="#d4d4d0" stroke-width="0.4"/>
-            <text x="85" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#2a2a28">Blogs</text>
-            <rect x="4" y="4" width="14" height="14" rx="3" fill="#D6D3C6"/>
-          </svg>
+      <div class="wrap caption">
+        <div class="ctrl left"><span class="meta" id="count">01 / 08</span></div>
+        <div class="cap-text fade" id="cap" aria-live="polite">
+          <p class="meta" id="cap-kind">Building now · AI research</p>
+          <p class="cap-title" id="cap-title">Compound</p>
+          <p class="cap-line" id="cap-line">An AI research analyst for Indian stocks. Every number traced to the filing it came from.</p>
+          <a class="btn btn-primary" id="cap-open" href="#compound">See it <span aria-hidden="true">&rarr;</span></a>
         </div>
-        <span class="floppy-count">5 posts</span>
-      </div>
-    </div>
-
-    <!-- Folder content: Deepdives -->
-    <div class="folder-wrapper" data-for="deepdives">
-      <div class="folder-content">
-        <div class="folder-header">
-          <span class="folder-title">Deepdives</span>
-          <button class="folder-close" aria-label="Close folder">&times;</button>
-        </div>
-        <p class="folder-subtitle">Long-form explorations into topics I find fascinating.</p>
-        <div class="card-grid">
-          <a href="rl-as-a-service.html" class="card" data-cat="agents">
-            <span class="card-tag">RL Infrastructure</span>
-            <h3>RL-as-a-Service</h3>
-            <p>Why reinforcement learning infrastructure is the next great platform opportunity — the AWS moment for RL, $7.5B today to $21B+ by 2032.</p>
-            <span class="card-date">Mar 2026</span>
-          </a>
-          <a href="prontofication.html" class="card" data-cat="consumer">
-            <span class="card-tag">Consumer Tech</span>
-            <h3>Pronto-fication</h3>
-            <p>The unbundling of Urban Company — how India's $60B home services market is being decomposed by speed-first vertical startups.</p>
-            <span class="card-date">2026</span>
-          </a>
-          <a href="visa-deepdive.html" class="card" data-cat="fintech">
-            <span class="card-tag">Fintech</span>
-            <h3>Visa's Product Ecosystem</h3>
-            <p>How the world's largest payment network is expanding from cards to a $200T money movement platform.</p>
-            <span class="card-date">Feb 2026</span>
-          </a>
-          <a href="embedded-finance-agents.html" class="card" data-cat="fintech">
-            <span class="card-tag">Fintech × AI</span>
-            <h3>Embedded Finance 2.0</h3>
-            <p>When fintech becomes a function call — the protocol stack being built for agent-first commerce.</p>
-            <span class="card-date">Feb 2026</span>
-          </a>
-          <a href="agent-design-deepdive.html" class="card" data-cat="agents">
-            <span class="card-tag">AI Agents</span>
-            <h3>Agent Design Patterns</h3>
-            <p>Seven context management patterns powering Claude Code, Manus, and Cursor.</p>
-            <span class="card-date">Feb 2026</span>
-          </a>
-          <a href="seeing-like-an-agent.html" class="card" data-cat="agents">
-            <span class="card-tag">AI Agents</span>
-            <h3>Seeing Like an Agent</h3>
-            <p>Tool design, action spaces, and progressive disclosure from Claude Code.</p>
-            <span class="card-date">Feb 2026</span>
-          </a>
-          <a href="india-ecomm-genai.html" class="card" data-cat="ecomm">
-            <span class="card-tag">India E-Commerce</span>
-            <h3>Indian E-Comm × GenAI</h3>
-            <p>How Flipkart, Swiggy, Meesho, and Amazon India deploy GenAI across commerce.</p>
-            <span class="card-date">Feb 2026</span>
-          </a>
-          <a href="datacenter.html" class="card" data-cat="infra">
-            <span class="card-tag">Infrastructure</span>
-            <h3>Building a Datacenter</h3>
-            <p>Six layers forced into simultaneous transition by Nvidia's GPU power density roadmap.</p>
-            <span class="card-date">Feb 2026</span>
-          </a>
-          <a href="bolna-deepdive.html" class="card" data-cat="voice-ai">
-            <span class="card-tag">Voice AI</span>
-            <h3>Bolna AI</h3>
-            <p>Product capabilities, competitive moat, wrapper analysis for India's leading Voice AI platform.</p>
-            <span class="card-date">Feb 2026</span>
-          </a>
-          <a href="smallest-deepdive.html" class="card" data-cat="voice-ai">
-            <span class="card-tag">Voice AI</span>
-            <h3>Smallest.ai</h3>
-            <p>Full-stack model-company analysis: proprietary ASR, LLM, TTS, and moat layers.</p>
-            <span class="card-date">Feb 2026</span>
-          </a>
-          <a href="ringg-deepdive.html" class="card" data-cat="voice-ai">
-            <span class="card-tag">Voice AI</span>
-            <h3>Ringg.ai</h3>
-            <p>Distribution-first no-code voice platform: wrapper risk, GTM moat, and path forward.</p>
-            <span class="card-date">Feb 2026</span>
-          </a>
-          <a href="voice-ai-commoditization.html" class="card" data-cat="voice-ai">
-            <span class="card-tag">Voice AI</span>
-            <h3>The Voice AI Stack</h3>
-            <p>What's commoditized and what isn't — 15 layers scored against verified vendor pricing. The inference floor is $0.021/min; the market clears at $0.10.</p>
-            <span class="card-date">Jul 2026</span>
-          </a>
-          <a href="voice-ai-evaluation.html" class="card" data-cat="voice-ai">
-            <span class="card-tag">Voice AI</span>
-            <h3>The Voice AI Eval Layer</h3>
-            <p>Was this call good? — the last question in the voice stack without a number, and the category racing to supply one. Four product shapes, the calibration problem, and the ground nobody's claimed.</p>
-            <span class="card-date">Aug 2026</span>
-          </a>
-          <a href="loop-pm-field-guide.html" class="card" data-cat="pm">
-            <span class="card-tag">AI Product Management</span>
-            <h3>Eight PMs, One Loop</h3>
-            <p>A field guide to the eight PM roles at AI labs and model companies, each owning one slice of the model loop. What each owns, one illustration per role, drills and a self-check.</p>
-            <span class="card-date">Oct 2026</span>
-          </a>
-          <a href="loop-pm-curriculum.html" class="card" data-cat="pm">
-            <span class="card-tag">AI Product Management</span>
-            <h3>Learn the Loop</h3>
-            <p>How to build the eight AI PM skills: the foundations under all of them, a 12-week plan, and three projects per role you can do without the job title.</p>
-            <span class="card-date">Oct 2026</span>
-          </a>
-          <a href="ai-moment-archive.html" class="card" data-cat="history">
-            <span class="card-tag">AI History</span>
-            <h3>The AI Moment Archive</h3>
-            <p>129 fact-checked AI moments from 1943 to 2026, each dated twice: when a lab first showed it and when the public noticed. The median gap fell from 3.4 years before 2012 to 5 months since 2022.</p>
-            <span class="card-date">Oct 2026</span>
-          </a>
-          <a href="kimi-k3-serving.html" class="card" data-cat="infra">
-            <span class="card-tag">Infrastructure</span>
-            <h3>Serving a Trillion Parameters</h3>
-            <p>Kimi K3 in plain words: 16 of 896 experts per token, mostly summary layers, and the memory math that decides how many people one GPU can serve.</p>
-            <span class="card-date">Oct 2026</span>
-          </a>
-          <a href="inference-engineering.html" class="card" data-cat="infra">
-            <span class="card-tag">Infrastructure</span>
-            <h3>The Craft of Making Models Run</h3>
-            <p>Inference engineering in plain words: why demand multiplies, why a drafter trained on code slows down on poems, and a five-rung ladder into the job.</p>
-            <span class="card-date">Oct 2026</span>
-          </a>
-          <a href="rl/" class="card" data-cat="ml">
-            <span class="card-tag">Machine Learning</span>
-            <h3>Reinforcement Learning, Page by Page</h3>
-            <p>A visual companion to Matt Landers' RL notes: every topic in 52 pages, one live exhibit each, from MDPs and Q-learning to PPO, GRPO, SAC, verification, AlphaZero and TabPFN.</p>
-            <span class="card-date">Oct 2026</span>
-          </a>
+        <div class="ctrl right">
+          <span class="meta" style="margin-right:6px">Drag or use arrows</span>
+          <button class="round" id="prev" type="button" aria-label="Previous">&larr;</button>
+          <button class="round" id="next" type="button" aria-label="Next">&rarr;</button>
         </div>
       </div>
     </div>
 
-    <!-- Folder content: Thesis -->
-    <div class="folder-wrapper" data-for="thesis">
-      <div class="folder-content">
-        <div class="folder-header">
-          <span class="folder-title">Thesis</span>
-          <button class="folder-close" aria-label="Close folder">&times;</button>
-        </div>
-        <p class="folder-subtitle">Structured thinking on themes I'm obsessed with.</p>
-        <div class="thesis-grid">
-          <a href="mixpanel-voice-ai.html" class="thesis-card">
-            <span class="thesis-number">01</span>
-            <div class="thesis-header">
-              <span class="thesis-theme">Voice AI</span>
-              <span class="thesis-arrow">&rarr;</span>
-            </div>
-            <h3>Mixpanel for Voice AI</h3>
-            <p>Every voice AI platform today ships call logs and basic metrics. None ships the product analytics layer that actually matters: conversation funnels, turn-level drop-off, barge-in rates, intent resolution heatmaps.</p>
-            <div class="thesis-tags">
-              <span>Voice Analytics</span>
-              <span>Conversation Intelligence</span>
-              <span>Product-Led Growth</span>
-            </div>
-          </a>
-          <a href="rl-environments.html" class="thesis-card">
-            <span class="thesis-number">02</span>
-            <div class="thesis-header">
-              <span class="thesis-theme">AI Infrastructure</span>
-              <span class="thesis-arrow">&rarr;</span>
-            </div>
-            <h3>RL Environments Are the New Data Moat</h3>
-            <p>The AI industry ran on static data for a decade. That era is ending. As RL scaling consumes environment interactions, not tokens, the companies building the gyms where agents train may capture more durable value.</p>
-            <div class="thesis-tags">
-              <span>Reinforcement Learning</span>
-              <span>AI Infrastructure</span>
-              <span>Agent Training</span>
-            </div>
-          </a>
-          <a href="physical-ai-india.html" class="thesis-card">
-            <span class="thesis-number">03</span>
-            <div class="thesis-header">
-              <span class="thesis-theme">Physical AI</span>
-              <span class="thesis-arrow">&rarr;</span>
-            </div>
-            <h3>Physical AI &amp; Robotics: The India Thesis</h3>
-            <p>India&rsquo;s $1.98B robotics market sits at the intersection of a manufacturing capex super-cycle, the world&rsquo;s fifth-largest rare earth reserves, and 20% of global chip design talent.</p>
-            <div class="thesis-tags">
-              <span>Robotics</span>
-              <span>India Supply Chain</span>
-              <span>Rare Earth</span>
-            </div>
-          </a>
-          <a href="robotics-finish-line.html" class="thesis-card">
-            <span class="thesis-number">04</span>
-            <div class="thesis-header">
-              <span class="thesis-theme">Physical AI</span>
-              <span class="thesis-arrow">&rarr;</span>
-            </div>
-            <h3>Cheap to Start, Hard to Finish</h3>
-            <p>Robotics got crowded because starting a company got cheap: open robot models, $5K humanoids, $1/hr human video. Finishing one didn&rsquo;t. The value goes to whoever owns the finish line, not the tenth robot brain.</p>
-            <div class="thesis-tags">
-              <span>Robotics</span>
-              <span>Venture Thesis</span>
-              <span>Lightspeed 2&times;2</span>
-            </div>
-          </a>
-        </div>
-      </div>
-    </div>
+    <div class="wrap">
+      <section id="building" aria-labelledby="b-h">
+        <div class="kicker"><span class="meta">01</span><h2 id="b-h">What I&rsquo;m building</h2></div>
 
-    <!-- Folder content: Blogs -->
-    <div class="folder-wrapper" data-for="blogs">
-      <div class="folder-content">
-        <div class="folder-header">
-          <span class="folder-title">Blogs</span>
-          <button class="folder-close" aria-label="Close folder">&times;</button>
-        </div>
-        <p class="folder-subtitle">Shorter thoughts, observations, and notes from the field.</p>
-        <div class="blog-list">
-          <a href="https://omkarray.substack.com/p/taste-is-the-new-bottleneck" class="blog-item" target="_blank" rel="noopener">
-            <span class="blog-date">Feb 16, 2026</span>
-            <h3>Taste Is the New Bottleneck</h3>
-            <span class="blog-arrow">&rarr;</span>
-          </a>
-          <a href="https://omkarray.substack.com/p/the-world-model-gold-rush-why-most" class="blog-item" target="_blank" rel="noopener">
-            <span class="blog-date">Feb 9, 2026</span>
-            <h3>The World Model Gold Rush: Why Most Will Fail (And Who Will Win)</h3>
-            <span class="blog-arrow">&rarr;</span>
-          </a>
-          <a href="https://omkarray.substack.com/p/why-just-use-chatgpt-is-a-strategic" class="blog-item" target="_blank" rel="noopener">
-            <span class="blog-date">Dec 12, 2025</span>
-            <h3>Why "Just Use ChatGPT" Is a Strategic Failure</h3>
-            <span class="blog-arrow">&rarr;</span>
-          </a>
-          <a href="https://omkarray.substack.com/p/indias-glp-1-moment" class="blog-item" target="_blank" rel="noopener">
-            <span class="blog-date">Dec 3, 2025</span>
-            <h3>India's GLP-1 Moment</h3>
-            <span class="blog-arrow">&rarr;</span>
-          </a>
-          <a href="https://omkarray.substack.com/p/will-meesho-take-the-10-minute-delivery" class="blog-item" target="_blank" rel="noopener">
-            <span class="blog-date">Nov 28, 2025</span>
-            <h3>Will Meesho Take the 10-Minute Delivery Route?</h3>
-            <span class="blog-arrow">&rarr;</span>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Row 2: Fintech · AI/ML · Maths -->
-    <div class="floppy-row">
-      <div class="floppy fade-in" data-folder="fintech" tabindex="0" role="button" aria-expanded="false">
-        <div class="floppy-disk">
-          <svg viewBox="0 0 170 176" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="1" y="1" width="168" height="174" rx="8" fill="#E8E5D8" stroke="#D6D3C6" stroke-width="1"/>
-            <rect class="floppy-shutter" x="36" y="1" width="98" height="42" rx="3" fill="#C8C5B8"/>
-            <rect x="68" y="7" width="34" height="30" rx="2" fill="#B0ADA0"/>
-            <rect x="20" y="68" width="130" height="96" rx="4" fill="#eef6f0" stroke="#b8d8be" stroke-width="0.5"/>
-            <line x1="30" y1="102" x2="140" y2="102" stroke="#b8d8be" stroke-width="0.4"/>
-            <line x1="30" y1="116" x2="140" y2="116" stroke="#b8d8be" stroke-width="0.4"/>
-            <line x1="30" y1="130" x2="140" y2="130" stroke="#b8d8be" stroke-width="0.4"/>
-            <line x1="30" y1="144" x2="140" y2="144" stroke="#b8d8be" stroke-width="0.4"/>
-            <text x="85" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#1e6b3c">Fintech</text>
-            <rect x="4" y="4" width="14" height="14" rx="3" fill="#D6D3C6"/>
-          </svg>
-        </div>
-        <span class="floppy-count">Themes &amp; reading</span>
-      </div>
-
-      <div class="floppy fade-in" data-folder="aiml" tabindex="0" role="button" aria-expanded="false">
-        <div class="floppy-disk">
-          <svg viewBox="0 0 170 176" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="1" y="1" width="168" height="174" rx="8" fill="#E8E5D8" stroke="#D6D3C6" stroke-width="1"/>
-            <rect class="floppy-shutter" x="36" y="1" width="98" height="42" rx="3" fill="#C8C5B8"/>
-            <rect x="68" y="7" width="34" height="30" rx="2" fill="#B0ADA0"/>
-            <rect x="20" y="68" width="130" height="96" rx="4" fill="#f4eef8" stroke="#ccb8de" stroke-width="0.5"/>
-            <line x1="30" y1="102" x2="140" y2="102" stroke="#ccb8de" stroke-width="0.4"/>
-            <line x1="30" y1="116" x2="140" y2="116" stroke="#ccb8de" stroke-width="0.4"/>
-            <line x1="30" y1="130" x2="140" y2="130" stroke="#ccb8de" stroke-width="0.4"/>
-            <line x1="30" y1="144" x2="140" y2="144" stroke="#ccb8de" stroke-width="0.4"/>
-            <text x="85" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#5a2080">AI / ML</text>
-            <rect x="4" y="4" width="14" height="14" rx="3" fill="#D6D3C6"/>
-          </svg>
-        </div>
-        <span class="floppy-count">Topics &amp; 80-day plan</span>
-      </div>
-
-      <div class="floppy fade-in" data-folder="maths" tabindex="0" role="button" aria-expanded="false">
-        <div class="floppy-disk">
-          <svg viewBox="0 0 170 176" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="1" y="1" width="168" height="174" rx="8" fill="#E8E5D8" stroke="#D6D3C6" stroke-width="1"/>
-            <rect class="floppy-shutter" x="36" y="1" width="98" height="42" rx="3" fill="#C8C5B8"/>
-            <rect x="68" y="7" width="34" height="30" rx="2" fill="#B0ADA0"/>
-            <rect x="20" y="68" width="130" height="96" rx="4" fill="#f8f4ec" stroke="#ddd0b0" stroke-width="0.5"/>
-            <line x1="30" y1="102" x2="140" y2="102" stroke="#ddd0b0" stroke-width="0.4"/>
-            <line x1="30" y1="116" x2="140" y2="116" stroke="#ddd0b0" stroke-width="0.4"/>
-            <line x1="30" y1="130" x2="140" y2="130" stroke="#ddd0b0" stroke-width="0.4"/>
-            <line x1="30" y1="144" x2="140" y2="144" stroke="#ddd0b0" stroke-width="0.4"/>
-            <text x="85" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#8a5a00">Maths</text>
-            <rect x="4" y="4" width="14" height="14" rx="3" fill="#D6D3C6"/>
-          </svg>
-        </div>
-        <span class="floppy-count">7 topics</span>
-      </div>
-    </div>
-
-    <!-- Folder content: Fintech -->
-    <div class="folder-wrapper" data-for="fintech">
-      <div class="folder-content">
-        <div class="folder-header">
-          <span class="folder-title">Fintech</span>
-          <button class="folder-close" aria-label="Close folder">&times;</button>
-        </div>
-        <p class="folder-subtitle">Themes I track closely at the intersection of finance, regulation, and AI-native products.</p>
-        <div class="knowledge-grid">
-          <div class="knowledge-card">
-            <div class="knowledge-header">
-              <span class="knowledge-theme">Areas of Focus</span>
-            </div>
-            <div class="knowledge-tags">
-              <span>Payments Infrastructure</span>
-              <span>Lending &amp; Underwriting</span>
-              <span>Risk &amp; Fraud Systems</span>
-              <span>RegTech &amp; Compliance</span>
-              <span>Embedded Finance</span>
-              <span>Agentic Commerce</span>
-            </div>
-            <p class="reading-list-label">Reading</p>
-            <div class="reading-list">
-              <a href="https://d91labs.substack.com/p/understanding-the-mechanics-of-digital" class="reading-item" target="_blank" rel="noopener">
-                <span class="reading-title">Understanding the Mechanics of Digital Lending in India</span>
-                <span class="reading-ext">&nearr;</span>
-              </a>
-              <a href="https://d91labs.substack.com/p/decoding-emerging-digital-lending" class="reading-item" target="_blank" rel="noopener">
-                <span class="reading-title">Decoding Emerging Digital Lending Models in India</span>
-                <span class="reading-ext">&nearr;</span>
-              </a>
-              <a href="https://d91labs.substack.com/p/decoding-the-fintech-revolution-in" class="reading-item" target="_blank" rel="noopener">
-                <span class="reading-title">Decoding the Fintech Revolution in Underwriting</span>
-                <span class="reading-ext">&nearr;</span>
-              </a>
-              <a href="https://d91labs.substack.com/p/how-fintech-is-solving-for-debt-collections" class="reading-item" target="_blank" rel="noopener">
-                <span class="reading-title">How Fintech is Solving for Debt Collections</span>
-                <span class="reading-ext">&nearr;</span>
-              </a>
-              <a href="https://www.thepaintedstork.com/p/68-upis-monopoly-problem-infra-ownership" class="reading-item" target="_blank" rel="noopener">
-                <span class="reading-title">The UPI Bottleneck: Full Stack Ambitions, Zero MDR Reality</span>
-                <span class="reading-ext">&nearr;</span>
-              </a>
-              <a href="https://www.thepaintedstork.com/p/81-credit-lines-on-upi-clou-will" class="reading-item" target="_blank" rel="noopener">
-                <span class="reading-title">Credit Lines on UPI (CLOU): Will It Eat Small Ticket Lending?</span>
-                <span class="reading-ext">&nearr;</span>
-              </a>
+        <article class="feature" id="compound">
+          <div class="f-text">
+            <p class="meta">AI research &middot; Indian stocks</p>
+            <h3 class="f-name">Compound</h3>
+            <p class="f-lede">An AI research analyst for Indian listed companies. It reads quarterly filings and links every number to the page it came from, so an investor can check the answer in one click.</p>
+            <ul class="facts">
+              <li><span class="meta">01</span><span>238 of the NIFTY 500 read from primary filings so far, 1,272 figures each cited to a page.</span></li>
+              <li><span class="meta">02</span><span>Plugs into AI assistants like Claude through MCP, with dates, evidence and gaps kept intact.</span></li>
+              <li><span class="meta">03</span><span>Says what it doesn&rsquo;t know: missing quarters stay empty instead of being guessed.</span></li>
+            </ul>
+            <div class="tags"><span class="tag">MCP server</span><span class="tag">Research agent</span><span class="tag">Evidence-cited answers</span></div>
+          </div>
+          <div>
+            <div class="shots tilt">
+              <div class="shot back"><img src="assets/previews/compound-360one.jpg" alt="Compound company page for 360 ONE, explaining the latest quarter" loading="lazy"></div>
+              <div class="shot front"><img src="assets/previews/compound.jpg" alt="Compound home: every number traced to the filing" loading="lazy"></div>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
+        </article>
 
-    <!-- Folder content: AI/ML -->
-    <div class="folder-wrapper" data-for="aiml">
-      <div class="folder-content">
-        <div class="folder-header">
-          <span class="folder-title">AI/ML</span>
-          <button class="folder-close" aria-label="Close folder">&times;</button>
-        </div>
-        <p class="folder-subtitle">Core machine learning areas I actively study, build with, and write about.</p>
-
-        <ul class="topic-list">
-          <li>
-            <a href="transformers.html">
-              <span class="topic-title">Transformers</span>
-              <span class="topic-subtitle">Attention Is All You Need, and Why</span>
-            </a>
-          </li>
-          <li>
-            <span>
-              <span class="topic-title">Reinforcement Learning</span>
-              <span class="topic-subtitle">Learning from Reward, Not Labels</span>
-            </span>
-          </li>
-          <li>
-            <span>
-              <span class="topic-title">AI Agents</span>
-              <span class="topic-subtitle">Agents That Plan, Act, and Recover</span>
-            </span>
-          </li>
-          <li>
-            <a href="llm-evals.html">
-              <span class="topic-title">LLM Evaluation</span>
-              <span class="topic-subtitle">When Benchmarks Lie: The Maths of LLM Evals</span>
-            </a>
-          </li>
-          <li>
-            <a href="rag.html">
-              <span class="topic-title">RAG</span>
-              <span class="topic-subtitle">Retrieval-Augmented Generation Done Right</span>
-            </a>
-          </li>
-          <li>
-            <span>
-              <span class="topic-title">Multimodal AI</span>
-              <span class="topic-subtitle">One Model, Every Modality</span>
-            </span>
-          </li>
-          <li>
-            <a href="gradient-descent.html">
-              <span class="topic-title">Gradient Descent</span>
-              <span class="topic-subtitle">The Geometry of Gradient Descent</span>
-            </a>
-          </li>
-          <li>
-            <a href="pytorch.html">
-              <span class="topic-title">PyTorch</span>
-              <span class="topic-subtitle">Tensors to Multi-GPU: Visual Map</span>
-            </a>
-          </li>
-        </ul>
-
-        <button class="study-plan-toggle" aria-expanded="false">
-          <span>80 Days LLM &amp; RAG Study Plan</span>
-          <span class="study-plan-arrow">+</span>
-        </button>
-        <div class="study-plan-collapsible">
-
-          <div class="phase-label">
-            <span class="phase-name">Phase 1 &middot; Foundations</span>
-            <span class="phase-tag">Karpathy micrograd &amp; makemore</span>
+        <article class="feature flip" id="eval-factory">
+          <div class="f-text">
+            <p class="meta">AI evals &middot; agents</p>
+            <h3 class="f-name">Eval Factory</h3>
+            <p class="f-lede">Turns an AI agent&rsquo;s real failures into tests, and blocks any release that makes it worse.</p>
+            <ul class="facts">
+              <li><span class="meta">01</span><span>Tags every failure by cause: context, harness, model, test data or judge. The cause decides who fixes it.</span></li>
+              <li><span class="meta">02</span><span>A fix ships only when its test goes from failing to passing three times in a row.</span></li>
+              <li><span class="meta">03</span><span>An AI judge earns trust only after it matches 30+ human labels.</span></li>
+            </ul>
+            <div class="tags"><span class="tag">Evals</span><span class="tag">LLM-as-judge</span><span class="tag">Release gates</span></div>
           </div>
-          <ul class="topic-list">
-            <li><a href="llm-day1.html"><span class="topic-title">Day 1</span><span class="topic-subtitle">The Value Class &amp; Computation Graphs</span></a></li>
-            <li><a href="llm-day2.html"><span class="topic-title">Day 2</span><span class="topic-subtitle">The Backward Pass &amp; Chain Rule</span></a></li>
-            <li><a href="llm-day3.html"><span class="topic-title">Day 3</span><span class="topic-subtitle">Topological Sort &amp; Full Autograd Engine</span></a></li>
-            <li><a href="llm-day4.html"><span class="topic-title">Day 4</span><span class="topic-subtitle">Building a Neuron &amp; MLP from Scratch</span></a></li>
-            <li><a href="llm-day5.html"><span class="topic-title">Day 5</span><span class="topic-subtitle">Training the MLP : Gradient Descent in Action</span></a></li>
-            <li><a href="llm-day6.html"><span class="topic-title">Day 6</span><span class="topic-subtitle">Intro to Language Modeling : The Bigram Model</span></a></li>
-            <li><a href="llm-day7.html"><span class="topic-title">Day 7</span><span class="topic-subtitle">Tensors, Broadcasting &amp; torch.Tensor Deep Dive</span></a></li>
-            <li><a href="llm-day8.html"><span class="topic-title">Day 8</span><span class="topic-subtitle">Training Loops, Loss Functions &amp; Evaluation Splits</span></a></li>
-            <li><a href="llm-day9.html"><span class="topic-title">Day 9</span><span class="topic-subtitle">MLP Language Model (Bengio et al. 2003)</span></a></li>
-            <li><a href="llm-day10.html"><span class="topic-title">Day 10</span><span class="topic-subtitle">Embeddings, Learning Rate Schedules &amp; Hyperparameters</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Phase 2 &middot; Deep Networks</span>
-            <span class="phase-tag">makemore &amp; GPT</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="llm-day11.html"><span class="topic-title">Day 11</span><span class="topic-subtitle">Activations &amp; Gradients : The Fragility of Deep Nets</span></a></li>
-            <li><a href="llm-day12.html"><span class="topic-title">Day 12</span><span class="topic-subtitle">Batch Normalization : Taming Internal Covariate Shift</span></a></li>
-            <li><a href="llm-day13.html"><span class="topic-title">Day 13</span><span class="topic-subtitle">Becoming a Backprop Ninja : Manual Tensor Backprop</span></a></li>
-            <li><a href="llm-day14.html"><span class="topic-title">Day 14</span><span class="topic-subtitle">Cross-Entropy, Softmax &amp; Classification Gradients</span></a></li>
-            <li><a href="llm-day15.html"><span class="topic-title">Day 15</span><span class="topic-subtitle">WaveNet Architecture : Dilated Causal Convolutions</span></a></li>
-            <li><a href="llm-day16.html"><span class="topic-title">Day 16</span><span class="topic-subtitle">Self-Attention from Scratch</span></a></li>
-            <li><a href="llm-day17.html"><span class="topic-title">Day 17</span><span class="topic-subtitle">Multi-Head Attention &amp; Positional Encoding</span></a></li>
-            <li><a href="llm-day18.html"><span class="topic-title">Day 18</span><span class="topic-subtitle">The Transformer Block : LayerNorm, Residuals &amp; FFN</span></a></li>
-            <li><a href="llm-day19.html"><span class="topic-title">Day 19</span><span class="topic-subtitle">Building GPT from Scratch : Full Architecture</span></a></li>
-            <li><a href="llm-day20.html"><span class="topic-title">Day 20</span><span class="topic-subtitle">Training GPT on Shakespeare : Generation &amp; Sampling</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Phase 3 &middot; LLM Architecture Deep Dive</span>
-            <span class="phase-tag">Raschka &middot; LLMs From Scratch</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="llm-day21.html"><span class="topic-title">Day 21</span><span class="topic-subtitle">Tokenization : Byte Pair Encoding from Scratch</span></a></li>
-            <li><a href="llm-day22.html"><span class="topic-title">Day 22</span><span class="topic-subtitle">Data Preparation &amp; DataLoaders for LLMs</span></a></li>
-            <li><a href="llm-day23.html"><span class="topic-title">Day 23</span><span class="topic-subtitle">Token Embeddings &amp; Positional Embeddings</span></a></li>
-            <li><a href="llm-day24.html"><span class="topic-title">Day 24</span><span class="topic-subtitle">Causal Self-Attention : Masked &amp; Scaled</span></a></li>
-            <li><a href="llm-day25.html"><span class="topic-title">Day 25</span><span class="topic-subtitle">The Full GPT-2 Architecture : Layer by Layer</span></a></li>
-            <li><a href="llm-day26.html"><span class="topic-title">Day 26</span><span class="topic-subtitle">Pre-training Setup : Weight Init &amp; LR Warmup</span></a></li>
-            <li><a href="llm-day27.html"><span class="topic-title">Day 27</span><span class="topic-subtitle">Pre-training a Small GPT on Text Data</span></a></li>
-            <li><a href="llm-day28.html"><span class="topic-title">Day 28</span><span class="topic-subtitle">Generating Text : Temperature, Top-k &amp; Nucleus Sampling</span></a></li>
-            <li><a href="llm-day29.html"><span class="topic-title">Day 29</span><span class="topic-subtitle">Text Classification with LLMs</span></a></li>
-            <li><a href="llm-day30.html"><span class="topic-title">Day 30</span><span class="topic-subtitle">Instruction Finetuning : Dataset Format &amp; Preparation</span></a></li>
-            <li><a href="llm-day31.html"><span class="topic-title">Day 31</span><span class="topic-subtitle">Supervised Finetuning (SFT) in Practice</span></a></li>
-            <li><a href="llm-day32.html"><span class="topic-title">Day 32</span><span class="topic-subtitle">LoRA : Parameter-Efficient Finetuning</span></a></li>
-            <li><a href="llm-day33.html"><span class="topic-title">Day 33</span><span class="topic-subtitle">RLHF : Reward Models &amp; PPO Basics</span></a></li>
-            <li><a href="llm-day34.html"><span class="topic-title">Day 34</span><span class="topic-subtitle">DPO : Direct Preference Optimization</span></a></li>
-            <li><a href="llm-day35.html"><span class="topic-title">Day 35</span><span class="topic-subtitle">LLM Evaluation : Perplexity, Benchmarks &amp; Human Eval</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Phase 4 &middot; RAG &amp; Retrieval Systems</span>
-            <span class="phase-tag">LlamaIndex &middot; LangChain &middot; Google NotebookLM</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="llm-day36.html"><span class="topic-title">Day 36</span><span class="topic-subtitle">Retrieval-Augmented Generation : Why Parametric Memory Isn't Enough</span></a></li>
-            <li><a href="llm-day37.html"><span class="topic-title">Day 37</span><span class="topic-subtitle">Dense vs. Sparse Retrieval : BM25, TF-IDF &amp; Bi-Encoders</span></a></li>
-            <li><a href="llm-day38.html"><span class="topic-title">Day 38</span><span class="topic-subtitle">Sentence Transformers &amp; Semantic Embedding Spaces</span></a></li>
-            <li><a href="llm-day39.html"><span class="topic-title">Day 39</span><span class="topic-subtitle">Vector Databases : Pinecone, Weaviate &amp; Chroma Internals</span></a></li>
-            <li><a href="llm-day40.html"><span class="topic-title">Day 40</span><span class="topic-subtitle">Chunking Strategies : Fixed, Semantic &amp; Hierarchical</span></a></li>
-            <li><a href="llm-day41.html"><span class="topic-title">Day 41</span><span class="topic-subtitle">Building a Naive RAG Pipeline End-to-End</span></a></li>
-            <li><a href="llm-day42.html"><span class="topic-title">Day 42</span><span class="topic-subtitle">Advanced Retrieval : HyDE, MMR &amp; Contextual Compression</span></a></li>
-            <li><a href="llm-day43.html"><span class="topic-title">Day 43</span><span class="topic-subtitle">Re-ranking with Cross-Encoders : Cohere &amp; FlashRank</span></a></li>
-            <li><a href="llm-day44.html"><span class="topic-title">Day 44</span><span class="topic-subtitle">LlamaIndex : Document Loaders, Indices &amp; Query Engines</span></a></li>
-            <li><a href="llm-day45.html"><span class="topic-title">Day 45</span><span class="topic-subtitle">Google NotebookLM : Source-Grounded Reasoning &amp; Audio Overviews</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Phase 5 &middot; Agents &amp; Production Systems</span>
-            <span class="phase-tag">LangChain &middot; OpenAI &middot; Anthropic</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="llm-day46.html"><span class="topic-title">Day 46</span><span class="topic-subtitle">Evaluating RAG : RAGAS, Faithfulness &amp; Answer Relevance</span></a></li>
-            <li><a href="llm-day47.html"><span class="topic-title">Day 47</span><span class="topic-subtitle">Prompt Engineering : Zero-shot, Few-shot &amp; Chain-of-Thought</span></a></li>
-            <li><a href="llm-day48.html"><span class="topic-title">Day 48</span><span class="topic-subtitle">System Prompts, Personas &amp; Context Window Management</span></a></li>
-            <li><a href="llm-day49.html"><span class="topic-title">Day 49</span><span class="topic-subtitle">Function Calling &amp; Tool Use : OpenAI, Anthropic &amp; Gemini</span></a></li>
-            <li><a href="llm-day50.html"><span class="topic-title">Day 50</span><span class="topic-subtitle">LLM Agents : ReAct, Plan-and-Execute &amp; Memory Architectures</span></a></li>
-            <li><a href="llm-day51.html"><span class="topic-title">Day 51</span><span class="topic-subtitle">Multi-Agent Systems : CrewAI, AutoGen &amp; Coordination Patterns</span></a></li>
-            <li><a href="llm-day52.html"><span class="topic-title">Day 52</span><span class="topic-subtitle">Structured Outputs : JSON Mode, Instructor &amp; Outlines</span></a></li>
-            <li><a href="llm-day53.html"><span class="topic-title">Day 53</span><span class="topic-subtitle">Guardrails &amp; Safety : NeMo Guardrails &amp; Llama Guard</span></a></li>
-            <li><a href="llm-day54.html"><span class="topic-title">Day 54</span><span class="topic-subtitle">LLM Observability : LangSmith, Langfuse &amp; Tracing</span></a></li>
-            <li><a href="llm-day55.html"><span class="topic-title">Day 55</span><span class="topic-subtitle">Cost &amp; Latency Optimization : Caching, Batching &amp; Model Routing</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Phase 6 &middot; Multimodal &amp; Frontier Models</span>
-            <span class="phase-tag">GPT-4o &middot; Gemini &middot; Claude 3.5</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="llm-day56.html"><span class="topic-title">Day 56</span><span class="topic-subtitle">Vision Language Models : LLaVA, GPT-4o &amp; Gemini Vision</span></a></li>
-            <li><a href="llm-day57.html"><span class="topic-title">Day 57</span><span class="topic-subtitle">Multimodal RAG : Tables, Images &amp; PDFs</span></a></li>
-            <li><a href="llm-day58.html"><span class="topic-title">Day 58</span><span class="topic-subtitle">Audio &amp; Speech : Whisper, TTS &amp; Real-time Voice</span></a></li>
-            <li><a href="llm-day59.html"><span class="topic-title">Day 59</span><span class="topic-subtitle">Long Context Models : Gemini 1.5, Claude 200k &amp; Needle-in-Haystack</span></a></li>
-            <li><a href="llm-day60.html"><span class="topic-title">Day 60</span><span class="topic-subtitle">Mixture of Experts : Mixtral Architecture &amp; Routing Mechanisms</span></a></li>
-            <li><a href="llm-day61.html"><span class="topic-title">Day 61</span><span class="topic-subtitle">Reasoning Models : Chain-of-Thought, o1 &amp; DeepSeek-R1</span></a></li>
-            <li><a href="llm-day62.html"><span class="topic-title">Day 62</span><span class="topic-subtitle">Code Generation : DeepSeek Coder, Qwen &amp; GitHub Copilot</span></a></li>
-            <li><a href="llm-day63.html"><span class="topic-title">Day 63</span><span class="topic-subtitle">Image Generation : Stable Diffusion, DALL-E 3 &amp; Flux</span></a></li>
-            <li><a href="llm-day64.html"><span class="topic-title">Day 64</span><span class="topic-subtitle">Video &amp; World Models : Sora, Veo &amp; VideoLLMs</span></a></li>
-            <li><a href="llm-day65.html"><span class="topic-title">Day 65</span><span class="topic-subtitle">Frontier Model Internals : GPT-4, Claude 3.5 &amp; Gemini Ultra</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Phase 7 &middot; Fine-tuning &amp; Alignment</span>
-            <span class="phase-tag">QLoRA &middot; DPO &middot; Constitutional AI</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="llm-day66.html"><span class="topic-title">Day 66</span><span class="topic-subtitle">Full Fine-tuning vs. PEFT : When Each Makes Sense</span></a></li>
-            <li><a href="llm-day67.html"><span class="topic-title">Day 67</span><span class="topic-subtitle">QLoRA : 4-bit Quantized Low-Rank Adaptation</span></a></li>
-            <li><a href="llm-day68.html"><span class="topic-title">Day 68</span><span class="topic-subtitle">ORPO &amp; SimPO : Next-Generation Alignment Without Reference Models</span></a></li>
-            <li><a href="llm-day69.html"><span class="topic-title">Day 69</span><span class="topic-subtitle">Constitutional AI &amp; RLAIF : Scaling Alignment with AI Feedback</span></a></li>
-            <li><a href="llm-day70.html"><span class="topic-title">Day 70</span><span class="topic-subtitle">Synthetic Data Generation : Self-Instruct &amp; Evol-Instruct</span></a></li>
-            <li><a href="llm-day71.html"><span class="topic-title">Day 71</span><span class="topic-subtitle">Continual Learning &amp; Catastrophic Forgetting in LLMs</span></a></li>
-            <li><a href="llm-day72.html"><span class="topic-title">Day 72</span><span class="topic-subtitle">Model Merging : SLERP, TIES &amp; DARE</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Phase 8 &middot; Inference, Deployment &amp; LLMOps</span>
-            <span class="phase-tag">vLLM &middot; Ollama &middot; MLX</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="llm-day73.html"><span class="topic-title">Day 73</span><span class="topic-subtitle">Quantization : INT8, INT4, GPTQ &amp; AWQ</span></a></li>
-            <li><a href="llm-day74.html"><span class="topic-title">Day 74</span><span class="topic-subtitle">KV Cache &amp; Speculative Decoding : Speeding Up Autoregression</span></a></li>
-            <li><a href="llm-day75.html"><span class="topic-title">Day 75</span><span class="topic-subtitle">vLLM &amp; PagedAttention : High-Throughput LLM Serving</span></a></li>
-            <li><a href="llm-day76.html"><span class="topic-title">Day 76</span><span class="topic-subtitle">Ollama &amp; llama.cpp : Running LLMs Locally on Apple Silicon</span></a></li>
-            <li><a href="llm-day77.html"><span class="topic-title">Day 77</span><span class="topic-subtitle">Model Compression : Pruning, Distillation &amp; Sparse Attention</span></a></li>
-            <li><a href="llm-day78.html"><span class="topic-title">Day 78</span><span class="topic-subtitle">Edge Deployment : MLX, ONNX &amp; WebLLM in the Browser</span></a></li>
-            <li><a href="llm-day79.html"><span class="topic-title">Day 79</span><span class="topic-subtitle">LLMOps : CI/CD for Models, Versioning &amp; Drift Detection</span></a></li>
-            <li><a href="llm-day80.html"><span class="topic-title">Day 80</span><span class="topic-subtitle">Capstone : End-to-End AI-Native Product Architecture</span></a></li>
-          </ul>
-
-        </div>
-
-        <a href="agentic-guide.html" class="ax-banner" style="margin-top:1.5rem;">
-          <div class="ax-banner-left">
-            <div>
-              <div class="ax-banner-title">The Agentic Engineering Guide</div>
-              <div class="ax-banner-desc">10 parts · 33 chapters on AI agent infrastructure &mdash; context engineering, security, MCP, orchestration, observability, and production ops.</div>
+          <div>
+            <div class="shots tilt">
+              <div class="shot back"><img src="assets/previews/ef-judges.jpg" alt="Eval Factory judges page: each AI judge compared with human labels" loading="lazy"></div>
+              <div class="shot front"><img src="assets/previews/ef-loop.jpg" alt="Eval Factory weekly view: share of conversations with a test, alerts and biggest problems" loading="lazy"></div>
             </div>
+            <p class="meta shots-note">Demo workspace with synthetic data</p>
           </div>
-          <span class="ax-banner-arrow">&#8594;</span>
+        </article>
+      </section>
+
+      <section id="work" aria-labelledby="w-h">
+        <div class="kicker"><span class="meta">02</span><h2 id="w-h">The day job</h2></div>
+        <div class="numbers">
+          <div><p class="num" data-count="750" data-suffix="K+">750<small>K+</small></p><p class="num-label muted">customer calls a month handled by the voice AI I run at ixigo.</p></div>
+          <div><p class="num" data-from="60" data-count="85" data-suffix="%">85<small>%</small></p><p class="num-label muted">resolution rate, up from 60% in two quarters, by fixing the costliest failures first.</p></div>
+          <div><p class="num" data-count="3" data-suffix=" days">3<small> days</small></p><p class="num-label muted">between releases, down from two weeks, with automated launch gates.</p></div>
+        </div>
+        <ul class="jobs"><li><span class="meta">2026 – now</span><span class="job-org">ixigo</span><span class="muted">AI Product Manager</span></li><li><span class="meta">2024 – 2025</span><span class="job-org">Wexa AI</span><span class="muted">Product Manager, agentic AI platform</span></li><li><span class="meta">2023 – 2024</span><span class="job-org">CloudTV</span><span class="muted">Product Manager, smart TV OS</span></li><li><span class="meta">2021 – 2022</span><span class="job-org">ZF Group</span><span class="muted">Deep Learning Engineer</span></li><li><span class="meta">2017 – 2021</span><span class="job-org">NIT Tiruchirappalli</span><span class="muted">B.Tech</span></li></ul>
+      </section>
+
+      <section id="writing" aria-labelledby="wr-h">
+        <div class="kicker"><span class="meta">03</span><h2 id="wr-h">Field guides and writing</h2></div>
+        <div class="shelf" id="shelf">
+        <a class="shelf-item" href="inference-engineering.html">
+          <span class="shelf-img"><img src="assets/previews/inference.jpg" alt="" loading="lazy" draggable="false"></span>
+          <span class="meta">Field guide</span>
+          <span class="shelf-title">The Craft of Making Models Run</span>
         </a>
-
-        <button class="study-plan-toggle" aria-expanded="false">
-          <span>The Agentic Engineering Guide &mdash; All 33 Chapters</span>
-          <span class="study-plan-arrow">+</span>
-        </button>
-        <div class="study-plan-collapsible">
-
-          <div class="phase-label">
-            <span class="phase-name">Part 1 &middot; Foundations</span>
-            <span class="phase-tag">3 chapters</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="agentic-guide.html#ch01"><span class="topic-title">Ch 01</span><span class="topic-subtitle">The Agentic Engineering Landscape</span></a></li>
-            <li><a href="agentic-guide.html#ch02"><span class="topic-title">Ch 02</span><span class="topic-subtitle">The Capability Jump</span></a></li>
-            <li><a href="agentic-guide.html#ch03"><span class="topic-title">Ch 03</span><span class="topic-subtitle">The Agentic AI Foundation &amp; Standards</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Part 2 &middot; Context Engineering</span>
-            <span class="phase-tag">3 chapters</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="agentic-guide.html#ch04"><span class="topic-title">Ch 04</span><span class="topic-subtitle">Context Windows</span></a></li>
-            <li><a href="agentic-guide.html#ch05"><span class="topic-title">Ch 05</span><span class="topic-subtitle">The Context Engineering Stack</span></a></li>
-            <li><a href="agentic-guide.html#ch06"><span class="topic-title">Ch 06</span><span class="topic-subtitle">RAG vs. Agentic Search</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Part 3 &middot; Security &amp; Authorization</span>
-            <span class="phase-tag">4 chapters</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="agentic-guide.html#ch07"><span class="topic-title">Ch 07</span><span class="topic-subtitle">The Agent Security Crisis</span></a></li>
-            <li><a href="agentic-guide.html#ch08"><span class="topic-title">Ch 08</span><span class="topic-subtitle">Zanzibar for AI Agents</span></a></li>
-            <li><a href="agentic-guide.html#ch09"><span class="topic-title">Ch 09</span><span class="topic-subtitle">Prompt Injection &amp; Tool Poisoning</span></a></li>
-            <li><a href="agentic-guide.html#ch10"><span class="topic-title">Ch 10</span><span class="topic-subtitle">Sandboxing &amp; Runtime Protection</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Part 4 &middot; Protocols &amp; Standards</span>
-            <span class="phase-tag">3 chapters</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="agentic-guide.html#ch11"><span class="topic-title">Ch 11</span><span class="topic-subtitle">Model Context Protocol (MCP)</span></a></li>
-            <li><a href="agentic-guide.html#ch12"><span class="topic-title">Ch 12</span><span class="topic-subtitle">Agent-to-Agent Communication (A2A)</span></a></li>
-            <li><a href="agentic-guide.html#ch13"><span class="topic-title">Ch 13</span><span class="topic-subtitle">AGENTS.md &amp; Codebase Onboarding</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Part 5 &middot; Observability &amp; Operations</span>
-            <span class="phase-tag">3 chapters</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="agentic-guide.html#ch14"><span class="topic-title">Ch 14</span><span class="topic-subtitle">Agent Traces &amp; OpenTelemetry</span></a></li>
-            <li><a href="agentic-guide.html#ch15"><span class="topic-title">Ch 15</span><span class="topic-subtitle">Cost Tracking &amp; Token Economics</span></a></li>
-            <li><a href="agentic-guide.html#ch16"><span class="topic-title">Ch 16</span><span class="topic-subtitle">Incident Response for Agent Failures</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Part 6 &middot; Agent Orchestration</span>
-            <span class="phase-tag">3 chapters</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="agentic-guide.html#ch17"><span class="topic-title">Ch 17</span><span class="topic-subtitle">The Agent Loop</span></a></li>
-            <li><a href="agentic-guide.html#ch18"><span class="topic-title">Ch 18</span><span class="topic-subtitle">Multi-Agent Systems</span></a></li>
-            <li><a href="agentic-guide.html#ch19"><span class="topic-title">Ch 19</span><span class="topic-subtitle">Agent Memory &amp; Checkpoints</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Part 7 &middot; Team Practices</span>
-            <span class="phase-tag">3 chapters</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="agentic-guide.html#ch20"><span class="topic-title">Ch 20</span><span class="topic-subtitle">AI Fatigue &amp; Sustainable Adoption</span></a></li>
-            <li><a href="agentic-guide.html#ch21"><span class="topic-title">Ch 21</span><span class="topic-subtitle">The Conductor Model</span></a></li>
-            <li><a href="agentic-guide.html#ch22"><span class="topic-title">Ch 22</span><span class="topic-subtitle">Agent Maturity Model</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Part 8 &middot; Production Workflows</span>
-            <span class="phase-tag">3 chapters</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="agentic-guide.html#ch23"><span class="topic-title">Ch 23</span><span class="topic-subtitle">Your First Agent in Production</span></a></li>
-            <li><a href="agentic-guide.html#ch24"><span class="topic-title">Ch 24</span><span class="topic-subtitle">Security Checklist &amp; Review Policies</span></a></li>
-            <li><a href="agentic-guide.html#ch25"><span class="topic-title">Ch 25</span><span class="topic-subtitle">Measuring Agent Impact</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Part 9 &middot; Production Engineering</span>
-            <span class="phase-tag">6 chapters</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="agentic-guide.html#ch26"><span class="topic-title">Ch 26</span><span class="topic-subtitle">Agent Evaluation &amp; Testing</span></a></li>
-            <li><a href="agentic-guide.html#ch27"><span class="topic-title">Ch 27</span><span class="topic-subtitle">Enterprise Adoption &amp; Vendor Strategy</span></a></li>
-            <li><a href="agentic-guide.html#ch28"><span class="topic-title">Ch 28</span><span class="topic-subtitle">Agent Cost Control &amp; FinOps</span></a></li>
-            <li><a href="agentic-guide.html#ch29"><span class="topic-title">Ch 29</span><span class="topic-subtitle">Agent Governance &amp; Compliance</span></a></li>
-            <li><a href="agentic-guide.html#ch30"><span class="topic-title">Ch 30</span><span class="topic-subtitle">Structured Outputs &amp; Function Calling</span></a></li>
-            <li><a href="agentic-guide.html#ch31"><span class="topic-title">Ch 31</span><span class="topic-subtitle">Model Selection &amp; Routing</span></a></li>
-          </ul>
-
-          <div class="phase-label">
-            <span class="phase-name">Part 10 &middot; Sustainability &amp; Deployment</span>
-            <span class="phase-tag">2 chapters + appendices</span>
-          </div>
-          <ul class="topic-list">
-            <li><a href="agentic-guide.html#ch32"><span class="topic-title">Ch 32</span><span class="topic-subtitle">Backpressure &amp; Automated Feedback</span></a></li>
-            <li><a href="agentic-guide.html#ch33"><span class="topic-title">Ch 33</span><span class="topic-subtitle">The Agent Adoption Playbook</span></a></li>
-            <li><a href="https://agents.siddhantkhare.com/appendix-a-tools/" target="_blank" rel="noopener"><span class="topic-title">Appendix A</span><span class="topic-subtitle">Tool &amp; Framework Directory &nearr;</span></a></li>
-            <li><a href="https://agents.siddhantkhare.com/appendix-b-glossary/" target="_blank" rel="noopener"><span class="topic-title">Appendix B</span><span class="topic-subtitle">Glossary &nearr;</span></a></li>
-            <li><a href="https://agents.siddhantkhare.com/appendix-c-reading/" target="_blank" rel="noopener"><span class="topic-title">Appendix C</span><span class="topic-subtitle">Further Reading &amp; References &nearr;</span></a></li>
-            <li><a href="https://agents.siddhantkhare.com/appendix-d-templates/" target="_blank" rel="noopener"><span class="topic-title">Appendix D</span><span class="topic-subtitle">Templates &amp; Checklists &nearr;</span></a></li>
-            <li><a href="https://agents.siddhantkhare.com/epilogue/" target="_blank" rel="noopener"><span class="topic-title">Epilogue</span><span class="topic-subtitle">The Next Twelve Months &nearr;</span></a></li>
-          </ul>
-
+        <a class="shelf-item" href="rl/">
+          <span class="shelf-img"><img src="assets/previews/rl.jpg" alt="" loading="lazy" draggable="false"></span>
+          <span class="meta">Field guide</span>
+          <span class="shelf-title">Reinforcement Learning, Page by Page</span>
+        </a>
+        <a class="shelf-item" href="ai-moment-archive.html">
+          <span class="shelf-img"><img src="assets/previews/archive.jpg" alt="" loading="lazy" draggable="false"></span>
+          <span class="meta">Archive</span>
+          <span class="shelf-title">The AI Moment Archive</span>
+        </a>
+        <a class="shelf-item" href="loop-pm-field-guide.html">
+          <span class="shelf-img"><img src="assets/previews/loop.jpg" alt="" loading="lazy" draggable="false"></span>
+          <span class="meta">Field guide</span>
+          <span class="shelf-title">Eight PMs, One Loop</span>
+        </a>
+        <a class="shelf-item" href="voice-ai-evaluation.html">
+          <span class="shelf-img"><img src="assets/previews/voice-eval.jpg" alt="" loading="lazy" draggable="false"></span>
+          <span class="meta">Deep dive</span>
+          <span class="shelf-title">Was This Call Good?</span>
+        </a>
+        <a class="shelf-item" href="mixpanel-voice-ai.html">
+          <span class="shelf-img"><img src="assets/previews/mixpanel.jpg" alt="" loading="lazy" draggable="false"></span>
+          <span class="meta">Thesis</span>
+          <span class="shelf-title">Mixpanel for Voice AI</span>
+        </a>
         </div>
+        <button type="button" class="btn btn-secondary all-toggle" id="all-toggle" aria-expanded="false" aria-controls="all">All 28 pieces</button>
+        <div class="all" id="all" hidden>
+          <div class="chips" role="group" aria-label="Filter by topic"><button type="button" class="chip" data-filter="all" aria-pressed="true">All <span class="chip-n">28</span></button><button type="button" class="chip" data-filter="voice" aria-pressed="false">Voice AI <span class="chip-n">6</span></button><button type="button" class="chip" data-filter="infra" aria-pressed="false">Agents and infrastructure <span class="chip-n">7</span></button><button type="button" class="chip" data-filter="product" aria-pressed="false">AI product <span class="chip-n">4</span></button><button type="button" class="chip" data-filter="learning" aria-pressed="false">Learning guides <span class="chip-n">2</span></button><button type="button" class="chip" data-filter="markets" aria-pressed="false">Markets <span class="chip-n">9</span></button></div>
+          <ul id="posts">
+          <li data-topic="learning"><a class="post" href="rl/">
+            <span class="meta">Oct 2026</span>
+            <span class="post-title">Reinforcement Learning, Page by Page</span>
+            <span class="meta post-kind">Field guide</span>
+          </a></li>
+          <li data-topic="infra"><a class="post" href="inference-engineering.html">
+            <span class="meta">Oct 2026</span>
+            <span class="post-title">The Craft of Making Models Run</span>
+            <span class="meta post-kind">Field guide</span>
+          </a></li>
+          <li data-topic="infra"><a class="post" href="kimi-k3-serving.html">
+            <span class="meta">Oct 2026</span>
+            <span class="post-title">Serving a Trillion Parameters</span>
+            <span class="meta post-kind">Field guide</span>
+          </a></li>
+          <li data-topic="learning"><a class="post" href="ai-moment-archive.html">
+            <span class="meta">Oct 2026</span>
+            <span class="post-title">The AI Moment Archive</span>
+            <span class="meta post-kind">Archive</span>
+          </a></li>
+          <li data-topic="product"><a class="post" href="loop-pm-field-guide.html">
+            <span class="meta">Oct 2026</span>
+            <span class="post-title">Eight PMs, One Loop</span>
+            <span class="meta post-kind">Field guide</span>
+          </a></li>
+          <li data-topic="product"><a class="post" href="loop-pm-curriculum.html">
+            <span class="meta">Oct 2026</span>
+            <span class="post-title">Learn the Loop</span>
+            <span class="meta post-kind">Curriculum</span>
+          </a></li>
+          <li data-topic="markets"><a class="post" href="robotics-finish-line.html">
+            <span class="meta">Oct 2026</span>
+            <span class="post-title">Cheap to Start, Hard to Finish</span>
+            <span class="meta post-kind">Thesis</span>
+          </a></li>
+          <li data-topic="voice"><a class="post" href="voice-ai-evaluation.html">
+            <span class="meta">Aug 2026</span>
+            <span class="post-title">Was This Call Good? The Voice AI Eval Layer</span>
+            <span class="meta post-kind">Deep dive</span>
+          </a></li>
+          <li data-topic="voice"><a class="post" href="voice-ai-commoditization.html">
+            <span class="meta">Jul 2026</span>
+            <span class="post-title">The Voice AI Stack</span>
+            <span class="meta post-kind">Deep dive</span>
+          </a></li>
+          <li data-topic="infra"><a class="post" href="rl-as-a-service.html">
+            <span class="meta">Mar 2026</span>
+            <span class="post-title">RL-as-a-Service</span>
+            <span class="meta post-kind">Deep dive</span>
+          </a></li>
+          <li data-topic="markets"><a class="post" href="prontofication.html">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">Pronto-fication</span>
+            <span class="meta post-kind">Deep dive</span>
+          </a></li>
+          <li data-topic="product"><a class="post" href="https://omkarray.substack.com/p/taste-is-the-new-bottleneck" target="_blank" rel="noopener">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">Taste Is the New Bottleneck <span class="ext">↗</span></span>
+            <span class="meta post-kind">Essay</span>
+          </a></li>
+          <li data-topic="voice"><a class="post" href="mixpanel-voice-ai.html">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">Mixpanel for Voice AI</span>
+            <span class="meta post-kind">Thesis</span>
+          </a></li>
+          <li data-topic="infra"><a class="post" href="rl-environments.html">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">RL Environments Are the New Data Moat</span>
+            <span class="meta post-kind">Thesis</span>
+          </a></li>
+          <li data-topic="markets"><a class="post" href="https://omkarray.substack.com/p/the-world-model-gold-rush-why-most" target="_blank" rel="noopener">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">The World Model Gold Rush <span class="ext">↗</span></span>
+            <span class="meta post-kind">Essay</span>
+          </a></li>
+          <li data-topic="markets"><a class="post" href="visa-deepdive.html">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">Visa&#x27;s Product Ecosystem</span>
+            <span class="meta post-kind">Deep dive</span>
+          </a></li>
+          <li data-topic="markets"><a class="post" href="embedded-finance-agents.html">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">Embedded Finance 2.0</span>
+            <span class="meta post-kind">Deep dive</span>
+          </a></li>
+          <li data-topic="infra"><a class="post" href="agent-design-deepdive.html">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">Agent Design Patterns</span>
+            <span class="meta post-kind">Deep dive</span>
+          </a></li>
+          <li data-topic="infra"><a class="post" href="seeing-like-an-agent.html">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">Seeing Like an Agent</span>
+            <span class="meta post-kind">Deep dive</span>
+          </a></li>
+          <li data-topic="markets"><a class="post" href="india-ecomm-genai.html">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">Indian E-Comm and GenAI</span>
+            <span class="meta post-kind">Deep dive</span>
+          </a></li>
+          <li data-topic="infra"><a class="post" href="datacenter.html">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">Building a Datacenter</span>
+            <span class="meta post-kind">Deep dive</span>
+          </a></li>
+          <li data-topic="markets"><a class="post" href="physical-ai-india.html">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">Physical AI and Robotics: The India Thesis</span>
+            <span class="meta post-kind">Thesis</span>
+          </a></li>
+          <li data-topic="voice"><a class="post" href="bolna-deepdive.html">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">Bolna AI</span>
+            <span class="meta post-kind">Deep dive</span>
+          </a></li>
+          <li data-topic="voice"><a class="post" href="smallest-deepdive.html">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">Smallest.ai</span>
+            <span class="meta post-kind">Deep dive</span>
+          </a></li>
+          <li data-topic="voice"><a class="post" href="ringg-deepdive.html">
+            <span class="meta">Feb 2026</span>
+            <span class="post-title">Ringg.ai</span>
+            <span class="meta post-kind">Deep dive</span>
+          </a></li>
+          <li data-topic="product"><a class="post" href="https://omkarray.substack.com/p/why-just-use-chatgpt-is-a-strategic" target="_blank" rel="noopener">
+            <span class="meta">Dec 2025</span>
+            <span class="post-title">Why “Just Use ChatGPT” Is a Strategic Failure <span class="ext">↗</span></span>
+            <span class="meta post-kind">Essay</span>
+          </a></li>
+          <li data-topic="markets"><a class="post" href="https://omkarray.substack.com/p/indias-glp-1-moment" target="_blank" rel="noopener">
+            <span class="meta">Dec 2025</span>
+            <span class="post-title">India&#x27;s GLP-1 Moment <span class="ext">↗</span></span>
+            <span class="meta post-kind">Essay</span>
+          </a></li>
+          <li data-topic="markets"><a class="post" href="https://omkarray.substack.com/p/will-meesho-take-the-10-minute-delivery" target="_blank" rel="noopener">
+            <span class="meta">Nov 2025</span>
+            <span class="post-title">Will Meesho Take the 10-Minute Delivery Route? <span class="ext">↗</span></span>
+            <span class="meta post-kind">Essay</span>
+          </a></li>
+          </ul>
+        </div>
+      </section>
 
+      <div class="contact" id="contact">
+        <h2>Let&rsquo;s build something.</h2>
+        <p>Working on AI agents, evals or research tools? I&rsquo;d like to hear about it.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="mailto:omkardray.mml@gmail.com">omkardray.mml@gmail.com</a>
+          <a class="btn btn-secondary" href="https://www.linkedin.com/in/omkarray/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn btn-secondary" href="https://github.com/OmkarRayAI" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn btn-secondary" href="https://x.com/OmkarRay9" target="_blank" rel="noopener">X</a>
+          <a class="btn btn-secondary" href="https://omkarray.substack.com/" target="_blank" rel="noopener">Substack</a>
+        </div>
+        <div class="notes"><span class="meta">Notes and side projects</span><a href="llm-day1.html">LLMs from scratch</a><a href="agentic-guide.html">Agentic Engineering Guide</a><a href="transformers.html">Transformers</a><a href="llm-evals.html">LLM evaluation</a><a href="rag.html">RAG</a><a href="pytorch.html">PyTorch</a><a href="nomad-setup.html">Nomad travel app</a><a href="acai-theory.html">Acai Theory</a><a href="reading-list/">Reading Machine</a></div>
+        <footer>
+          <span class="meta">&copy; <span id="yr">2026</span> Omkar Ray</span>
+          <a class="meta" href="#top">Back to top &uarr;</a>
+        </footer>
       </div>
     </div>
-
-    <!-- Folder content: Maths -->
-    <div class="folder-wrapper" data-for="maths">
-      <div class="folder-content">
-        <div class="folder-header">
-          <span class="folder-title">Maths</span>
-          <button class="folder-close" aria-label="Close folder">&times;</button>
-        </div>
-        <p class="folder-subtitle">Mathematical foundations that shape how I reason about models and systems.</p>
-        <ul class="topic-list">
-          <li>
-            <a href="bayesian-optimization.html">
-              <span class="topic-title">Bayesian Optimization</span>
-              <span class="topic-subtitle">Probabilistic search &amp; surrogate models</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.youtube.com/playlist?list=PLhoHEZlJjdQKI1cs5yPRUYdgcsE0HctoQ" target="_blank" rel="noopener">
-              <span class="topic-title">Gaussian Processes</span>
-              <span class="topic-subtitle">Distributions over functions</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.youtube.com/playlist?list=PLJHszsWbB6hrkmmq57lX8BV-o-YIOFsiG" target="_blank" rel="noopener">
-              <span class="topic-title">Tensors</span>
-              <span class="topic-subtitle">Multilinear algebra &amp; geometry</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.youtube.com/playlist?list=PLBh2i93oe2qsGKDOsuVVw-OCAfprrnGfr" target="_blank" rel="noopener">
-              <span class="topic-title">Hilbert Spaces</span>
-              <span class="topic-subtitle">Infinite-dimensional inner product spaces</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.youtube.com/playlist?list=PLBh2i93oe2qvRGAtgkTszX7szZDVd6jh1" target="_blank" rel="noopener">
-              <span class="topic-title">Manifolds</span>
-              <span class="topic-subtitle">Geometry beyond flat space</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.youtube.com/playlist?list=PLBh2i93oe2qswFOC98oSFc37-0f4S3D4z" target="_blank" rel="noopener">
-              <span class="topic-title">Probability Theory</span>
-              <span class="topic-subtitle">Measure-theoretic foundations</span>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.youtube.com/playlist?list=PLBh2i93oe2quLc5zaxD0WHzQTGrXMwAI6" target="_blank" rel="noopener">
-              <span class="topic-title">Linear Algebra</span>
-              <span class="topic-subtitle">Vectors, matrices &amp; transformations</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- Row 3: Design -->
-    <div class="floppy-row">
-      <div class="floppy fade-in" data-folder="design" tabindex="0" role="button" aria-expanded="false">
-        <div class="floppy-disk">
-          <svg viewBox="0 0 170 176" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="1" y="1" width="168" height="174" rx="8" fill="#E8E5D8" stroke="#D6D3C6" stroke-width="1"/>
-            <rect class="floppy-shutter" x="36" y="1" width="98" height="42" rx="3" fill="#C8C5B8"/>
-            <rect x="68" y="7" width="34" height="30" rx="2" fill="#B0ADA0"/>
-            <rect x="20" y="68" width="130" height="96" rx="4" fill="#f3eef8" stroke="#c8b8e0" stroke-width="0.5"/>
-            <line x1="30" y1="102" x2="140" y2="102" stroke="#c8b8e0" stroke-width="0.4"/>
-            <line x1="30" y1="116" x2="140" y2="116" stroke="#c8b8e0" stroke-width="0.4"/>
-            <line x1="30" y1="130" x2="140" y2="130" stroke="#c8b8e0" stroke-width="0.4"/>
-            <line x1="30" y1="144" x2="140" y2="144" stroke="#c8b8e0" stroke-width="0.4"/>
-            <text x="85" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#6b3fa0">Design</text>
-            <rect x="4" y="4" width="14" height="14" rx="3" fill="#D6D3C6"/>
-          </svg>
-        </div>
-        <span class="floppy-count">Artifacts</span>
-      </div>
-    </div>
-
-    <!-- Folder content: Design -->
-    <div class="folder-wrapper" data-for="design">
-      <div class="folder-content">
-        <div class="folder-header">
-          <span class="folder-title">Design</span>
-          <button class="folder-close" aria-label="Close folder">&times;</button>
-        </div>
-        <p class="folder-subtitle">Visual artifacts — packaging concepts, interface explorations, and design systems.</p>
-        <div class="card-grid">
-          <a href="acai-theory.html" class="card" data-cat="design">
-            <span class="card-tag">Packaging</span>
-            <h3>Acai Theory</h3>
-            <p>A three-panel packaging label for a cold-pressed acai blend — WebGL paper texture, ink-style typography, and risograph-inspired color.</p>
-            <span class="card-date">Mar 2026</span>
-          </a>
-          <a href="behalf.html" class="card" data-cat="design">
-            <span class="card-tag">Product Prototype</span>
-            <h3>Behalf</h3>
-            <p>An AI that calls customer care for you. Tell it on WhatsApp what you need; it gets through the IVR, waits on hold, talks to the agent and comes back with proof. A working prototype for India.</p>
-            <span class="card-date">Oct 2026</span>
-          </a>
-        </div>
-
-        <div class="nomad-showcase">
-          <div class="nomad-showcase-header">
-            <span class="nomad-showcase-title">Nomad</span>
-            <span class="nomad-showcase-meta">Design System · 5 Screens · Mar 2026</span>
-          </div>
-          <p class="nomad-showcase-desc">A curated travel UI — editorial typography meets pastel cartography. Onboarding through empty states, designed for mobile-first exploration.</p>
-
-          <div class="nomad-phone-row">
-            <a href="/nomad-setup.html" class="nomad-phone-item">
-              <div class="nomad-phone-frame">
-                <div class="nomad-phone-notch"></div>
-                <iframe src="/nomad-setup.html" loading="lazy" scrolling="no"></iframe>
-              </div>
-              <span class="nomad-phone-label">Setup</span>
-              <span class="nomad-phone-sublabel">Travel Identity</span>
-            </a>
-
-            <a href="/nomad.html" class="nomad-phone-item">
-              <div class="nomad-phone-frame">
-                <div class="nomad-phone-notch"></div>
-                <iframe src="/nomad.html" loading="lazy" scrolling="no"></iframe>
-              </div>
-              <span class="nomad-phone-label">Journeys</span>
-              <span class="nomad-phone-sublabel">Curated Feed</span>
-            </a>
-
-            <a href="/nomad-detail.html" class="nomad-phone-item">
-              <div class="nomad-phone-frame">
-                <div class="nomad-phone-notch"></div>
-                <iframe src="/nomad-detail.html" loading="lazy" scrolling="no"></iframe>
-              </div>
-              <span class="nomad-phone-label">Umbrian Stone</span>
-              <span class="nomad-phone-sublabel">Journey Detail</span>
-            </a>
-
-            <a href="/nomad-wishlist.html" class="nomad-phone-item">
-              <div class="nomad-phone-frame">
-                <div class="nomad-phone-notch"></div>
-                <iframe src="/nomad-wishlist.html" loading="lazy" scrolling="no"></iframe>
-              </div>
-              <span class="nomad-phone-label">Wishlist</span>
-              <span class="nomad-phone-sublabel">Saved Journeys</span>
-            </a>
-
-            <a href="/nomad-empty.html" class="nomad-phone-item">
-              <div class="nomad-phone-frame">
-                <div class="nomad-phone-notch"></div>
-                <iframe src="/nomad-empty.html" loading="lazy" scrolling="no"></iframe>
-              </div>
-              <span class="nomad-phone-label">No Results</span>
-              <span class="nomad-phone-sublabel">Empty State</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- ─── Must Visits Floating Widget ─── -->
-  <div class="mv-float" id="mvFloat">
-    <button class="mv-fab" id="mvFab" type="button" aria-label="Must visits">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-    </button>
-    <div class="mv-panel" id="mvPanel">
-      <div class="mv-panel-header">
-        <span class="mv-panel-title">Must visits</span>
-        <button class="mv-panel-close" id="mvClose" type="button" aria-label="Close">&times;</button>
-      </div>
-      <div class="mv-panel-list">
-        <a href="https://bestdesignsonx.com/" class="mv-item" target="_blank" rel="noopener">
-          <span class="mv-name">Best Designs On X</span>
-          <span class="mv-desc">Curated best design work on X.com</span>
-        </a>
-        <a href="https://www.blrbloom.com" class="mv-item" target="_blank" rel="noopener">
-          <span class="mv-name">Bengaluru Bloom</span>
-          <span class="mv-desc">Tabebuia bloom tracker for Bengaluru</span>
-        </a>
-        <a href="https://nonint.com/" class="mv-item" target="_blank" rel="noopener">
-          <span class="mv-name">Non_Interactive</span>
-          <span class="mv-desc">Software & ML — GPT-4o, DALL-E 3, compute multipliers</span>
-        </a>
-        <a href="https://jvns.ca/" class="mv-item" target="_blank" rel="noopener">
-          <span class="mv-name">Julia Evans</span>
-          <span class="mv-desc">Zines & deep explanations on Linux, DNS, Git, networking</span>
-        </a>
-        <a href="https://visualpde.com/" class="mv-item" target="_blank" rel="noopener">
-          <span class="mv-name">VisualPDE</span>
-          <span class="mv-desc">Interactive PDE simulations — waves, diffusion, patterns</span>
-        </a>
-        <a href="https://www.feynmanlectures.caltech.edu/I_toc.html" class="mv-item" target="_blank" rel="noopener">
-          <span class="mv-name">Feynman Lectures</span>
-          <span class="mv-desc">The legendary Caltech physics lectures, free online</span>
-        </a>
-        <a href="https://www.isfixable.com/" class="mv-item" target="_blank" rel="noopener">
-          <span class="mv-name">Fixable</span>
-          <span class="mv-desc">Repairable, open-hardware products for India</span>
-        </a>
-        <a href="https://grahamduncan.blog/" class="mv-item" target="_blank" rel="noopener">
-          <span class="mv-name">Graham Duncan</span>
-          <span class="mv-desc">On talent, infinite games, and letters to friends</span>
-        </a>
-        <a href="https://pudding.cool/" class="mv-item" target="_blank" rel="noopener">
-          <span class="mv-name">The Pudding</span>
-          <span class="mv-desc">Visual essays that explain ideas with data</span>
-        </a>
-        <a href="https://blog.ncase.me/" class="mv-item" target="_blank" rel="noopener">
-          <span class="mv-name">Nicky Case</span>
-          <span class="mv-desc">Interactive explorable explanations & public-domain art</span>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <button class="back-to-top" id="backToTop" aria-label="Back to top">&uarr;</button>
-
-  <!-- ─── AI Chat Widget ─── -->
-  <button class="chat-fab" id="chatFab" type="button" aria-label="Ask about Omkar's work">
-    <svg class="chat-fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-    <span class="chat-fab-ping"></span>
-  </button>
-
-  <div class="chat-window" id="chatWindow">
-    <div class="chat-header">
-      <div class="chat-header-left">
-        <div class="chat-avatar">O<span class="chat-online"></span></div>
-        <div>
-          <div class="chat-header-name">Ask Omkar's site</div>
-          <div class="chat-header-status" id="chatStatus">Online — knows all 10 deep dives</div>
-        </div>
-      </div>
-      <button class="chat-header-close" id="chatClose" type="button" aria-label="Close chat">&times;</button>
-    </div>
-    <div class="chat-body" id="chatBody">
-      <div class="chat-msg bot chat-animate">
-        <div class="chat-bubble">Hey! I know everything Omkar has published. Ask me about any topic or try one of these:</div>
-      </div>
-      <div class="chat-chips" id="chatChips">
-        <button type="button" class="chat-chip" data-q="What has Omkar written about voice AI?">Voice AI</button>
-        <button type="button" class="chat-chip" data-q="Tell me about AI agents">AI Agents</button>
-        <button type="button" class="chat-chip" data-q="What fintech content is there?">Fintech</button>
-        <button type="button" class="chat-chip" data-q="Who is Omkar?">About Omkar</button>
-        <button type="button" class="chat-chip" data-q="Show me everything">All topics</button>
-      </div>
-    </div>
-    <form class="chat-input-row" id="chatForm" autocomplete="off">
-      <input class="chat-input" id="chatInput" type="text" placeholder="Ask about voice AI, fintech, agents..." aria-label="Your question">
-      <button class="chat-send" type="submit" aria-label="Send">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-      </button>
-    </form>
-  </div>
-
-  <footer>
-    <p>&copy; 2026 Omkar Ray. Built with care.</p>
-  </footer>
+  </main>
 
   <script>
-  (function() {
-    var facts = [
-      { text: "Of 234 open PM roles at 87 AI companies, 70 had titles naming one slice of the model loop: model, research, data, safeguards, agent or inference.", src: "Eight PMs, One Loop", href: "loop-pm-field-guide.html" },
-      { text: "At 0.1% prevalence, a classifier with 95% recall and a 1% false-positive rate is right on fewer than 1 in 11 of its flags.", src: "Eight PMs, One Loop", href: "loop-pm-field-guide.html" },
-      { text: "Kimi K3 has 2.8 trillion parameters, but each token uses only 16 of its 896 experts: about 104 billion parameters at work.", src: "Serving a Trillion Parameters", href: "kimi-k3-serving.html" },
-      { text: "Past about 2,100 tokens, a Kimi K3 conversation's per-token notes take more GPU memory than its fixed-size summary state.", src: "Serving a Trillion Parameters", href: "kimi-k3-serving.html" },
-      { text: "Below 2,048 tokens, DeepSeek's sparse attention keeps every token anyway, so its indexer is pure overhead. Baseten sometimes switches it off for short requests.", src: "The Craft of Making Models Run", href: "inference-engineering.html" },
-      { text: "A drafter that guesses 4 tokens ahead at 10% cost each makes a model slower if only 20% of its guesses are accepted: about 0.89x speed.", src: "The Craft of Making Models Run", href: "inference-engineering.html" },
-      { text: "On the cliff-walking grid with 10% random moves, Q-learning learns the shortest route but earns about −51 per episode while learning. SARSA takes the safe route and earns about −27.", src: "RL, Page by Page", href: "rl/" },
-      { text: "In the deadly-triad example every true value is 0, yet value estimates pass a trillion after 1,000 sweeps. Remove any one of the three legs and they stay bounded.", src: "RL, Page by Page", href: "rl/" },
-      { text: "The gap between a lab first showing an AI capability and the public noticing fell from a median 3.4 years before 2012 to 5 months since 2022.", src: "The AI Moment Archive", href: "ai-moment-archive.html" },
-      { text: "With 30 test cases, a 90% pass rate could really be anywhere from about 79% to 100%. Most AI product decisions trust evals that small.", src: "Learn the Loop", href: "loop-pm-curriculum.html" },
-      { text: "Agent task length doubles every 7 months. Meta bought Manus for $2B+ and Claude Code hit a $1B run rate.", src: "Agent Design Patterns", href: "agent-design-deepdive.html" },
-      { text: "Only ~15% of an agent's context window is the actual task. Tool definitions, chat history, and results eat the rest.", src: "Agent Design Patterns", href: "agent-design-deepdive.html" },
-      { text: "\"Context engineering is the delicate art of filling the context window with just the right information for the next step.\" — Andrej Karpathy", src: "Agent Design Patterns", href: "agent-design-deepdive.html" },
-      { text: "Programmatic Tool Calling gives +11% accuracy and -24% input tokens. Opus 4.6 with PTC is #1 on LMArena Search Arena.", src: "Seeing Like an Agent", href: "seeing-like-an-agent.html" },
-      { text: "Claude Code has ~20 tools. The bar to add tool #21 is high — before adding it, ask: can progressive disclosure handle this?", src: "Seeing Like an Agent", href: "seeing-like-an-agent.html" },
-      { text: "ChatGPT has 65M daily active users in India — 2x the United States. GenAI app downloads in India: 198M (2024) → 602M (2025).", src: "Indian E-Comm × GenAI", href: "india-ecomm-genai.html" },
-      { text: "Meesho's ElevenLabs voice bot handles 60K calls/day with a 95% resolution rate — India's first Gen-AI voice bot at scale.", src: "Indian E-Comm × GenAI", href: "india-ecomm-genai.html" },
-      { text: "BharatML: 66.9 trillion feature retrievals in FY25. Meesho open-sourced their production ML platform doing 3.12T inferences at peak.", src: "Indian E-Comm × GenAI", href: "india-ecomm-genai.html" },
-      { text: "Alipay AI Pay processes 120M transactions per week. Money movement is often just a row change in their own database.", src: "Embedded Finance 2.0", href: "embedded-finance-agents.html" },
-      { text: "\"When a company claims they're building AI-first, I don't ask about their LLM choice. I ask: show me your database schema.\" — Ambika Pande", src: "Embedded Finance 2.0", href: "embedded-finance-agents.html" },
-      { text: "Visa's total addressable flows: $200T. Consumer payments are ~$20T. B2B alone is $145T.", src: "Visa Product Ecosystem", href: "visa-deepdive.html" },
-      { text: "Visa Direct processed 10B transactions in FY24. 11.5B network tokens provisioned across 60+ countries.", src: "Visa Product Ecosystem", href: "visa-deepdive.html" },
-      { text: "Datacenter rack power: 50x increase in 10 years. Volta 20kW/rack (2017) → Rubin Ultra 1,000kW/rack (2027).", src: "Building a Datacenter", href: "datacenter.html" },
-      { text: "China controls ~80% of global gallium supply — needed for GaN transistors in datacenter power systems. Export restrictions active since 2025.", src: "Building a Datacenter", href: "datacenter.html" },
-      { text: "13% of datacenter failures in 2024 were from cooling. Nvidia's 45°C warm-water standard removes the need for chillers (~$2M/MW).", src: "Building a Datacenter", href: "datacenter.html" },
-      { text: "Bolna AI: 200K calls/day, 1,050+ customers. India processes 1 billion voice calls per day.", src: "Bolna AI", href: "bolna-deepdive.html" },
-      { text: "Voice AI pipeline: ASR → LLM → TTS coordinated in under 600ms. Sub-600ms real-time coordination of 3 separate APIs.", src: "Bolna AI", href: "bolna-deepdive.html" },
-      { text: "Smallest.ai achieved a 20x cost reduction: $0.20 → $0.01 per minute. Lightning V2 TTS runs at 100ms time-to-first-byte.", src: "Smallest.ai", href: "smallest-deepdive.html" },
-      { text: "Replicating Smallest.ai's stack would take 24-36 months for a 5-person team with 2 ML researchers. No open-source shortcut.", src: "Smallest.ai", href: "smallest-deepdive.html" },
-      { text: "\"The primary barrier to applying agents to the entire economy is building evals for everything.\" — Brendan Foody, CEO of Mercor", src: "RL Environments", href: "rl-environments.html" },
-      { text: "Frontier labs have put dozens of RL environment vendors into business in the past 18 months. Environments are harder to commoditize than static datasets.", src: "RL Environments", href: "rl-environments.html" },
-      { text: "India has 20% of the world's chip design engineers across 95+ semiconductor GCCs. Robotics market: $1.98B (2025) → $6.81B by 2033.", src: "Physical AI India", href: "physical-ai-india.html" },
-      { text: "India imports 87-95% of processed rare earths from China despite having the 5th largest reserves globally (8.52M tonnes).", src: "Physical AI India", href: "physical-ai-india.html" },
-      { text: "\"You can A/B test a landing page in an afternoon. A/B testing a voice agent prompt takes weeks of manual transcript review.\"", src: "Mixpanel for Voice AI", href: "mixpanel-voice-ai.html" },
-      { text: "\"The companies that own the observability layer tend to outlast the platforms they sit on top of.\"", src: "Mixpanel for Voice AI", href: "mixpanel-voice-ai.html" },
-      { text: "Ringg.ai: 3M+ lead gen calls, 150K+ loan collection calls. 10K+ concurrent call capacity at <330ms latency.", src: "Ringg.ai", href: "ringg-deepdive.html" },
-      { text: "A voice minute costs $0.021 to build and sells for ~$0.10. Roughly 80-90% of what you pay isn't inference at all.", src: "The Voice AI Stack", href: "voice-ai-commoditization.html" },
-      { text: "Evaluating an AI call is priced at $0.10/min — 4.8x the cost of actually running it. Testing is the expensive part now.", src: "The Voice AI Stack", href: "voice-ai-commoditization.html" },
-      { text: "Layers commoditize in the order their quality becomes measurable. ASR had word error rate, so it fell first. \"Was this call good?\" still has no number.", src: "The Voice AI Stack", href: "voice-ai-commoditization.html" },
-      { text: "Every rung of the voice stack has a number except one: \"was this call good?\" A whole category of tools has appeared to manufacture that missing number.", src: "The Voice AI Eval Layer", href: "voice-ai-evaluation.html" },
-      { text: "Text eval scores a final answer. A voice call is a real-time duplex process — latency, barge-in, endpointing and tool-state all fail where a transcript can't see them.", src: "The Voice AI Eval Layer", href: "voice-ai-evaluation.html" },
-      { text: "The judge is a model too. An eval score is itself an uncertain model output — which is why calibration against humans, not metric count, is the real frontier.", src: "The Voice AI Eval Layer", href: "voice-ai-evaluation.html" },
-      { text: "India's home services TAM: ₹5,100-5,210 Bn (~$60B). Online penetration is <1%. 90.5% is unorganised.", src: "Pronto-fication", href: "prontofication.html" },
-      { text: "$95M+ raised by Urban Company unbundlers. Combined daily bookings hit 69K+ in 9 months from zero.", src: "Pronto-fication", href: "prontofication.html" },
-      { text: "Snabbit's median walking distance between jobs: 250m. Win micromarkets (1.5-2km radius), not cities.", src: "Pronto-fication", href: "prontofication.html" },
-      { text: "UPI processes 16B+ transactions per month — the underlying rail that embedded finance in India rides on.", src: "Embedded Finance 2.0", href: "embedded-finance-agents.html" },
-      { text: "Addverb (Reliance-backed, 56%): $100M revenue FY25 target, $1B in 5 years. Designed for Indian conditions — dust, heat, power fluctuations.", src: "Physical AI India", href: "physical-ai-india.html" }
-    ];
+  (function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('yr').textContent = new Date().getFullYear();
 
-    var strip = document.getElementById('factStrip');
-    var textEl = document.getElementById('factText');
-    var sourceEl = document.getElementById('factSource');
-    var closeBtn = document.getElementById('factClose');
+    /* ---------- top bar + current section ---------- */
+    var bar = document.getElementById('bar');
+    var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+    var byId = {}; links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var ids = Object.keys(byId);
+    var onScroll = function () {
+      bar.classList.toggle('scrolled', window.scrollY > 40);
+      var line = window.innerHeight * 0.4, cur = null;
+      ids.forEach(function (id) { var el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= line) cur = id; });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = 'contact';
+      links.forEach(function (a) { if (byId[cur] === a) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-    if (sessionStorage.getItem('fact_dismissed')) {
-      strip.style.display = 'none';
-    } else {
-      var dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(),0,0)) / 86400000);
-      var fact = facts[dayOfYear % facts.length];
-      textEl.textContent = fact.text;
-      sourceEl.textContent = fact.src;
-      sourceEl.href = fact.href;
-      strip.classList.add('visible');
-    }
-
-    closeBtn.addEventListener('click', function() {
-      strip.classList.remove('visible');
-      sessionStorage.setItem('fact_dismissed', '1');
-      setTimeout(function() { strip.style.display = 'none'; }, 300);
-    });
-  })();
-  </script>
-  <script src="script.js"></script>
-  <script>
-  (function() {
-    var tracks = [
-      '0VjIjW4GlUZAMYd2vXMi3b','7qiZfU4dY1lWllzX7mPBI3',
-      '4u7EnebtmKWzUH433cf5Qv','7MXVkk9YMctZqd1Srtv4MB',
-      '39LLxExYz6ewLAo9DLQSQX','5PjdY0CKGZdEuoNab3yDmX',
-      '02MWAaffLxlfxAUY7c5dvx','4Dvkj6JhhA12EX05fT7y2e',
-      '0V3wPSX9ygBnCm8psDIegu','7DSAEUvxU8FajXtRloy8M0',
-      '1BxfuPKGuaTgP7aM0Bbdwr','1kuGVB7EU95pJObxwvfwKS',
-      '2qSkIjg1o9h3YT9RAgYN75','3KkXRkHbMCARz0aVfEt68P',
-      '7BKLCZ1jbUBVqRi2FVlTVw','1zwMYTA5nlNjZxYrvBB2pV',
-      '6UelLqGlWMcVH1E5c4H7lY','5QO79kh1waicV47BqGRL3g',
-      '5O2P9iiztwhomNh8xkR9lJ','0tgVpDi06FyKpA1z0VMD4v',
-      '1rgnBhdG2JDFTbYkYRZAku','2Fxmhks0bxGSBdJ92vM42m',
-      '6habFhsOp2NvshLv26DqMb','0pqnGHJpmpxLKifKRmU6WP',
-      '3Ofmpyhv5UAQ70mENLoCh1','4cOdK2wGLETKBW3PvgPWqT'
-    ];
-
-    var fab = document.getElementById('spFab');
-    var player = document.getElementById('spPlayer');
-    var embedDiv = document.getElementById('spEmbed');
-    var shuffleBtn = document.getElementById('spShuffle');
-    var closeBtn = document.getElementById('spClose');
-    var lastIdx = -1;
-
-    function loadRandom() {
-      var idx;
-      do { idx = Math.floor(Math.random() * tracks.length); } while (idx === lastIdx);
-      lastIdx = idx;
-      embedDiv.innerHTML = '<iframe src="https://open.spotify.com/embed/track/' +
-        tracks[idx] + '?utm_source=generator&theme=0" width="100%" height="80" ' +
-        'frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; ' +
-        'picture-in-picture" loading="lazy" style="border-radius:8px;"></iframe>';
-    }
-
-    fab.addEventListener('click', function() {
-      loadRandom();
-      fab.classList.add('hidden');
-      player.classList.add('open');
-    });
-
-    shuffleBtn.addEventListener('click', loadRandom);
-
-    closeBtn.addEventListener('click', function() {
-      player.classList.remove('open');
-      fab.classList.remove('hidden');
-      embedDiv.innerHTML = '';
-    });
-  })();
-  </script>
-
-  <script>
-  (function() {
-    var mvFab = document.getElementById('mvFab');
-    var mvPanel = document.getElementById('mvPanel');
-    var mvClose = document.getElementById('mvClose');
-
-    mvFab.addEventListener('click', function() {
-      mvFab.classList.add('hidden');
-      mvPanel.classList.add('open');
-    });
-    mvClose.addEventListener('click', function() {
-      mvPanel.classList.remove('open');
-      mvFab.classList.remove('hidden');
-    });
-  })();
-  </script>
-
-  <script>
-  (function() {
-    var kb = [
-      {
-        tags: ['product manager','product management','pm','pms','ai pm','pm role','pm roles','loop pm','pm skills','career','curriculum','field guide','roles','hiring','jobs','skills','upskill','interview'],
-        synonyms: { 'manager': 'product manager', 'course': 'curriculum', 'roadmap': 'curriculum', 'learning': 'curriculum', 'upskilling': 'upskill', 'job': 'jobs' },
-        title: 'AI Product Management',
-        answer: 'Two companion pieces on how the PM job has split at AI labs and model companies:',
-        links: [
-          { name: 'Eight PMs, One Loop', href: 'loop-pm-field-guide.html', desc: 'Field guide to the eight loop PM roles, from Model PM to Audience PM, with drills and a self-check' },
-          { name: 'Learn the Loop', href: 'loop-pm-curriculum.html', desc: 'The curriculum: foundations, a 12-week plan, and three projects per role' }
-        ],
-        extra: 'Built from a scan of 7,813 open roles at 87 AI companies on 19 October 2026.'
-      },
-      {
-        tags: ['voice ai','voice','bolna','tts','asr','speech','call','calls','voice agent','voice bot','telephony','ivr','conversational','commoditized','commoditization','pricing','cost per minute','stack','evaluation','eval','voice eval','voice evaluation','testing','simulation','call quality','deployment readiness','observability'],
-        synonyms: { 'speak': 'voice', 'talk': 'voice', 'audio': 'voice', 'phone': 'call', 'sound': 'voice', 'eleven labs': 'tts', 'elevenlabs': 'tts', 'commodity': 'commoditization', 'price': 'pricing' },
-        title: 'Voice AI',
-        answer: 'Omkar has written extensively about Voice AI in India. Five deep dives cover the space:',
-        links: [
-          { name: 'The Voice AI Stack', href: 'voice-ai-commoditization.html', desc: 'What\'s commoditized and what isn\'t — 15 layers scored, $0.021/min inference floor vs a $0.10 market price' },
-          { name: 'The Voice AI Eval Layer', href: 'voice-ai-evaluation.html', desc: 'Was this call good? — the eval category racing to supply the number the stack lacks' },
-          { name: 'Bolna AI', href: 'bolna-deepdive.html', desc: '200K calls/day, YC W25, sub-600ms ASR→LLM→TTS pipeline' },
-          { name: 'Smallest.ai', href: 'smallest-deepdive.html', desc: 'Proprietary TTS/LLM/ASR stack, 20x cost reduction to $0.01/min' },
-          { name: 'Ringg.ai', href: 'ringg-deepdive.html', desc: '3M+ lead gen calls, no-code distribution-first platform' }
-        ],
-        extra: 'He also wrote a thesis on <a href="mixpanel-voice-ai.html">Mixpanel for Voice AI</a> — the missing analytics layer for voice agents.'
-      },
-      {
-        tags: ['agent','agents','ai agent','claude code','cursor','manus','context','context engineering','llm agent','agentic','tool use','tool calling','scaffold'],
-        synonyms: { 'assistant': 'agent', 'copilot': 'agent', 'autonomous': 'agent', 'orchestrat': 'agent' },
-        title: 'AI Agents',
-        answer: 'Two deep dives cover how modern AI agents work behind the scenes:',
-        links: [
-          { name: 'Agent Design Patterns', href: 'agent-design-deepdive.html', desc: '7 context management patterns from Claude Code, Manus & Cursor' },
-          { name: 'Seeing Like an Agent', href: 'seeing-like-an-agent.html', desc: 'Tool design, action spaces & progressive disclosure' }
-        ],
-        extra: 'Agent task length doubles every 7 months, yet only ~15% of the context window is the actual task.'
-      },
-      {
-        tags: ['fintech','payments','upi','visa','lending','embedded finance','payment','bank','banking','money','credit','debit','card','transaction'],
-        synonyms: { 'finance': 'fintech', 'pay': 'payment', 'loan': 'lending', 'rupee': 'upi', 'npci': 'upi', 'mastercard': 'visa' },
-        title: 'Fintech',
-        answer: 'Omkar tracks fintech closely — payments, lending, and embedded finance:',
-        links: [
-          { name: 'Visa Product Ecosystem', href: 'visa-deepdive.html', desc: '$200T addressable flows, concentric expansion beyond cards' },
-          { name: 'Embedded Finance 2.0', href: 'embedded-finance-agents.html', desc: 'When fintech becomes a function call — agentic commerce stack' }
-        ],
-        extra: 'He also maintains a reading list on UPI, digital lending, and regtech on the homepage.'
-      },
-      {
-        tags: ['pronto','snabbit','urban company','home services','unbundling','cleaning','maid','housekeeping','domestic help','instahelp','broomees','chefkart','hyperlocal'],
-        synonyms: { 'uc': 'urban company', 'house help': 'home services', 'cook': 'chefkart', 'beauty': 'home services' },
-        title: 'Pronto-fication',
-        answer: 'The unbundling of Urban Company — India\'s $60B home services market being decomposed by vertical-first startups:',
-        links: [
-          { name: 'Pronto-fication', href: 'prontofication.html', desc: '$95M+ raised, 69K+ daily bookings, Snabbit/Pronto/UC InstaHelp three-way race' }
-        ],
-        extra: 'India\'s home services market is <1% online. 90.5% unorganised. The unbundling follows the Craigslist pattern — highest-frequency categories first.'
-      },
-      {
-        tags: ['ecommerce','e-commerce','ecomm','flipkart','swiggy','meesho','amazon','india ecomm','genai','commerce','shopping','delivery','quick commerce'],
-        synonyms: { 'shop': 'ecommerce', 'retail': 'ecommerce', 'blinkit': 'quick commerce', 'zepto': 'quick commerce', 'zomato': 'swiggy' },
-        title: 'Indian E-Commerce × GenAI',
-        answer: 'How India\'s top platforms deploy GenAI across commerce:',
-        links: [
-          { name: 'Indian E-Comm × GenAI', href: 'india-ecomm-genai.html', desc: 'Flipkart, Swiggy, Meesho, Amazon India — 65M ChatGPT DAUs in India' }
-        ],
-        extra: 'GenAI app downloads in India: 198M (2024) → 602M (2025). 3x in one year.'
-      },
-      {
-        tags: ['datacenter','data center','gpu','rack','cooling','nvidia','infrastructure','power','server','chip','semiconductor','inference','serving','kimi','kimi k3','moe','mixture of experts','experts','kv cache','memory','baseten','b300','inference engineering','inference engineer','vllm','sglang','speculative decoding','prefill','decode','disaggregation','dynamo','philip kiely'],
-        synonyms: { 'hardware': 'datacenter', 'compute': 'gpu', 'cluster': 'datacenter', 'energy': 'power', 'moonshot': 'kimi', 'serve': 'serving' },
-        title: 'AI Infrastructure',
-        answer: 'Three deep dives on AI infrastructure, from the datacenter down to the craft of serving models:',
-        links: [
-          { name: 'Building a Datacenter', href: 'datacenter.html', desc: 'Rack power 50x in 10 years, cooling crisis, gallium supply chains' },
-          { name: 'Serving a Trillion Parameters', href: 'kimi-k3-serving.html', desc: 'Kimi K3 in plain words: experts, summary layers and the memory math of one GPU' },
-          { name: 'The Craft of Making Models Run', href: 'inference-engineering.html', desc: 'Inference engineering in plain words, with two calculators and a ladder into the job' }
-        ],
-        extra: 'China controls ~80% of global gallium supply — critical for GaN transistors in datacenter power.'
-      },
-      {
-        tags: ['rl','reinforcement learning','environment','environments','training','eval','evals','reward','policy','gym','q-learning','sarsa','mdp','bellman','policy gradient','ppo','grpo','trpo','sac','alphazero','actor-critic'],
-        synonyms: { 'benchmark': 'eval', 'simulate': 'environment', 'simulation': 'environment', 'q learning': 'q-learning', 'reinforce': 'policy gradient' },
-        title: 'Reinforcement Learning',
-        answer: 'A visual walk through RL, and a thesis on why RL environments are the new data moat:',
-        links: [
-          { name: 'Reinforcement Learning, Page by Page', href: 'rl/', desc: 'Every topic in 52 pages, one live exhibit each: MDPs to PPO, GRPO, AlphaZero and TabPFN' },
-          { name: 'RL Environments Are the New Data Moat', href: 'rl-environments.html', desc: 'RL scaling consumes environment interactions — who builds the gyms wins' }
-        ],
-        extra: '"The primary barrier to applying agents to the entire economy is building evals for everything." — Brendan Foody, Mercor'
-      },
-      {
-        tags: ['robotics','robot','physical ai','rare earth','manufacturing','addverb','india robotics','automation','warehouse'],
-        synonyms: { 'factory': 'manufacturing', 'assembly': 'manufacturing', 'drone': 'robotics', 'humanoid': 'robot' },
-        title: 'Physical AI & Robotics',
-        answer: 'A thesis on India\'s opportunity in physical AI and robotics:',
-        links: [
-          { name: 'Physical AI & Robotics: The India Thesis', href: 'physical-ai-india.html', desc: '$1.98B market, 20% of world\'s chip designers, rare earth reserves' }
-        ],
-        extra: 'India has the 5th largest rare earth reserves but imports 87-95% of processed supply from China.'
-      },
-      {
-        tags: ['transformer','transformers','attention','gpt','llm','language model','neural','deep learning','ml','machine learning','karpathy','pre-training','fine-tuning','finetuning'],
-        synonyms: { 'model': 'llm', 'openai': 'gpt', 'anthropic': 'llm', 'google': 'llm', 'gemini': 'llm', 'mistral': 'llm', 'deepseek': 'llm', 'train': 'training' },
-        title: 'ML & Transformers',
-        answer: 'Omkar studies ML from first principles with an 80-day study plan:',
-        links: [
-          { name: 'Transformers', href: 'transformers.html', desc: 'Attention Is All You Need, and why' },
-          { name: 'Gradient Descent', href: 'gradient-descent.html', desc: 'The geometry of gradient descent' },
-          { name: 'PyTorch', href: 'pytorch.html', desc: 'Tensors to multi-GPU — visual map' }
-        ],
-        extra: 'The plan covers micrograd → makemore → GPT from scratch → RAG → agents → deployment. 80 lessons total.'
-      },
-      {
-        tags: ['rag','retrieval','vector','embedding','search','chunking','llamaindex','langchain','pinecone','chroma','weaviate'],
-        synonyms: { 'database': 'vector', 'index': 'retrieval', 'semantic': 'embedding', 'knowledge base': 'rag' },
-        title: 'RAG & Retrieval',
-        answer: 'Phase 4 of the 80-day study plan covers RAG deeply:',
-        links: [
-          { name: 'RAG Deep Dive', href: 'rag.html', desc: 'Retrieval-Augmented Generation done right' }
-        ],
-        extra: 'Covers dense vs sparse retrieval, chunking strategies, HyDE, re-ranking, and LlamaIndex internals.'
-      },
-      {
-        tags: ['blog','substack','taste','world model','chatgpt','glp','meesho delivery','writing','article','post'],
-        synonyms: { 'newsletter': 'substack', 'essay': 'blog', 'opinion': 'blog' },
-        title: 'Blog Posts',
-        answer: 'Shorter pieces on Substack:',
-        links: [
-          { name: 'Taste Is the New Bottleneck', href: 'https://omkarray.substack.com/p/taste-is-the-new-bottleneck', desc: 'Why taste matters more than technical skill now' },
-          { name: 'The World Model Gold Rush', href: 'https://omkarray.substack.com/p/the-world-model-gold-rush-why-most', desc: 'Why most world-model startups will fail' },
-          { name: 'Why "Just Use ChatGPT" Is a Strategic Failure', href: 'https://omkarray.substack.com/p/why-just-use-chatgpt-is-a-strategic', desc: 'The hidden cost of defaulting to ChatGPT' }
-        ],
-        extra: 'Also covers India\'s GLP-1 moment and Meesho\'s quick commerce strategy.'
-      },
-      {
-        tags: ['analytics','observability','mixpanel','voice analytics','conversation','funnel','monitoring','metrics'],
-        synonyms: { 'dashboard': 'analytics', 'tracking': 'analytics', 'telemetry': 'observability' },
-        title: 'Voice AI Analytics',
-        answer: 'A thesis on the missing product analytics layer for voice AI:',
-        links: [
-          { name: 'Mixpanel for Voice AI', href: 'mixpanel-voice-ai.html', desc: 'Conversation funnels, turn-level drop-off, intent resolution heatmaps' }
-        ],
-        extra: '"You can A/B test a landing page in an afternoon. A/B testing a voice agent prompt takes weeks of manual transcript review."'
-      },
-      {
-        tags: ['math','maths','bayesian','gaussian','tensor','hilbert','manifold','probability','linear algebra','calculus','statistics'],
-        synonyms: { 'equation': 'math', 'proof': 'math', 'theorem': 'math', 'matrix': 'linear algebra', 'stat': 'statistics' },
-        title: 'Mathematics',
-        answer: 'Mathematical foundations behind ML:',
-        links: [
-          { name: 'Bayesian Optimization', href: 'bayesian-optimization.html', desc: 'Probabilistic search & surrogate models' }
-        ],
-        extra: 'Also studies Gaussian processes, tensors, Hilbert spaces, manifolds, probability theory, and linear algebra — all on the homepage.'
-      },
-      {
-        tags: ['history','ai history','timeline','archive','moments','milestone','milestones','chatgpt moment','alphago','deep blue','turing','eliza','imagenet','lag','hype'],
-        synonyms: { 'historical': 'history', 'past': 'history', 'chronology': 'timeline' },
-        title: 'AI History',
-        answer: 'An interactive archive of when AI capabilities appeared, and when the public noticed:',
-        links: [
-          { name: 'The AI Moment Archive', href: 'ai-moment-archive.html', desc: '129 fact-checked moments from 1943 to 2026, each dated at the lab and in public' }
-        ],
-        extra: 'The median gap between a lab result and public attention fell from 3.4 years before 2012 to 5 months since 2022.'
-      },
-      {
-        tags: ['behalf','customer care','customer service','customer support','on hold','whatsapp','complaint','refund','prototype','consumer product','consumer app'],
-        synonyms: { 'helpline': 'customer care', 'support': 'customer support' },
-        title: 'Behalf',
-        answer: 'A working prototype of a consumer product for India:',
-        links: [
-          { name: 'Behalf', href: 'behalf.html', desc: 'An AI that calls customer care for you and comes back with proof' }
-        ],
-        extra: 'Tell it on WhatsApp what you need. It gets through the IVR, waits on hold and talks to the agent.'
+    /* ---------- 3D carousel ---------- */
+    var stage = document.getElementById('stage');
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+    var N = cards.length, pos = 0, target = 0, vel = 0, dragging = false, moved = 0, lastX = 0, lastT = 0, idleAt = performance.now();
+    var cw = 0, gap = 0;
+    var size = function () {
+      var w = window.innerWidth;
+      cw = Math.max(240, Math.min(520, w * (w < 700 ? 0.72 : 0.33), window.innerHeight * 0.62));
+      gap = cw * (w < 700 ? 0.78 : 0.7);
+      stage.style.setProperty('--cw', cw + 'px');
+    };
+    size(); window.addEventListener('resize', size);
+    var wrapD = function (d) { d = ((d % N) + N) % N; return d > N / 2 ? d - N : d; };
+    var active = -1;
+    var cap = document.getElementById('cap'), capKind = document.getElementById('cap-kind'), capTitle = document.getElementById('cap-title'),
+        capLine = document.getElementById('cap-line'), capOpen = document.getElementById('cap-open'), count = document.getElementById('count');
+    var setActive = function (i) {
+      if (i === active) return; active = i;
+      var c = cards[i];
+      cards.forEach(function (k, j) { k.setAttribute('tabindex', j === i ? '0' : '-1'); k.setAttribute('aria-hidden', j === i ? 'false' : 'true'); });
+      var apply = function () {
+        capKind.textContent = c.dataset.kind; capTitle.textContent = c.dataset.title; capLine.textContent = c.dataset.line;
+        capOpen.setAttribute('href', c.getAttribute('href'));
+        if (c.target) { capOpen.target = '_blank'; capOpen.rel = 'noopener'; } else { capOpen.removeAttribute('target'); capOpen.removeAttribute('rel'); }
+        count.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
+        cap.classList.remove('out');
+      };
+      if (reduce) { apply(); return; }
+      cap.classList.add('out'); clearTimeout(setActive.t); setActive.t = setTimeout(apply, 160);
+    };
+    var render = function () {
+      cards.forEach(function (c, i) {
+        var d = wrapD(i - pos), a = Math.abs(d);
+        var x = d * gap * (1 - Math.min(a, 3) * 0.06);
+        var z = -Math.pow(a, 1.35) * cw * 0.42;
+        var ry = Math.max(-62, Math.min(62, -d * 32));
+        var s = 1 - Math.min(a, 3) * 0.04;
+        c.style.transform = 'translate3d(' + x + 'px,' + (a * a * 6) + 'px,' + z + 'px) rotateY(' + ry + 'deg) scale(' + s + ')';
+        c.style.opacity = a > 2.6 ? Math.max(0, 1 - (a - 2.6) * 1.6) : 1;
+        c.style.zIndex = String(100 - Math.round(a * 10));
+        c.style.setProperty('--sheen', (0.4 * Math.min(1, a) * Math.max(0, 1 - a / 2.5)).toFixed(2));
+        c.style.pointerEvents = a > 2.2 ? 'none' : 'auto';
+      });
+      setActive(((Math.round(pos) % N) + N) % N);
+    };
+    var tick = function (now) {
+      if (!dragging) {
+        if (!reduce && now - idleAt > 4200) { target += 1; idleAt = now; }
+        var k = reduce ? 1 : 0.085;
+        pos += (target - pos) * k;
+        if (Math.abs(target - pos) < 0.0005) pos = target;
       }
-    ];
-
-    var synonymMap = {};
-    kb.forEach(function(entry) {
-      if (entry.synonyms) {
-        for (var k in entry.synonyms) synonymMap[k] = entry.synonyms[k];
-      }
+      render();
+      requestAnimationFrame(tick);
+    };
+    var go = function (n) { target = Math.round(target) + n; idleAt = performance.now(); };
+    document.getElementById('prev').addEventListener('click', function () { go(-1); });
+    document.getElementById('next').addEventListener('click', function () { go(1); });
+    stage.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowRight') { go(1); ev.preventDefault(); }
+      if (ev.key === 'ArrowLeft') { go(-1); ev.preventDefault(); }
     });
-
-    function stem(word) {
-      return word.replace(/(ation|ment|ness|ity|ing|tion|sion|ment|able|ible|ful|less|ous|ive|ly|er|ed|es|s)$/i, '');
-    }
-
-    function fuzzyMatch(a, b) {
-      if (a === b) return 0;
-      if (a.length < 3 || b.length < 3) return 99;
-      var m = a.length, n = b.length;
-      if (Math.abs(m - n) > 2) return 99;
-      var d = [];
-      for (var i = 0; i <= m; i++) { d[i] = [i]; }
-      for (var j = 0; j <= n; j++) { d[0][j] = j; }
-      for (i = 1; i <= m; i++) {
-        for (j = 1; j <= n; j++) {
-          d[i][j] = Math.min(
-            d[i-1][j] + 1,
-            d[i][j-1] + 1,
-            d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)
-          );
-        }
+    stage.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0) return;
+      dragging = true; moved = 0; lastX = ev.clientX; lastT = performance.now(); vel = 0;
+      stage.classList.add('dragging'); stage.setPointerCapture(ev.pointerId);
+    });
+    stage.addEventListener('pointermove', function (ev) {
+      if (!dragging) return;
+      var dx = ev.clientX - lastX, now = performance.now();
+      moved += Math.abs(dx); pos -= dx / gap; target = pos;
+      vel = -dx / gap / Math.max(1, now - lastT) * 16; lastX = ev.clientX; lastT = now;
+    });
+    var end = function () {
+      if (!dragging) return; dragging = false; stage.classList.remove('dragging');
+      target = Math.round(pos + vel * 6); idleAt = performance.now();
+    };
+    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+    stage.addEventListener('wheel', function (ev) {
+      if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) && Math.abs(ev.deltaX) > 4) {
+        ev.preventDefault(); clearTimeout(stage.wt);
+        stage.wt = setTimeout(function () { go(ev.deltaX > 0 ? 1 : -1); }, 30);
       }
-      return d[m][n];
-    }
+    }, { passive: false });
+    cards.forEach(function (c, i) {
+      c.addEventListener('click', function (ev) {
+        if (moved > 6) { ev.preventDefault(); return; }
+        var d = wrapD(i - Math.round(pos));
+        if (d !== 0) { ev.preventDefault(); target = Math.round(pos) + d; idleAt = performance.now(); }
+      });
+      c.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
+    });
+    stage.addEventListener('mouseenter', function () { idleAt = performance.now() + 6000; });
+    requestAnimationFrame(tick);
 
-    function scoreEntry(entry, words) {
-      var score = 0;
-      var matched = {};
-      words.forEach(function(w) {
-        var ws = stem(w);
-        entry.tags.forEach(function(tag) {
-          var parts = tag.split(' ');
-          parts.forEach(function(tp) {
-            var ts = stem(tp);
-            if (w === tp) { score += 3; matched[tag] = true; }
-            else if (ws === ts && ws.length >= 3) { score += 2.5; matched[tag] = true; }
-            else if (tp.indexOf(w) === 0 || w.indexOf(tp) === 0) { score += 1.5; matched[tag] = true; }
-            else if (w.length >= 4 && fuzzyMatch(w, tp) <= 1) { score += 1; matched[tag] = true; }
+    /* ---------- tilt the product screenshots toward the pointer ---------- */
+    if (!reduce && window.matchMedia('(hover: hover)').matches) {
+      document.querySelectorAll('.tilt').forEach(function (box) {
+        var flip = box.closest('.flip') ? -1 : 1;
+        var shots = box.querySelectorAll('.shot');
+        box.addEventListener('pointermove', function (ev) {
+          var r = box.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width - .5, py = (ev.clientY - r.top) / r.height - .5;
+          shots.forEach(function (s, j) {
+            var depth = s.classList.contains('back') ? -120 : 0;
+            s.style.transform = 'rotateY(' + (-14 * flip + px * 12) + 'deg) rotateX(' + (6 - py * 10) + 'deg) translateZ(' + depth + 'px) translateX(' + (px * (j ? 10 : -6)) + 'px)';
           });
         });
-        if (synonymMap[w]) {
-          var syn = synonymMap[w];
-          entry.tags.forEach(function(tag) {
-            if (tag.indexOf(syn) !== -1) { score += 2; matched[tag] = true; }
-          });
-        }
-        entry.tags.forEach(function(tag) {
-          if (tag.length > 3 && w.length > 3 && tag.indexOf(w) !== -1) {
-            score += 1.5; matched[tag] = true;
-          }
+        box.addEventListener('pointerleave', function () { shots.forEach(function (s) { s.style.transform = ''; }); });
+      });
+    }
+
+    /* ---------- count up the day-job numbers ---------- */
+    var nums = document.querySelectorAll('.num[data-count]');
+    if ('IntersectionObserver' in window && !reduce) {
+      var io = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+          if (!en.isIntersecting) return; io.unobserve(en.target);
+          var el = en.target, to = +el.dataset.count, from = +(el.dataset.from || 0), suf = el.dataset.suffix, t0 = performance.now();
+          var step = function (now) {
+            var p = Math.min(1, (now - t0) / 1400), v = from + (to - from) * (1 - Math.pow(1 - p, 3));
+            el.innerHTML = Math.round(v) + '<small>' + suf + '</small>';
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
         });
-      });
-      return score;
+      }, { threshold: .6 });
+      nums.forEach(function (n) { io.observe(n); });
     }
 
-    function buildLinkCards(links) {
-      var html = '';
-      links.forEach(function(l) {
-        html += '<a class="chat-link-card" href="' + l.href + '">' +
-          '<div class="chat-link-card-title">' + l.name + '</div>' +
-          '<div class="chat-link-card-desc">' + l.desc + '</div></a>';
-      });
-      return html;
-    }
+    /* ---------- writing shelf: drag to scroll ---------- */
+    var shelf = document.getElementById('shelf'), sd = false, sx = 0, sl = 0, smoved = 0;
+    shelf.addEventListener('pointerdown', function (ev) { if (ev.pointerType !== 'mouse') return; sd = true; smoved = 0; sx = ev.clientX; sl = shelf.scrollLeft; });
+    window.addEventListener('pointermove', function (ev) { if (!sd) return; var dx = ev.clientX - sx; smoved = Math.abs(dx); if (smoved > 4) shelf.classList.add('dragging'); shelf.scrollLeft = sl - dx; });
+    window.addEventListener('pointerup', function () { sd = false; shelf.classList.remove('dragging'); });
+    shelf.addEventListener('click', function (ev) { if (smoved > 6) ev.preventDefault(); }, true);
+    shelf.querySelectorAll('img').forEach(function (i) { i.addEventListener('dragstart', function (ev) { ev.preventDefault(); }); });
 
-    var chatFab = document.getElementById('chatFab');
-    var chatWindow = document.getElementById('chatWindow');
-    var chatClose = document.getElementById('chatClose');
-    var chatBody = document.getElementById('chatBody');
-    var chatForm = document.getElementById('chatForm');
-    var chatInput = document.getElementById('chatInput');
-    var chatStatus = document.getElementById('chatStatus');
-    var chatChips = document.getElementById('chatChips');
-
-    chatFab.addEventListener('click', function() {
-      chatFab.classList.add('hidden');
-      chatWindow.classList.add('open');
-      chatInput.focus();
+    /* ---------- all writing + filter ---------- */
+    var tog = document.getElementById('all-toggle'), all = document.getElementById('all');
+    tog.addEventListener('click', function () {
+      var open = all.hidden; all.hidden = !open; tog.setAttribute('aria-expanded', String(open));
+      tog.textContent = open ? 'Hide the list' : 'All 28 pieces';
     });
-    chatClose.addEventListener('click', function() {
-      chatWindow.classList.remove('open');
-      chatFab.classList.remove('hidden');
-    });
-
-    function addMsg(html, isUser) {
-      var div = document.createElement('div');
-      div.className = 'chat-msg ' + (isUser ? 'user' : 'bot') + ' chat-animate';
-      div.innerHTML = '<div class="chat-bubble">' + html + '</div>';
-      chatBody.appendChild(div);
-      chatBody.scrollTop = chatBody.scrollHeight;
-    }
-
-    function addChips(suggestions) {
-      var wrap = document.createElement('div');
-      wrap.className = 'chat-chips chat-animate';
-      suggestions.forEach(function(s) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'chat-chip';
-        btn.setAttribute('data-q', s.q);
-        btn.textContent = s.label;
-        wrap.appendChild(btn);
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.chip[data-filter]'));
+    var posts = Array.prototype.slice.call(document.querySelectorAll('#posts li'));
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        var f = c.dataset.filter;
+        chips.forEach(function (o) { o.setAttribute('aria-pressed', o === c ? 'true' : 'false'); });
+        posts.forEach(function (li) { li.hidden = !(f === 'all' || li.dataset.topic === f); });
       });
-      chatBody.appendChild(wrap);
-      chatBody.scrollTop = chatBody.scrollHeight;
-    }
-
-    function showTyping() {
-      chatStatus.textContent = 'Typing...';
-      var div = document.createElement('div');
-      div.className = 'chat-msg bot';
-      div.id = 'chatTyping';
-      div.innerHTML = '<div class="chat-typing"><span></span><span></span><span></span></div>';
-      chatBody.appendChild(div);
-      chatBody.scrollTop = chatBody.scrollHeight;
-    }
-    function hideTyping() {
-      chatStatus.textContent = 'Online — knows all 10 deep dives';
-      var t = document.getElementById('chatTyping');
-      if (t) t.remove();
-    }
-
-    function buildResponse(q) {
-      var ql = q.toLowerCase().replace(/[?!.,;:'"()]/g, '').replace(/\s+/g, ' ').trim();
-      var words = ql.split(' ').filter(function(w) { return w.length > 1; });
-
-      if (/^(hi|hello|hey|sup|yo|howdy|hola|namaste)\b/.test(ql)) {
-        return { text: 'Hey! I know everything across Omkar\'s 9 deep dives, 3 theses, and 5 blog posts. What are you curious about?', chips: [
-          { label: 'Voice AI startups', q: 'Tell me about voice AI startups' },
-          { label: 'Agent patterns', q: 'How do AI agents work?' },
-          { label: 'India fintech', q: 'What fintech content is there?' }
-        ]};
-      }
-      if (/who is omkar|about omkar|about you|who are you|about him|who made this|who built|background|experience/.test(ql)) {
-        return { text: '<strong>Omkar Ray</strong> — Product Manager at <strong>ixigo</strong>.<br><br>' +
-          'Likes working on hard problems that don\'t have clean answers yet — where depth matters more than coordination and real judgment beats process. Writes long-form deep dives, studies ML from first principles, and tracks what\'s actually shipping in Indian tech.' +
-          buildLinkCards([
-            { name: 'X / Twitter', href: 'https://x.com/OmkarRay9', desc: '@OmkarRay9' },
-            { name: 'LinkedIn', href: 'https://www.linkedin.com/in/omkarray/', desc: 'in/omkarray' },
-            { name: 'Substack', href: 'https://omkarray.substack.com/', desc: 'omkarray.substack.com' }
-          ]),
-          chips: [
-            { label: 'What does he write about?', q: 'Show me everything' },
-            { label: 'Recommend a deep dive', q: 'Which deep dive should I read first?' }
-          ]};
-      }
-      if (/show me everything|all (topics|content|deep ?dives)|what.*write about|what.*cover|overview|everything|list|catalog/.test(ql)) {
-        var allHtml = 'Here\'s everything on the site:<br>';
-        kb.forEach(function(e) {
-          allHtml += buildLinkCards(e.links);
-        });
-        return { text: allHtml, chips: [
-          { label: 'Which is the best?', q: 'Which deep dive should I read first?' },
-          { label: 'Latest posts', q: 'What are the latest blog posts?' }
-        ]};
-      }
-      if (/how many|count|number of|how much content/.test(ql)) {
-        return { text: '<strong>16</strong> deep dives, <strong>4</strong> investment theses, <strong>5</strong> Substack blog posts, an <strong>80-day</strong> ML study plan covering 80 lessons from micrograd to production RAG, and design work including a working product prototype.', chips: [
-          { label: 'Deep dives', q: 'Show me all deep dives' },
-          { label: 'Study plan', q: 'Tell me about the ML study plan' }
-        ]};
-      }
-      if (/recommend|suggest|best|start|first|favorite|favourite|should i read/.test(ql)) {
-        return { text: 'If you\'re into AI, start with <strong>Agent Design Patterns</strong> — it\'s the most popular. For fintech, <strong>Visa\'s Product Ecosystem</strong> is a favourite. For something unique, the <strong>Voice AI series</strong> (Bolna, Smallest, Ringg, the stack-wide commoditization teardown, and the evaluation-layer map) is one-of-a-kind analysis.' +
-          buildLinkCards([
-            { name: 'Agent Design Patterns', href: 'agent-design-deepdive.html', desc: 'Most popular — 7 patterns from Claude Code & Manus' },
-            { name: 'Visa Product Ecosystem', href: 'visa-deepdive.html', desc: '$200T opportunity, concentric expansion' },
-            { name: 'The Voice AI Stack', href: 'voice-ai-commoditization.html', desc: 'What\'s commoditized and what isn\'t — start of the Voice AI series' }
-          ]) };
-      }
-      if (/india|indian/.test(ql) && !/ecomm|flipkart|swiggy|meesho|amazon/.test(ql)) {
-        return { text: 'Omkar covers several India-specific themes:', chips: [
-          { label: 'India E-Commerce', q: 'Indian ecommerce and GenAI' },
-          { label: 'India Robotics', q: 'Physical AI India thesis' },
-          { label: 'India Fintech', q: 'UPI and embedded finance' },
-          { label: 'Voice AI in India', q: 'Voice AI startups in India' }
-        ]};
-      }
-      if (/thank|thanks|cheers|appreciate|great|awesome|cool|nice/.test(ql)) {
-        return { text: 'Glad I could help! Anything else you want to explore?', chips: [
-          { label: 'Something new', q: 'Recommend something to read' },
-          { label: 'All topics', q: 'Show me everything' }
-        ]};
-      }
-      if (/bye|goodbye|see you|later/.test(ql)) {
-        return { text: 'See you! Come back anytime — new deep dives drop regularly.' };
-      }
-
-      var scored = [];
-      kb.forEach(function(entry) {
-        var s = scoreEntry(entry, words);
-        if (s > 0) scored.push({ entry: entry, score: s });
-      });
-      scored.sort(function(a, b) { return b.score - a.score; });
-
-      if (scored.length >= 2 && scored[1].score >= scored[0].score * 0.5) {
-        var html = 'I found a couple of relevant topics:<br><br>';
-        html += '<strong>' + scored[0].entry.title + '</strong>';
-        html += buildLinkCards(scored[0].entry.links);
-        html += '<br><strong>' + scored[1].entry.title + '</strong>';
-        html += buildLinkCards(scored[1].entry.links);
-        return { text: html };
-      }
-
-      if (scored.length >= 1) {
-        var best = scored[0].entry;
-        var h = best.answer + buildLinkCards(best.links);
-        if (best.extra) h += '<div class="chat-extra">' + best.extra + '</div>';
-        var relatedChips = [];
-        if (scored.length > 1) {
-          relatedChips.push({ label: 'Also: ' + scored[1].entry.title, q: 'Tell me about ' + scored[1].entry.title });
-        }
-        return { text: h, chips: relatedChips };
-      }
-
-      var topics = kb.map(function(e) { return e.title; });
-      return { text: 'Hmm, I couldn\'t find a match for that. I know about these topics:', chips: topics.slice(0, 6).map(function(t) {
-        return { label: t, q: 'Tell me about ' + t };
-      })};
-    }
-
-    function handleQuery(q) {
-      addMsg(q.replace(/</g,'&lt;'), true);
-      if (chatChips) { chatChips.remove(); chatChips = null; }
-      document.querySelectorAll('.chat-body .chat-chips').forEach(function(c) { c.remove(); });
-      chatInput.value = '';
-      showTyping();
-      var delay = 500 + Math.random() * 500;
-      setTimeout(function() {
-        hideTyping();
-        var resp = buildResponse(q);
-        addMsg(resp.text, false);
-        if (resp.chips && resp.chips.length) addChips(resp.chips);
-      }, delay);
-    }
-
-    chatForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      var q = chatInput.value.trim();
-      if (!q) return;
-      handleQuery(q);
-    });
-
-    chatBody.addEventListener('click', function(e) {
-      var chip = e.target.closest('.chat-chip');
-      if (chip && chip.dataset.q) handleQuery(chip.dataset.q);
     });
   })();
   </script>
