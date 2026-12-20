@@ -27,6 +27,8 @@
       color-scheme: light;
       --page: #f8f8f5; --ink: #161615; --muted: #5c5c57; --rule: #e3e2dc; --line: #cfcdc5;
       --accent: #2563a8; --accent-dark: #1d4f88; --accent-soft: #e8eef6;
+      --surface: color-mix(in srgb, var(--ink) 4.5%, var(--page)); --faint: color-mix(in srgb, var(--ink) 45%, var(--page));
+      --radius-surface: 24px; --radius-shot: 12px;
       --serif: "Cormorant Garamond", Georgia, serif;
       --sans: "Nunito Sans", system-ui, sans-serif;
       --mono: "Space Mono", ui-monospace, monospace;
@@ -51,26 +53,22 @@
     .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
     .btn-secondary:hover { background: var(--ink); color: var(--page); }
 
-    /* top bar */
-    .bar { position: fixed; inset: 0 0 auto 0; z-index: 30; transition: background .25s, border-color .25s; border-bottom: 1px solid transparent; }
-    .bar.scrolled { background: var(--page); border-bottom-color: var(--rule); }
-    .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    /* floating top bar (from the layout source; smoothed: no shadow or border) */
+    .bar { position: fixed; inset: 12px 0 auto 0; z-index: 30; padding: 0 var(--gutter); pointer-events: none; }
+    .bar-in { pointer-events: auto; max-width: 1112px; margin: 0 auto; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 0 8px 0 22px; border-radius: 16px; background: rgba(255,255,255,.94); transition: background .25s; }
     .brand { font: 700 var(--s-body)/1 var(--sans); }
-    .nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 30px); }
-    .nav a { font: 400 var(--s-meta)/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 6px 0; border-bottom: 1px solid transparent; }
+    .nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 28px); }
+    .nav a { font: 400 15px/1 var(--sans); color: var(--muted); padding: 6px 0; border-bottom: 1px solid transparent; transition: color .2s; }
     .nav a:hover { color: var(--ink); }
-    .nav a[aria-current="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+    .nav a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+    .nav .btn { padding: 11px 16px; font-size: 14px; color: var(--ink); border-bottom: 1px solid var(--ink); }
+    .nav .btn:hover { background: var(--ink); color: var(--page); }
 
     /* ===== hero: the 3D carousel stage ===== */
-    .hero { position: relative; min-height: 100svh; padding-top: clamp(92px, 11vh, 128px); background:
-      radial-gradient(120% 80% at 50% 62%, #ffffff 0%, #f6f6f3 45%, #e7e7e2 100%); overflow: hidden; }
-    .hero::after { /* film grain: keeps the big gradient from banding */
-      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+    .hero { position: relative; min-height: 100svh; padding-top: clamp(112px, 14vh, 148px); overflow: hidden; }
     .intro { position: relative; z-index: 2; text-align: center; }
-    .intro .meta { color: var(--accent); }
     .intro h1 { font: 500 clamp(40px, 5.2vw, 80px)/1 var(--serif); letter-spacing: -.03em; margin: 14px auto 0; max-width: 22ch; }
-    .intro h1 em { color: var(--accent); }
     .intro p { max-width: 36em; margin: 16px auto 0; color: var(--muted); }
 
     .stage { position: relative; height: clamp(280px, 44vh, 440px); margin-top: clamp(4px, 1vh, 16px); perspective: 1400px; perspective-origin: 50% 40%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -102,34 +100,30 @@
     .kicker { display: flex; align-items: baseline; gap: 14px; margin-bottom: 28px; }
     .kicker h2 { font: 500 var(--s-title)/1.05 var(--serif); letter-spacing: -.015em; }
 
-    /* product features */
-    .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding: clamp(40px, 6vw, 80px) 0; border-top: 1px solid var(--rule); }
-    .feature.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-    .feature.flip .f-text { order: 2; }
-    .f-name { font: 500 var(--s-display)/.95 var(--serif); letter-spacing: -.03em; margin: 12px 0 18px; font-size: clamp(48px, 6vw, 88px); }
-    .f-lede { font-size: 20px; line-height: 1.45; }
-    .facts { margin-top: 26px; border-top: 1px solid var(--rule); }
-    .facts li { padding: 12px 0; border-bottom: 1px solid var(--rule); color: var(--muted); }
-    .facts li .meta { padding-top: 4px; color: var(--accent); }
-    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
-    .tag { font: 400 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px; }
-    .shots { position: relative; perspective: 1600px; aspect-ratio: 16 / 11; }
-    .shot { position: absolute; width: 86%; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #fff;
-      box-shadow: 0 40px 80px -30px rgba(22,22,21,.35), 0 12px 24px -16px rgba(22,22,21,.2); transition: transform .5s cubic-bezier(.2,.7,.2,1); will-change: transform; }
-    .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
-    .shot.back { right: 0; top: 0; transform: rotateY(-14deg) rotateX(6deg) translateZ(-120px); filter: saturate(.9); }
-    .shot.front { left: 0; bottom: 0; transform: rotateY(-14deg) rotateX(6deg) translateZ(0); }
-    .flip .shot.back { left: 0; right: auto; transform: rotateY(14deg) rotateX(6deg) translateZ(-120px); }
-    .flip .shot.front { left: auto; right: 0; transform: rotateY(14deg) rotateX(6deg); }
-    .shots-note { margin-top: 14px; }
+    /* about: words fill in as you scroll (the layout source's reading moment) */
+    .about { text-align: center; }
+    .about p { font: 500 clamp(28px, 3.3vw, 46px)/1.22 var(--serif); letter-spacing: -.012em; max-width: 25em; margin: 0 auto; }
+    .about .w { color: var(--faint); transition: color .35s ease; }
+    .about .w.on { color: var(--ink); }
 
-    /* day job */
-    .numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); padding: 40px 0 56px; border-top: 1px solid var(--rule); }
-    .num { font: 500 clamp(56px, 7vw, 104px)/1 var(--serif); letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; }
-    .num small { font-size: .45em; color: var(--muted); margin-left: .1em; }
-    .num-label { margin-top: 12px; max-width: 22em; }
-    .jobs li { display: grid; grid-template-columns: 150px 200px 1fr; gap: 20px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--rule); }
-    .job-org { font-weight: 700; }
+    /* product work: stacked cards (layout source), smoothed to tinted areas, split stretched to 1:2 */
+    .works { display: grid; gap: 20px; }
+    .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); min-height: clamp(380px, 36vw, 500px); background: var(--surface); border-radius: var(--radius-surface); overflow: hidden; scroll-margin-top: 96px; }
+    .w-text { display: flex; flex-direction: column; padding: clamp(28px, 3.6vw, 48px); }
+    .w-name { font: 500 var(--s-title)/1.05 var(--serif); letter-spacing: -.015em; }
+    .w-lede { margin-top: 14px; max-width: 26em; }
+    .w-foot { margin-top: auto; padding-top: 28px; }
+    .w-link { font-weight: 700; color: var(--accent); border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+    .w-link:hover { color: var(--accent-dark); }
+    .w-note { color: var(--muted); font-size: 15px; }
+    .w-media { position: relative; perspective: 1600px; min-height: 300px; }
+    .shot { position: absolute; display: block; aspect-ratio: 16 / 10; border-radius: var(--radius-shot); overflow: hidden; background: #fff;
+      box-shadow: 0 30px 60px -28px rgba(22,22,21,.32), 0 8px 18px -12px rgba(22,22,21,.18); transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+    .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+    .shot.front { width: 88%; left: 6%; top: 15%; transform: rotateY(-9deg) rotateX(4deg); transform-origin: 0 50%; }
+    .shot.back { width: 78%; left: 24%; top: 6%; transform: rotateY(-9deg) rotateX(4deg) translateZ(-90px); filter: saturate(.85); }
+    .work:hover .shot.front { transform: rotateY(-3deg) rotateX(1deg) translateY(-10px); }
+    .work:hover .shot.back { transform: rotateY(-3deg) rotateX(1deg) translateZ(-90px) translateX(18px); }
 
     /* writing shelf */
     .shelf { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(260px, 28vw, 360px); gap: 24px; overflow-x: auto; padding: 8px var(--gutter) 28px; margin: 0 calc(var(--gutter) * -1); scroll-snap-type: x mandatory; scrollbar-width: thin; cursor: grab; }
@@ -166,10 +160,9 @@
     footer { display: flex; justify-content: space-between; gap: 16px; padding: 48px 0 36px; }
 
     @media (max-width: 900px) {
-      .feature, .feature.flip { grid-template-columns: minmax(0, 1fr); }
-      .feature.flip .f-text { order: 0; }
-      .numbers { grid-template-columns: minmax(0, 1fr); padding-bottom: 32px; }
-      .jobs li { grid-template-columns: 1fr; gap: 2px; }
+      .work { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+      .w-media { min-height: 0; aspect-ratio: 16 / 10.5; }
+      .w-foot { padding-top: 18px; }
       .post { grid-template-columns: 1fr; gap: 2px; }
       .post-kind { text-align: left; }
       .caption { grid-template-columns: 1fr 1fr; }
@@ -179,6 +172,7 @@
     }
     @media (max-width: 560px) {
       .nav a:not(.keep) { display: none; }
+      .bar-in { padding-left: 16px; }
       .intro p { font-size: 16px; }
       .stage { height: 250px; }
       .hero { min-height: 0; }
@@ -191,12 +185,12 @@
 </head>
 <body>
   <header class="bar" id="bar">
-    <div class="wrap">
+    <div class="bar-in">
       <a class="brand" href="#top">Omkar Ray</a>
       <nav class="nav" aria-label="Sections">
-        <a href="#building" class="keep">Building</a>
-        <a href="#writing" class="keep">Writing</a>
-        <a href="#contact" class="keep">Contact</a>
+        <a href="#building">Building</a>
+        <a href="#writing">Writing</a>
+        <a href="#contact" class="btn keep">Get in touch</a>
       </nav>
     </div>
   </header>
@@ -204,7 +198,7 @@
   <main id="top">
     <div class="hero">
       <div class="wrap intro">
-        <h1>I <em>build</em> AI products, not just roadmaps.</h1>
+        <h1>I build AI products, not just roadmaps.</h1>
         <p>I&rsquo;m Omkar Ray, an AI product manager. I make research agents, eval systems, and guides that explain AI in plain words.</p>
       </div>
 
@@ -243,7 +237,7 @@
         <div class="cap-text fade" id="cap" aria-live="polite">
           <p class="cap-title" id="cap-title">Compound</p>
           <p class="cap-line" id="cap-line">An AI research analyst for Indian stocks. Every number traced to the filing it came from.</p>
-          <a class="btn btn-primary" id="cap-open" href="#compound">See it <span aria-hidden="true">&rarr;</span></a>
+          <a class="btn btn-primary" id="cap-open" href="#compound">Open</a>
         </div>
         <div class="ctrl right">
           <button class="round" id="prev" type="button" aria-label="Previous">&larr;</button>
@@ -253,45 +247,47 @@
     </div>
 
     <div class="wrap">
+      <section class="about" aria-label="About me">
+        <p id="reveal"><span class="w">I’m</span> <span class="w">an</span> <span class="w">AI</span> <span class="w">product</span> <span class="w">manager</span> <span class="w">who</span> <span class="w">builds</span> <span class="w">the</span> <span class="w">thing,</span> <span class="w">not</span> <span class="w">just</span> <span class="w">the</span> <span class="w">plan</span> <span class="w">for</span> <span class="w">it.</span> <span class="w">Lately</span> <span class="w">that</span> <span class="w">means</span> <span class="w">research</span> <span class="w">agents</span> <span class="w">that</span> <span class="w">cite</span> <span class="w">their</span> <span class="w">sources,</span> <span class="w">eval</span> <span class="w">systems</span> <span class="w">that</span> <span class="w">catch</span> <span class="w">an</span> <span class="w">agent’s</span> <span class="w">mistakes</span> <span class="w">before</span> <span class="w">customers</span> <span class="w">do,</span> <span class="w">and</span> <span class="w">field</span> <span class="w">guides</span> <span class="w">that</span> <span class="w">explain</span> <span class="w">how</span> <span class="w">models</span> <span class="w">are</span> <span class="w">trained</span> <span class="w">and</span> <span class="w">served,</span> <span class="w">in</span> <span class="w">plain</span> <span class="w">words.</span></p>
+      </section>
+
       <section id="building" aria-labelledby="b-h">
         <div class="kicker"><h2 id="b-h">What I&rsquo;m building</h2></div>
 
-        <article class="feature" id="compound">
-          <div class="f-text">
-            <h3 class="f-name">Compound</h3>
-            <p class="f-lede">An AI research analyst for Indian listed companies. It reads quarterly filings and links every number to the page it came from, so an investor can check the answer in one click.</p>
-            <ul class="facts">
-              <li>238 of the NIFTY 500 read from primary filings so far, 1,272 figures each cited to a page.</li>
-              <li>Plugs into AI assistants like Claude through MCP, with dates, evidence and gaps kept intact.</li>
-              <li>Says what it doesn&rsquo;t know: missing quarters stay empty instead of being guessed.</li>
-            </ul>
+        <div class="works">
+        <article class="work" id="compound">
+          <div class="w-text">
+            <h3 class="w-name">Compound</h3>
+            <p class="w-lede">An AI research analyst for Indian listed companies. It reads quarterly filings and links every number to the page it came from, so you can check any answer in one click.</p>
+            <div class="w-foot"></div>
           </div>
-          <div>
-            <div class="shots tilt">
-              <div class="shot back"><img src="assets/previews/compound-360one.jpg" alt="Compound company page for 360 ONE, explaining the latest quarter" loading="lazy"></div>
-              <div class="shot front"><img src="assets/previews/compound.jpg" alt="Compound home: every number traced to the filing" loading="lazy"></div>
-            </div>
-          </div>
+          <div class="w-media"><span class="shot back"><img src="assets/previews/compound-360one.jpg" alt="" loading="lazy" draggable="false"></span><span class="shot front"><img src="assets/previews/compound.jpg" alt="Compound screenshot" loading="lazy" draggable="false"></span></div>
         </article>
-
-        <article class="feature flip" id="eval-factory">
-          <div class="f-text">
-            <h3 class="f-name">Eval Factory</h3>
-            <p class="f-lede">Turns an AI agent&rsquo;s real failures into tests, and blocks any release that makes it worse.</p>
-            <ul class="facts">
-              <li>Tags every failure by cause: context, harness, model, test data or judge. The cause decides who fixes it.</li>
-              <li>A fix ships only when its test goes from failing to passing three times in a row.</li>
-              <li>An AI judge earns trust only after it matches 30+ human labels.</li>
-            </ul>
+        <article class="work" id="eval-factory">
+          <div class="w-text">
+            <h3 class="w-name">Eval Factory</h3>
+            <p class="w-lede">Turns an AI agent’s real failures into tests, tags each one by cause, and blocks any release that makes the agent worse.</p>
+            <div class="w-foot"><p class="w-note">Shown with a demo workspace and made-up data.</p></div>
           </div>
-          <div>
-            <div class="shots tilt">
-              <div class="shot back"><img src="assets/previews/ef-judges.jpg" alt="Eval Factory judges page: each AI judge compared with human labels" loading="lazy"></div>
-              <div class="shot front"><img src="assets/previews/ef-loop.jpg" alt="Eval Factory weekly view: share of conversations with a test, alerts and biggest problems" loading="lazy"></div>
-            </div>
-            <p class="muted shots-note">Shown with a demo workspace and made-up data.</p>
-          </div>
+          <div class="w-media"><span class="shot back"><img src="assets/previews/ef-judges.jpg" alt="" loading="lazy" draggable="false"></span><span class="shot front"><img src="assets/previews/ef-loop.jpg" alt="Eval Factory screenshot" loading="lazy" draggable="false"></span></div>
         </article>
+        <article class="work" id="behalf">
+          <div class="w-text">
+            <h3 class="w-name">Behalf</h3>
+            <p class="w-lede">An AI that calls customer care for you, waits on hold, and comes back with what was promised and the proof.</p>
+            <div class="w-foot"><a class="w-link" href="behalf.html">Open Behalf</a></div>
+          </div>
+          <div class="w-media"><span class="shot front"><img src="assets/previews/behalf.jpg" alt="Behalf screenshot" loading="lazy" draggable="false"></span></div>
+        </article>
+        <article class="work" id="wiki-trace">
+          <div class="w-text">
+            <h3 class="w-name">wiki-trace</h3>
+            <p class="w-lede">Open-source tracing for LLM apps. One line of code records every request, its cost and each agent step, on your own servers.</p>
+            <div class="w-foot"><a class="w-link" href="https://github.com/OmkarRayAI/wiki-trace" target="_blank" rel="noopener">Open wiki-trace</a></div>
+          </div>
+          <div class="w-media"><span class="shot front"><img src="assets/previews/wiki-trace.jpg" alt="wiki-trace screenshot" loading="lazy" draggable="false"></span></div>
+        </article>
+        </div>
       </section>
 
       <section id="writing" aria-labelledby="wr-h">
@@ -602,39 +598,17 @@
     stage.addEventListener('mouseenter', function () { idleAt = performance.now() + 6000; });
     requestAnimationFrame(tick);
 
-    /* ---------- tilt the product screenshots toward the pointer ---------- */
-    if (!reduce && window.matchMedia('(hover: hover)').matches) {
-      document.querySelectorAll('.tilt').forEach(function (box) {
-        var flip = box.closest('.flip') ? -1 : 1;
-        var shots = box.querySelectorAll('.shot');
-        box.addEventListener('pointermove', function (ev) {
-          var r = box.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width - .5, py = (ev.clientY - r.top) / r.height - .5;
-          shots.forEach(function (s, j) {
-            var depth = s.classList.contains('back') ? -120 : 0;
-            s.style.transform = 'rotateY(' + (-14 * flip + px * 12) + 'deg) rotateX(' + (6 - py * 10) + 'deg) translateZ(' + depth + 'px) translateX(' + (px * (j ? 10 : -6)) + 'px)';
-          });
-        });
-        box.addEventListener('pointerleave', function () { shots.forEach(function (s) { s.style.transform = ''; }); });
-      });
-    }
-
-    /* ---------- count up the day-job numbers ---------- */
-    var nums = document.querySelectorAll('.num[data-count]');
-    if ('IntersectionObserver' in window && !reduce) {
-      var io = new IntersectionObserver(function (ents) {
-        ents.forEach(function (en) {
-          if (!en.isIntersecting) return; io.unobserve(en.target);
-          var el = en.target, to = +el.dataset.count, from = +(el.dataset.from || 0), suf = el.dataset.suffix, t0 = performance.now();
-          var step = function (now) {
-            var p = Math.min(1, (now - t0) / 1400), v = from + (to - from) * (1 - Math.pow(1 - p, 3));
-            el.innerHTML = Math.round(v) + '<small>' + suf + '</small>';
-            if (p < 1) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
-        });
-      }, { threshold: .6 });
-      nums.forEach(function (n) { io.observe(n); });
-    }
+    /* ---------- about: words fill in as the paragraph scrolls up ---------- */
+    var words = Array.prototype.slice.call(document.querySelectorAll('#reveal .w'));
+    var reveal = document.getElementById('reveal');
+    var paint = function () {
+      if (reduce) { words.forEach(function (w) { w.classList.add('on'); }); return; }
+      var r = reveal.getBoundingClientRect(), vh = window.innerHeight;
+      var p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
+      var n = Math.round(p * words.length);
+      words.forEach(function (w, j) { w.classList.toggle('on', j < n); });
+    };
+    window.addEventListener('scroll', paint, { passive: true }); window.addEventListener('resize', paint); paint();
 
     /* ---------- writing shelf: drag to scroll ---------- */
     var shelf = document.getElementById('shelf'), sd = false, sx = 0, sl = 0, smoved = 0;
