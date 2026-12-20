@@ -13,9 +13,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <title>Omkar Ray, AI Product Manager</title>
-  <meta name="description" content="Omkar Ray builds AI products: Compound, an AI research analyst for Indian stocks; Eval Factory, which turns agent failures into tests; and field guides that explain AI in plain words.">
+  <meta name="description" content="Omkar Ray is an AI product manager. He builds Compound and Eval Factory, and writes deep dives on AI agents, evals, voice AI, inference and reinforcement learning.">
   <meta property="og:title" content="Omkar Ray, AI Product Manager">
-  <meta property="og:description" content="I build AI products: research agents, eval systems, and guides that explain AI in plain words.">
+  <meta property="og:description" content="I build AI that shows its work, and write about how AI actually works.">
   <meta property="og:url" content="https://omkarray.com/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
@@ -25,161 +25,191 @@
   <style>
     :root {
       color-scheme: light;
-      --page: #f8f8f5; --ink: #161615; --muted: #5c5c57; --rule: #e3e2dc; --line: #cfcdc5;
+      --page: #f8f8f5; --ink: #161615; --muted: #5c5c57; --quiet: #8a8983; --rule: #e3e2dc; --line: #cfcdc5;
       --accent: #2563a8; --accent-dark: #1d4f88; --accent-soft: #e8eef6;
-      --surface: color-mix(in srgb, var(--ink) 4.5%, var(--page)); --faint: color-mix(in srgb, var(--ink) 45%, var(--page));
-      --radius-surface: 24px; --radius-shot: 12px;
+      --surface: #efeee9;
       --serif: "Cormorant Garamond", Georgia, serif;
       --sans: "Nunito Sans", system-ui, sans-serif;
       --mono: "Space Mono", ui-monospace, monospace;
-      --s-display: clamp(48px, 7.4vw, 112px);
-      --s-title: clamp(28px, 3vw, 44px);
+      --s-hero: clamp(46px, 5.6vw, 88px);
+      --s-big: clamp(34px, 4.6vw, 68px);
+      --s-title: clamp(28px, 2.8vw, 40px);
       --s-body: 17px; --s-meta: 12px;
-      --gutter: clamp(20px, 5vw, 64px);
-      --section: clamp(96px, 13vw, 168px);
+      --gutter: clamp(20px, 5vw, 72px);
+      --section: clamp(110px, 14vw, 180px);
+      --ease: cubic-bezier(.2,.7,.2,1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
     body { background: var(--page); color: var(--ink); font: 400 var(--s-body)/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
     a { color: inherit; text-decoration: none; }
-    ul { list-style: none; }
+    ul, ol { list-style: none; }
     img { display: block; }
-    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
+    main { overflow-x: clip; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 var(--gutter); }
     .meta { font: 400 var(--s-meta)/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-    .muted { color: var(--muted); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-    .btn { display: inline-flex; align-items: center; gap: 8px; font: 600 15px/1 var(--sans); padding: 14px 22px; border-radius: 999px; border: 1px solid var(--ink); transition: background .2s, color .2s, border-color .2s, transform .2s; cursor: pointer; background: transparent; color: var(--ink); }
+    .btn { display: inline-flex; align-items: center; gap: 8px; font: 600 15px/1 var(--sans); padding: 15px 22px; border-radius: 999px; border: 1px solid var(--ink); transition: background .2s, color .2s, border-color .2s; cursor: pointer; background: transparent; color: var(--ink); }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
     .btn-secondary:hover { background: var(--ink); color: var(--page); }
 
-    /* floating top bar (from the layout source; smoothed: no shadow or border) */
-    .bar { position: fixed; inset: 12px 0 auto 0; z-index: 30; padding: 0 var(--gutter); pointer-events: none; }
-    .bar-in { pointer-events: auto; max-width: 1112px; margin: 0 auto; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      padding: 0 8px 0 22px; border-radius: 16px; background: rgba(255,255,255,.94); transition: background .25s; }
+    /* top bar */
+    .bar { position: fixed; inset: 0 0 auto 0; z-index: 30; transition: background .25s; }
+    .bar.scrolled { background: rgba(248,248,245,.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    .bar-in { max-width: 1280px; margin: 0 auto; padding: 0 var(--gutter); height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .brand { font: 700 var(--s-body)/1 var(--sans); }
-    .nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 28px); }
+    .nav { display: flex; align-items: center; gap: clamp(14px, 2.2vw, 30px); }
     .nav a { font: 400 15px/1 var(--sans); color: var(--muted); padding: 6px 0; border-bottom: 1px solid transparent; transition: color .2s; }
     .nav a:hover { color: var(--ink); }
     .nav a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--accent); }
     .nav .btn { padding: 11px 16px; font-size: 14px; color: var(--ink); border-bottom: 1px solid var(--ink); }
     .nav .btn:hover { background: var(--ink); color: var(--page); }
 
-    /* ===== hero: the 3D carousel stage ===== */
-    .hero { position: relative; min-height: 100svh; padding-top: clamp(112px, 14vh, 148px); overflow: hidden; }
-    .intro { position: relative; z-index: 2; text-align: center; }
-    .intro h1 { font: 500 clamp(40px, 5.2vw, 80px)/1 var(--serif); letter-spacing: -.03em; margin: 14px auto 0; max-width: 22ch; }
-    .intro p { max-width: 36em; margin: 16px auto 0; color: var(--muted); }
+    /* ===== hero ===== */
+    .hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); padding-top: 96px; padding-bottom: 56px; }
+    .hero h1 { font: 500 var(--s-hero)/.98 var(--serif); letter-spacing: -.032em; margin-top: 22px; }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .hero .lede { margin-top: 28px; max-width: 31em; color: var(--muted); }
+    .hero .lede b { color: var(--ink); font-weight: 600; }
+    .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
 
-    .stage { position: relative; height: clamp(280px, 44vh, 440px); margin-top: clamp(4px, 1vh, 16px); perspective: 1400px; perspective-origin: 50% 40%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
-    .stage.dragging { cursor: grabbing; }
-    .ring { position: absolute; inset: 0; transform-style: preserve-3d; }
-    .card { position: absolute; left: 50%; top: 50%; width: var(--cw); aspect-ratio: 16 / 10; margin-left: calc(var(--cw) / -2); margin-top: calc(var(--cw) * -0.3125);
-      border-radius: 14px; overflow: hidden; background: #fff; will-change: transform, opacity;
-      box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 30px 60px -20px rgba(22,22,21,.28), 0 10px 20px -12px rgba(22,22,21,.18); }
-    .card img { width: 100%; height: 100%; object-fit: cover; object-position: top left; pointer-events: none; }
-    .card::after { /* sheen: shows the card's angle as it turns */
-      content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,var(--sheen, 0)) 52%, rgba(255,255,255,0) 64%); pointer-events: none; }
-    .floor { position: absolute; left: 50%; bottom: 2%; width: min(980px, 90vw); height: 60px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(22,22,21,.16), rgba(22,22,21,0)); filter: blur(6px); }
-
-    .caption { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 24px; padding: 4px 0 36px; }
-    .cap-text { grid-column: 2; text-align: center; max-width: 34em; min-height: 128px; }
-    .cap-title { font: 500 var(--s-title)/1.1 var(--serif); letter-spacing: -.015em; margin-top: 6px; }
-    .cap-line { color: var(--muted); margin-top: 6px; }
-    .cap-text .btn { margin-top: 14px; }
-    .ctrl { display: flex; align-items: center; gap: 10px; }
-    .ctrl.left { justify-content: flex-start; }
-    .ctrl.right { justify-content: flex-end; }
-    .round { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.7); font: 400 18px/1 var(--sans); cursor: pointer; color: var(--ink); transition: border-color .2s, background .2s; }
-    .round:hover { border-color: var(--ink); background: #fff; }
-    .fade { transition: opacity .25s ease, transform .25s ease; }
-    .fade.out { opacity: 0; transform: translateY(6px); }
+    .stack-wrap { position: relative; }
+    .stack { position: relative; aspect-ratio: 1 / .74; perspective: 1800px; cursor: pointer; }
+    .stack-in { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+    .sheet { position: absolute; left: 0; top: 17%; width: 90%; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #fff;
+      box-shadow: 0 40px 70px -30px rgba(22,22,21,.38), 0 12px 24px -16px rgba(22,22,21,.22);
+      transition: transform .8s var(--ease), opacity .8s var(--ease), filter .8s var(--ease); will-change: transform; }
+    .sheet img { width: 100%; height: 100%; object-fit: cover; object-position: top left; pointer-events: none; }
+    .stack-cap { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-top: 8px; min-height: 84px; }
+    .stack-cap .t { font: 600 var(--s-body)/1.4 var(--sans); }
+    .stack-cap .l { color: var(--muted); max-width: 30em; }
+    .stack-cap .txt { transition: opacity .25s; }
+    .stack-cap .txt.out { opacity: 0; }
+    .round { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font: 400 18px/1 var(--sans); cursor: pointer; color: var(--ink); transition: border-color .2s; }
+    .round:hover { border-color: var(--ink); }
 
     /* ===== sections ===== */
-    section { padding: var(--section) 0 0; }
-    .kicker { display: flex; align-items: baseline; gap: 14px; margin-bottom: 28px; }
-    .kicker h2 { font: 500 var(--s-title)/1.05 var(--serif); letter-spacing: -.015em; }
+    section { padding-top: var(--section); }
+    .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: end; margin-bottom: clamp(32px, 4vw, 56px); }
+    .head h2 { font: 500 var(--s-big)/1 var(--serif); letter-spacing: -.025em; }
+    .head p { color: var(--muted); max-width: 28em; justify-self: end; }
 
-    /* about: words fill in as you scroll (the layout source's reading moment) */
-    .about { text-align: center; }
-    .about p { font: 500 clamp(28px, 3.3vw, 46px)/1.22 var(--serif); letter-spacing: -.012em; max-width: 25em; margin: 0 auto; }
-    .about .w { color: var(--faint); transition: color .35s ease; }
-    .about .w.on { color: var(--ink); }
+    /* interests: hover index */
+    .ints { border-top: 1px solid var(--ink); }
+    .int { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 110px; gap: 24px; align-items: center; padding: clamp(18px, 2vw, 26px) 0; border-bottom: 1px solid var(--rule); }
+    .int-name { font: 500 var(--s-title)/1.05 var(--serif); letter-spacing: -.015em; transition: transform .45s var(--ease), color .2s; }
+    .int-line { color: var(--muted); }
+    .int-n { text-align: right; }
+    .int:hover .int-name { transform: translateX(14px); color: var(--accent); }
+    .ints:hover .int:not(:hover) { opacity: .45; }
+    .int { transition: opacity .3s; }
+    .peek { position: fixed; left: 0; top: 0; z-index: 25; width: 300px; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; pointer-events: none; opacity: 0; background: #fff;
+      box-shadow: 0 30px 60px -24px rgba(22,22,21,.4); transition: opacity .25s; }
+    .peek.on { opacity: 1; }
+    .peek img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
 
-    /* product work: stacked cards (layout source), smoothed to tinted areas, split stretched to 1:2 */
-    .works { display: grid; gap: 20px; }
-    .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); min-height: clamp(380px, 36vw, 500px); background: var(--surface); border-radius: var(--radius-surface); overflow: hidden; scroll-margin-top: 96px; }
-    .w-text { display: flex; flex-direction: column; padding: clamp(28px, 3.6vw, 48px); }
-    .w-name { font: 500 var(--s-title)/1.05 var(--serif); letter-spacing: -.015em; }
-    .w-lede { margin-top: 14px; max-width: 26em; }
-    .w-foot { margin-top: auto; padding-top: 28px; }
-    .w-link { font-weight: 700; color: var(--accent); border-bottom: 1px solid currentColor; padding-bottom: 2px; }
-    .w-link:hover { color: var(--accent-dark); }
-    .w-note { color: var(--muted); font-size: 15px; }
-    .w-media { position: relative; perspective: 1600px; min-height: 300px; }
-    .shot { position: absolute; display: block; aspect-ratio: 16 / 10; border-radius: var(--radius-shot); overflow: hidden; background: #fff;
-      box-shadow: 0 30px 60px -28px rgba(22,22,21,.32), 0 8px 18px -12px rgba(22,22,21,.18); transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+    /* building */
+    .works { display: grid; gap: clamp(64px, 8vw, 120px); }
+    .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: clamp(28px, 5vw, 80px); align-items: center; scroll-margin-top: 100px; }
+    .work:nth-child(2) { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+    .work:nth-child(2) .w-text { order: 2; }
+    .w-name { font: 500 var(--s-big)/1 var(--serif); letter-spacing: -.025em; }
+    .w-what { font-weight: 600; margin-top: 14px; }
+    .w-lede { color: var(--muted); margin-top: 10px; max-width: 28em; }
+    .w-note { color: var(--quiet); font-size: 15px; margin-top: 18px; }
+    .w-media { position: relative; aspect-ratio: 16 / 11.5; perspective: 1600px; }
+    .tilt-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s var(--ease); }
+    .shot { position: absolute; display: block; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #fff;
+      box-shadow: 0 36px 60px -30px rgba(22,22,21,.36), 0 10px 20px -14px rgba(22,22,21,.2); }
     .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
-    .shot.front { width: 88%; left: 6%; top: 15%; transform: rotateY(-9deg) rotateX(4deg); transform-origin: 0 50%; }
-    .shot.back { width: 78%; left: 24%; top: 6%; transform: rotateY(-9deg) rotateX(4deg) translateZ(-90px); filter: saturate(.85); }
-    .work:hover .shot.front { transform: rotateY(-3deg) rotateX(1deg) translateY(-10px); }
-    .work:hover .shot.back { transform: rotateY(-3deg) rotateX(1deg) translateZ(-90px) translateX(18px); }
+    .shot.front { width: 84%; left: 0; top: 18%; transform: translateZ(40px); }
+    .shot.back { width: 74%; right: 0; top: 0; transform: translateZ(-60px); }
 
-    /* writing shelf */
-    .shelf { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(260px, 28vw, 360px); gap: 24px; overflow-x: auto; padding: 8px var(--gutter) 28px; margin: 0 calc(var(--gutter) * -1); scroll-snap-type: x mandatory; scrollbar-width: thin; cursor: grab; }
-    .shelf.dragging { cursor: grabbing; scroll-snap-type: none; }
-    .shelf-item { scroll-snap-align: start; }
-    .shelf-img { display: block; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: #fff; margin-bottom: 14px; box-shadow: 0 18px 40px -24px rgba(22,22,21,.35); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
-    .shelf-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
-    .shelf-item:hover .shelf-img { transform: translateY(-6px) rotateX(4deg); box-shadow: 0 30px 50px -24px rgba(22,22,21,.4); }
-    .shelf-title { display: block; font: 500 24px/1.15 var(--serif); margin-top: 4px; transition: color .2s; }
-    .shelf-item:hover .shelf-title { color: var(--accent); }
-    .all-toggle { margin-top: 8px; }
-    .all { margin-top: 28px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    /* beliefs */
+    .beliefs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: clamp(28px, 5vw, 80px); }
+    .beliefs .head { display: block; position: sticky; top: 120px; align-self: start; margin: 0; }
+    .beliefs .head p { justify-self: start; margin-top: 18px; }
+    .belief { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; padding: clamp(26px, 3vw, 40px) 0; border-top: 1px solid var(--rule); }
+    .belief:first-child { border-top-color: var(--ink); }
+    .b-n { padding-top: 12px; }
+    .b-say { font: 500 var(--s-title)/1.1 var(--serif); letter-spacing: -.015em; color: var(--quiet); transition: color .5s; }
+    .b-why { color: var(--muted); margin-top: 10px; max-width: 34em; }
+    .belief.on .b-say { color: var(--ink); }
+    .b-src { color: var(--accent); font-weight: 600; border-bottom: 1px solid currentColor; white-space: nowrap; }
+    .b-src:hover { color: var(--accent-dark); }
+
+    /* deep dives: drag rail */
+    .rail-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: clamp(32px, 4vw, 56px); }
+    .rail-head h2 { font: 500 var(--s-big)/1 var(--serif); letter-spacing: -.025em; }
+    .rail-ctrl { display: flex; gap: 10px; }
+    .rail { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(270px, 29vw, 400px); gap: clamp(18px, 2vw, 28px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+      padding: 0 0 12px; cursor: grab; }
+    .rail::-webkit-scrollbar { display: none; }
+    .rail.dragging { cursor: grabbing; scroll-snap-type: none; }
+    .rail.dragging .dive { pointer-events: none; }
+    .dive { scroll-snap-align: start; display: block; user-select: none; }
+    .d-img { display: block; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--surface); }
+    .d-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .7s var(--ease); }
+    .dive:hover .d-img img { transform: scale(1.05); }
+    .d-title { display: block; font: 500 clamp(24px, 2vw, 28px)/1.15 var(--serif); letter-spacing: -.01em; margin-top: 18px; transition: color .2s; }
+    .dive:hover .d-title { color: var(--accent); }
+    .d-line { display: block; color: var(--muted); margin-top: 6px; }
+
+    /* writing */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip { font: 400 var(--s-meta)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 10px 14px; cursor: pointer; }
     .chip:hover { border-color: var(--ink); }
-    .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); }
     .chip-n { opacity: .6; margin-left: 4px; }
-    .post { display: grid; grid-template-columns: 110px minmax(0, 1fr) 120px; gap: 20px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+    #posts { margin-top: 24px; border-top: 1px solid var(--ink); }
+    .post { display: grid; grid-template-columns: 110px minmax(0, 1fr) 120px; gap: 20px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--rule); }
     .post-title { font-weight: 600; transition: color .2s; }
+    .post-line { display: block; color: var(--muted); font-weight: 400; margin-top: 4px; }
     .post:hover .post-title { color: var(--accent); }
     .post-kind { text-align: right; }
+    #posts.short li.extra { display: none; }
     .ext { font: 400 var(--s-meta)/1 var(--mono); color: var(--muted); }
-    li[hidden], [hidden] { display: none !important; }
+    .more { margin-top: 28px; }
+    [hidden] { display: none !important; }
 
     /* contact */
     .contact { padding: var(--section) 0 40px; }
-    .contact h2 { font: 500 var(--s-display)/.95 var(--serif); letter-spacing: -.03em; }
-    .contact p { color: var(--muted); margin-top: 18px; max-width: 32em; }
+    .contact h2 { font: 500 var(--s-hero)/.95 var(--serif); letter-spacing: -.032em; }
+    .contact p { color: var(--muted); margin-top: 20px; max-width: 32em; }
     .contact .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-    .notes { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--rule); }
-    .notes .muted { margin-right: 4px; }
-    .notes a { border-bottom: 1px solid var(--line); }
+    .notes { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--rule); color: var(--muted); }
+    .notes a { color: var(--ink); border-bottom: 1px solid var(--line); }
     .notes a:hover { color: var(--accent); border-bottom-color: var(--accent); }
     footer { display: flex; justify-content: space-between; gap: 16px; padding: 48px 0 36px; }
 
-    @media (max-width: 900px) {
-      .work { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-      .w-media { min-height: 0; aspect-ratio: 16 / 10.5; }
-      .w-foot { padding-top: 18px; }
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-top: 120px; }
+      .head { grid-template-columns: minmax(0, 1fr); }
+      .head p { justify-self: start; }
+      .int { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; }
+      .int-line { grid-column: 1 / -1; grid-row: 2; }
+      .work, .work:nth-child(2) { grid-template-columns: minmax(0, 1fr); }
+      .work:nth-child(2) .w-text { order: 0; }
+      .beliefs { grid-template-columns: minmax(0, 1fr); }
+      .beliefs .head { position: static; }
       .post { grid-template-columns: 1fr; gap: 2px; }
       .post-kind { text-align: left; }
-      .caption { grid-template-columns: 1fr 1fr; }
-      .cap-text { grid-column: 1 / -1; grid-row: 1; }
-      .ctrl.left { grid-row: 2; }
-      .ctrl.right { grid-row: 2; }
     }
     @media (max-width: 560px) {
       .nav a:not(.keep) { display: none; }
-      .bar-in { padding-left: 16px; }
-      .intro p { font-size: 16px; }
-      .stage { height: 250px; }
-      .hero { min-height: 0; }
+      .rail-ctrl { display: none; }
+      .belief { grid-template-columns: 1fr; gap: 4px; }
+      .b-n { padding-top: 0; }
+    }
+    @media (hover: none) {
+      .ints:hover .int:not(:hover) { opacity: 1; }
+      .b-say { color: var(--ink); }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       * { transition: none !important; }
+      .b-say { color: var(--ink); }
     }
   </style>
 </head>
@@ -188,7 +218,9 @@
     <div class="bar-in">
       <a class="brand" href="#top">Omkar Ray</a>
       <nav class="nav" aria-label="Sections">
+        <a href="#interests">Interests</a>
         <a href="#building">Building</a>
+        <a href="#beliefs">Beliefs</a>
         <a href="#writing">Writing</a>
         <a href="#contact" class="btn keep">Get in touch</a>
       </nav>
@@ -196,278 +228,358 @@
   </header>
 
   <main id="top">
-    <div class="hero">
-      <div class="wrap intro">
-        <h1>I build AI products, not just roadmaps.</h1>
-        <p>I&rsquo;m Omkar Ray, an AI product manager. I make research agents, eval systems, and guides that explain AI in plain words.</p>
-      </div>
-
-      <div class="stage" id="stage" role="region" aria-roledescription="carousel" aria-label="Things I have built" tabindex="0">
-        <div class="floor" aria-hidden="true"></div>
-        <div class="ring" id="ring">
-      <a class="card" href="#compound" data-i="0" data-title="Compound" data-kind="Building now · AI research" data-line="An AI research analyst for Indian stocks. Every number traced to the filing it came from." aria-label="Compound: An AI research analyst for Indian stocks. Every number traced to the filing it came from.">
-        <img src="assets/previews/compound.jpg" alt="" draggable="false" >
-      </a>
-      <a class="card" href="#eval-factory" data-i="1" data-title="Eval Factory" data-kind="Building now · AI evals" data-line="Turns an AI agent&#x27;s real failures into tests, and blocks releases that make it worse." aria-label="Eval Factory: Turns an AI agent&#x27;s real failures into tests, and blocks releases that make it worse.">
-        <img src="assets/previews/ef-loop.jpg" alt="" draggable="false" >
-      </a>
-      <a class="card" href="behalf.html" data-i="2" data-title="Behalf" data-kind="Prototype · AI agents" data-line="An AI that calls customer care for you, waits on hold, and comes back with proof." aria-label="Behalf: An AI that calls customer care for you, waits on hold, and comes back with proof.">
-        <img src="assets/previews/behalf.jpg" alt="" draggable="false" >
-      </a>
-      <a class="card" href="https://github.com/OmkarRayAI/wiki-trace" target="_blank" rel="noopener" data-i="3" data-title="wiki-trace" data-kind="Open source · LLM tracing" data-line="One line of code traces every LLM request, cost and agent step, on your own servers." aria-label="wiki-trace: One line of code traces every LLM request, cost and agent step, on your own servers.">
-        <img src="assets/previews/wiki-trace.jpg" alt="" draggable="false" loading="lazy">
-      </a>
-      <a class="card" href="ai-moment-archive.html" data-i="4" data-title="The AI Moment Archive" data-kind="Interactive archive" data-line="129 fact-checked AI moments. The gap from lab to public fell from 3.4 years to 5 months." aria-label="The AI Moment Archive: 129 fact-checked AI moments. The gap from lab to public fell from 3.4 years to 5 months.">
-        <img src="assets/previews/archive.jpg" alt="" draggable="false" loading="lazy">
-      </a>
-      <a class="card" href="rl/" data-i="5" data-title="Reinforcement Learning, Page by Page" data-kind="Field guide · ML" data-line="52 pages, each with a live simulation, from a robot on a cliff to PPO and GRPO." aria-label="Reinforcement Learning, Page by Page: 52 pages, each with a live simulation, from a robot on a cliff to PPO and GRPO.">
-        <img src="assets/previews/rl.jpg" alt="" draggable="false" loading="lazy">
-      </a>
-      <a class="card" href="inference-engineering.html" data-i="6" data-title="The Craft of Making Models Run" data-kind="Field guide · Inference" data-line="How models get served fast and cheap, with diagrams and live calculators." aria-label="The Craft of Making Models Run: How models get served fast and cheap, with diagrams and live calculators.">
-        <img src="assets/previews/inference.jpg" alt="" draggable="false" loading="lazy">
-      </a>
-      <a class="card" href="loop-pm-field-guide.html" data-i="7" data-title="Eight PMs, One Loop" data-kind="Field guide · AI product" data-line="The eight PM roles at AI labs, and which slice of the model loop each one owns." aria-label="Eight PMs, One Loop: The eight PM roles at AI labs, and which slice of the model loop each one owns.">
-        <img src="assets/previews/loop.jpg" alt="" draggable="false" loading="lazy">
-      </a>
+    <div class="wrap hero">
+      <div>
+        <p class="meta">Omkar Ray &middot; AI product manager</p>
+        <h1>I build AI that <em>shows its work</em>, and write about how AI actually works.</h1>
+        <p class="lede">Right now I&rsquo;m building <b>Compound</b>, a research analyst for Indian stocks, and <b>Eval Factory</b>, a test bench for AI agents. In between, I write deep dives on agents, evals, voice AI and the machines that run them.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#building">See what I&rsquo;m building</a>
+          <a class="btn btn-secondary" href="#writing">Read the writing</a>
         </div>
       </div>
-
-      <div class="wrap caption">
-        <div class="ctrl left"></div>
-        <div class="cap-text fade" id="cap" aria-live="polite">
-          <p class="cap-title" id="cap-title">Compound</p>
-          <p class="cap-line" id="cap-line">An AI research analyst for Indian stocks. Every number traced to the filing it came from.</p>
-          <a class="btn btn-primary" id="cap-open" href="#compound">Open</a>
+      <div class="stack-wrap">
+        <div class="stack" id="stack" role="region" aria-roledescription="carousel" aria-label="Screens from Compound and Eval Factory">
+          <div class="stack-in" id="stack-in">
+          <a class="sheet" href="#compound" data-title="Compound" data-line="An AI research analyst for Indian stocks. Every number links to the filing it came from." aria-label="Compound: An AI research analyst for Indian stocks. Every number links to the filing it came from.">
+            <img src="assets/previews/compound.jpg" alt="" draggable="false">
+          </a>
+          <a class="sheet" href="#eval-factory" data-title="Eval Factory" data-line="Turns an AI agent’s real failures into tests, and blocks releases that make it worse." aria-label="Eval Factory: Turns an AI agent’s real failures into tests, and blocks releases that make it worse.">
+            <img src="assets/previews/ef-loop.jpg" alt="" draggable="false">
+          </a>
+          <a class="sheet" href="#compound" data-title="Compound" data-line="A company’s latest quarter in plain words, with the filing page behind every figure." aria-label="Compound: A company’s latest quarter in plain words, with the filing page behind every figure.">
+            <img src="assets/previews/compound-360one.jpg" alt="" draggable="false">
+          </a>
+          <a class="sheet" href="#eval-factory" data-title="Eval Factory" data-line="Checks every AI judge against human labels before its verdicts count." aria-label="Eval Factory: Checks every AI judge against human labels before its verdicts count.">
+            <img src="assets/previews/ef-judges.jpg" alt="" draggable="false">
+          </a>
+          </div>
         </div>
-        <div class="ctrl right">
-          <button class="round" id="prev" type="button" aria-label="Previous">&larr;</button>
-          <button class="round" id="next" type="button" aria-label="Next">&rarr;</button>
+        <div class="stack-cap">
+          <div class="txt" id="cap" aria-live="polite"><p class="t" id="cap-t">Compound</p><p class="l" id="cap-l">An AI research analyst for Indian stocks. Every number links to the filing it came from.</p></div>
+          <button class="round" id="next" type="button" aria-label="Next screen">&rarr;</button>
         </div>
       </div>
     </div>
 
     <div class="wrap">
-      <section class="about" aria-label="About me">
-        <p id="reveal"><span class="w">I’m</span> <span class="w">an</span> <span class="w">AI</span> <span class="w">product</span> <span class="w">manager</span> <span class="w">who</span> <span class="w">builds</span> <span class="w">the</span> <span class="w">thing,</span> <span class="w">not</span> <span class="w">just</span> <span class="w">the</span> <span class="w">plan</span> <span class="w">for</span> <span class="w">it.</span> <span class="w">Lately</span> <span class="w">that</span> <span class="w">means</span> <span class="w">research</span> <span class="w">agents</span> <span class="w">that</span> <span class="w">cite</span> <span class="w">their</span> <span class="w">sources,</span> <span class="w">eval</span> <span class="w">systems</span> <span class="w">that</span> <span class="w">catch</span> <span class="w">an</span> <span class="w">agent’s</span> <span class="w">mistakes</span> <span class="w">before</span> <span class="w">customers</span> <span class="w">do,</span> <span class="w">and</span> <span class="w">field</span> <span class="w">guides</span> <span class="w">that</span> <span class="w">explain</span> <span class="w">how</span> <span class="w">models</span> <span class="w">are</span> <span class="w">trained</span> <span class="w">and</span> <span class="w">served,</span> <span class="w">in</span> <span class="w">plain</span> <span class="w">words.</span></p>
+      <section id="interests" aria-labelledby="i-h">
+        <div class="head"><h2 id="i-h">What I think about</h2><p>Pick one to see everything I&rsquo;ve written on it.</p></div>
+        <ul class="ints">
+          <li><a class="int" href="#writing" data-filter="agents" data-img="assets/previews/agents.jpg">
+            <span class="int-name">AI agents</span>
+            <span class="int-line">How agents manage memory, pick tools and act on someone’s behalf.</span>
+            <span class="meta int-n">5 pieces</span>
+          </a></li>
+          <li><a class="int" href="#writing" data-filter="evals" data-img="assets/previews/voice-eval.jpg">
+            <span class="int-name">Evals</span>
+            <span class="int-line">How to tell whether an AI is doing its job, and catch it when it isn’t.</span>
+            <span class="meta int-n">3 pieces</span>
+          </a></li>
+          <li><a class="int" href="#writing" data-filter="voice" data-img="assets/previews/voice-stack.jpg">
+            <span class="int-name">Voice AI</span>
+            <span class="int-line">What it takes for an AI to hold a real phone call, and what each layer costs.</span>
+            <span class="meta int-n">6 pieces</span>
+          </a></li>
+          <li><a class="int" href="#writing" data-filter="inference" data-img="assets/previews/kimi.jpg">
+            <span class="int-name">Running models</span>
+            <span class="int-line">Serving models fast and cheap: GPUs, memory and the math behind them.</span>
+            <span class="meta int-n">3 pieces</span>
+          </a></li>
+          <li><a class="int" href="#writing" data-filter="rl" data-img="assets/previews/rl.jpg">
+            <span class="int-name">Reinforcement learning</span>
+            <span class="int-line">How models learn by practice, and the environments they practise in.</span>
+            <span class="meta int-n">3 pieces</span>
+          </a></li>
+          <li><a class="int" href="#writing" data-filter="product" data-img="assets/previews/loop.jpg">
+            <span class="int-name">AI products</span>
+            <span class="int-line">How product work changes when the product is a model.</span>
+            <span class="meta int-n">5 pieces</span>
+          </a></li>
+          <li><a class="int" href="#writing" data-filter="markets" data-img="assets/previews/robotics.jpg">
+            <span class="int-name">Markets</span>
+            <span class="int-line">Where the value lands as AI reshapes industries, often in India.</span>
+            <span class="meta int-n">9 pieces</span>
+          </a></li>
+        </ul>
       </section>
 
       <section id="building" aria-labelledby="b-h">
-        <div class="kicker"><h2 id="b-h">What I&rsquo;m building</h2></div>
-
+        <div class="head"><h2 id="b-h">What I like to build</h2><p>Tools that show their work: answers you can check, and agents you can test.</p></div>
         <div class="works">
         <article class="work" id="compound">
           <div class="w-text">
             <h3 class="w-name">Compound</h3>
-            <p class="w-lede">An AI research analyst for Indian listed companies. It reads quarterly filings and links every number to the page it came from, so you can check any answer in one click.</p>
-            <div class="w-foot"></div>
+            <p class="w-what">AI research analyst for Indian listed companies</p>
+            <p class="w-lede">It reads quarterly filings and earnings calls, then answers questions about a company with every number linked to the page it came from. One click and you can check any answer.</p>
+            
           </div>
-          <div class="w-media"><span class="shot back"><img src="assets/previews/compound-360one.jpg" alt="" loading="lazy" draggable="false"></span><span class="shot front"><img src="assets/previews/compound.jpg" alt="Compound screenshot" loading="lazy" draggable="false"></span></div>
+          <div class="w-media tilt">
+            <span class="shot back"><img src="assets/previews/compound-360one.jpg" alt="" loading="lazy" draggable="false"></span>
+            <span class="shot front"><img src="assets/previews/compound.jpg" alt="Compound screenshot" loading="lazy" draggable="false"></span>
+          </div>
         </article>
         <article class="work" id="eval-factory">
           <div class="w-text">
             <h3 class="w-name">Eval Factory</h3>
-            <p class="w-lede">Turns an AI agent’s real failures into tests, tags each one by cause, and blocks any release that makes the agent worse.</p>
-            <div class="w-foot"><p class="w-note">Shown with a demo workspace and made-up data.</p></div>
+            <p class="w-what">A test bench for AI agents</p>
+            <p class="w-lede">It takes an agent’s real mistakes, tags each one by cause, turns it into a test, and blocks any release that makes the agent worse. Judges are checked against human labels before their verdicts count.</p>
+            <p class="w-note">Shown with a demo workspace and made-up data.</p>
           </div>
-          <div class="w-media"><span class="shot back"><img src="assets/previews/ef-judges.jpg" alt="" loading="lazy" draggable="false"></span><span class="shot front"><img src="assets/previews/ef-loop.jpg" alt="Eval Factory screenshot" loading="lazy" draggable="false"></span></div>
-        </article>
-        <article class="work" id="behalf">
-          <div class="w-text">
-            <h3 class="w-name">Behalf</h3>
-            <p class="w-lede">An AI that calls customer care for you, waits on hold, and comes back with what was promised and the proof.</p>
-            <div class="w-foot"><a class="w-link" href="behalf.html">Open Behalf</a></div>
+          <div class="w-media tilt">
+            <span class="shot back"><img src="assets/previews/ef-judges.jpg" alt="" loading="lazy" draggable="false"></span>
+            <span class="shot front"><img src="assets/previews/ef-loop.jpg" alt="Eval Factory screenshot" loading="lazy" draggable="false"></span>
           </div>
-          <div class="w-media"><span class="shot front"><img src="assets/previews/behalf.jpg" alt="Behalf screenshot" loading="lazy" draggable="false"></span></div>
-        </article>
-        <article class="work" id="wiki-trace">
-          <div class="w-text">
-            <h3 class="w-name">wiki-trace</h3>
-            <p class="w-lede">Open-source tracing for LLM apps. One line of code records every request, its cost and each agent step, on your own servers.</p>
-            <div class="w-foot"><a class="w-link" href="https://github.com/OmkarRayAI/wiki-trace" target="_blank" rel="noopener">Open wiki-trace</a></div>
-          </div>
-          <div class="w-media"><span class="shot front"><img src="assets/previews/wiki-trace.jpg" alt="wiki-trace screenshot" loading="lazy" draggable="false"></span></div>
         </article>
         </div>
       </section>
 
-      <section id="writing" aria-labelledby="wr-h">
-        <div class="kicker"><h2 id="wr-h">Field guides and writing</h2></div>
-        <div class="shelf" id="shelf">
-        <a class="shelf-item" href="inference-engineering.html">
-          <span class="shelf-img"><img src="assets/previews/inference.jpg" alt="" loading="lazy" draggable="false"></span>
-          <span class="shelf-title">The Craft of Making Models Run</span>
-        </a>
-        <a class="shelf-item" href="rl/">
-          <span class="shelf-img"><img src="assets/previews/rl.jpg" alt="" loading="lazy" draggable="false"></span>
-          <span class="shelf-title">Reinforcement Learning, Page by Page</span>
-        </a>
-        <a class="shelf-item" href="ai-moment-archive.html">
-          <span class="shelf-img"><img src="assets/previews/archive.jpg" alt="" loading="lazy" draggable="false"></span>
-          <span class="shelf-title">The AI Moment Archive</span>
-        </a>
-        <a class="shelf-item" href="loop-pm-field-guide.html">
-          <span class="shelf-img"><img src="assets/previews/loop.jpg" alt="" loading="lazy" draggable="false"></span>
-          <span class="shelf-title">Eight PMs, One Loop</span>
-        </a>
-        <a class="shelf-item" href="voice-ai-evaluation.html">
-          <span class="shelf-img"><img src="assets/previews/voice-eval.jpg" alt="" loading="lazy" draggable="false"></span>
-          <span class="shelf-title">Was This Call Good?</span>
-        </a>
-        <a class="shelf-item" href="mixpanel-voice-ai.html">
-          <span class="shelf-img"><img src="assets/previews/mixpanel.jpg" alt="" loading="lazy" draggable="false"></span>
-          <span class="shelf-title">Mixpanel for Voice AI</span>
-        </a>
+      <section id="beliefs" class="beliefs" aria-labelledby="p-h">
+        <div class="head"><h2 id="p-h">How I think about products</h2><p>Six beliefs I keep coming back to.</p></div>
+        <ol>
+          <li class="belief">
+            <span class="meta b-n">01</span>
+            <div>
+              <p class="b-say">Measure quality before you scale it.</p>
+              <p class="b-why">If you can’t say how good the AI is today, shipping it to more people only spreads the problem.</p>
+            </div>
+          </li>
+          <li class="belief">
+            <span class="meta b-n">02</span>
+            <div>
+              <p class="b-say">No evidence, no decision.</p>
+              <p class="b-why">In serious work, every AI answer should show where it came from. Compound is built on this. <a class="b-src" href="https://omkarray.substack.com/p/why-just-use-chatgpt-is-a-strategic" target="_blank" rel="noopener">Read the essay</a></p>
+            </div>
+          </li>
+          <li class="belief">
+            <span class="meta b-n">03</span>
+            <div>
+              <p class="b-say">Real failures make the best tests.</p>
+              <p class="b-why">Made-up test cases miss what actually breaks. Every mistake a real user hits should become a test. Eval Factory is built on this.</p>
+            </div>
+          </li>
+          <li class="belief">
+            <span class="meta b-n">04</span>
+            <div>
+              <p class="b-say">The model is the engine, not the product.</p>
+              <p class="b-why">Access to your own data, memory, permissions and a record of what happened are the product. A chatbot alone is a demo. <a class="b-src" href="https://omkarray.substack.com/p/why-just-use-chatgpt-is-a-strategic" target="_blank" rel="noopener">Read the essay</a></p>
+            </div>
+          </li>
+          <li class="belief">
+            <span class="meta b-n">05</span>
+            <div>
+              <p class="b-say">Taste is the new bottleneck.</p>
+              <p class="b-why">When AI makes building cheap, the scarce skill is knowing whether something is good, not just whether it works. <a class="b-src" href="https://omkarray.substack.com/p/taste-is-the-new-bottleneck" target="_blank" rel="noopener">Read the essay</a></p>
+            </div>
+          </li>
+          <li class="belief">
+            <span class="meta b-n">06</span>
+            <div>
+              <p class="b-say">Go deep enough to know where it breaks.</p>
+              <p class="b-why">I want to understand the system well enough to argue with the engineers, and explain it plainly to everyone else.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section id="deep-dives" aria-labelledby="d-h">
+        <div class="rail-head"><h2 id="d-h">Deep dives</h2>
+          <div class="rail-ctrl"><button class="round" id="r-prev" type="button" aria-label="Scroll back">&larr;</button><button class="round" id="r-next" type="button" aria-label="Scroll forward">&rarr;</button></div>
         </div>
-        <button type="button" class="btn btn-secondary all-toggle" id="all-toggle" aria-expanded="false" aria-controls="all">All 28 pieces</button>
-        <div class="all" id="all" hidden>
-          <div class="chips" role="group" aria-label="Filter by topic"><button type="button" class="chip" data-filter="all" aria-pressed="true">All <span class="chip-n">28</span></button><button type="button" class="chip" data-filter="voice" aria-pressed="false">Voice AI <span class="chip-n">6</span></button><button type="button" class="chip" data-filter="infra" aria-pressed="false">Agents and infrastructure <span class="chip-n">7</span></button><button type="button" class="chip" data-filter="product" aria-pressed="false">AI product <span class="chip-n">4</span></button><button type="button" class="chip" data-filter="learning" aria-pressed="false">Learning guides <span class="chip-n">2</span></button><button type="button" class="chip" data-filter="markets" aria-pressed="false">Markets <span class="chip-n">9</span></button></div>
-          <ul id="posts">
-          <li data-topic="learning"><a class="post" href="rl/">
+        <div class="rail" id="rail">
+          <a class="dive" href="rl/">
+            <span class="d-img"><img src="assets/previews/rl.jpg" alt="" draggable="false"></span>
+            <span class="d-title">Reinforcement Learning, Page by Page</span>
+            <span class="d-line">52 pages, one live simulation each, from Q-learning to the methods behind today’s chatbots.</span>
+          </a>
+          <a class="dive" href="inference-engineering.html">
+            <span class="d-img"><img src="assets/previews/inference.jpg" alt="" draggable="false"></span>
+            <span class="d-title">The Craft of Making Models Run</span>
+            <span class="d-line">Inference in plain words: why demand multiplies, and when speed tricks backfire.</span>
+          </a>
+          <a class="dive" href="kimi-k3-serving.html">
+            <span class="d-img"><img src="assets/previews/kimi.jpg" alt="" draggable="false"></span>
+            <span class="d-title">Serving a Trillion Parameters</span>
+            <span class="d-line">The memory math that decides how many people one GPU can serve.</span>
+          </a>
+          <a class="dive" href="agent-design-deepdive.html">
+            <span class="d-img"><img src="assets/previews/agents.jpg" alt="" draggable="false"></span>
+            <span class="d-title">Agent Design Patterns</span>
+            <span class="d-line">Seven ways agents like Claude Code, Manus and Cursor manage what they remember.</span>
+          </a>
+          <a class="dive" href="voice-ai-evaluation.html">
+            <span class="d-img"><img src="assets/previews/voice-eval.jpg" alt="" draggable="false"></span>
+            <span class="d-title">Was This Call Good?</span>
+            <span class="d-line">The last part of the voice AI stack without a number, and who is racing to supply one.</span>
+          </a>
+          <a class="dive" href="voice-ai-commoditization.html">
+            <span class="d-img"><img src="assets/previews/voice-stack.jpg" alt="" draggable="false"></span>
+            <span class="d-title">The Voice AI Stack</span>
+            <span class="d-line">15 layers scored against real vendor pricing: what is a commodity and what isn’t.</span>
+          </a>
+          <a class="dive" href="rl-environments.html">
+            <span class="d-img"><img src="assets/previews/rl-env.jpg" alt="" draggable="false"></span>
+            <span class="d-title">RL Environments Are the New Data Moat</span>
+            <span class="d-line">Why the gyms where agents train may keep the most value.</span>
+          </a>
+          <a class="dive" href="robotics-finish-line.html">
+            <span class="d-img"><img src="assets/previews/robotics.jpg" alt="" draggable="false"></span>
+            <span class="d-title">Cheap to Start, Hard to Finish</span>
+            <span class="d-line">Robotics got crowded because starting got cheap. Finishing didn’t.</span>
+          </a>
+        </div>
+      </section>
+
+      <section id="writing" aria-labelledby="w-h">
+        <div class="head"><h2 id="w-h">Everything I&rsquo;ve written</h2><p>Essays, theses and deep dives, newest first.</p></div>
+        <div class="chips" role="group" aria-label="Filter by interest"><button type="button" class="chip" data-filter="all" aria-pressed="true">All <span class="chip-n">28</span></button><button type="button" class="chip" data-filter="agents" aria-pressed="false">AI agents <span class="chip-n">5</span></button><button type="button" class="chip" data-filter="evals" aria-pressed="false">Evals <span class="chip-n">3</span></button><button type="button" class="chip" data-filter="voice" aria-pressed="false">Voice AI <span class="chip-n">6</span></button><button type="button" class="chip" data-filter="inference" aria-pressed="false">Running models <span class="chip-n">3</span></button><button type="button" class="chip" data-filter="rl" aria-pressed="false">Reinforcement learning <span class="chip-n">3</span></button><button type="button" class="chip" data-filter="product" aria-pressed="false">AI products <span class="chip-n">5</span></button><button type="button" class="chip" data-filter="markets" aria-pressed="false">Markets <span class="chip-n">9</span></button></div>
+        <ul id="posts" class="short">
+          <li data-tags="rl"><a class="post" href="rl/">
             <span class="meta">Oct 2026</span>
-            <span class="post-title">Reinforcement Learning, Page by Page</span>
+            <span class="post-title">Reinforcement Learning, Page by Page<span class="post-line">Every topic in Matt Landers&#x27; RL notes in 52 pages, one live simulation each, from Q-learning to PPO, GRPO and AlphaZero.</span></span>
             <span class="meta post-kind">Field guide</span>
           </a></li>
-          <li data-topic="infra"><a class="post" href="inference-engineering.html">
+          <li data-tags="inference"><a class="post" href="inference-engineering.html">
             <span class="meta">Oct 2026</span>
-            <span class="post-title">The Craft of Making Models Run</span>
+            <span class="post-title">The Craft of Making Models Run<span class="post-line">Inference engineering in plain words: why demand multiplies, when speed tricks backfire, and a five-rung ladder into the job.</span></span>
             <span class="meta post-kind">Field guide</span>
           </a></li>
-          <li data-topic="infra"><a class="post" href="kimi-k3-serving.html">
+          <li data-tags="inference"><a class="post" href="kimi-k3-serving.html">
             <span class="meta">Oct 2026</span>
-            <span class="post-title">Serving a Trillion Parameters</span>
+            <span class="post-title">Serving a Trillion Parameters<span class="post-line">Kimi K3 in plain words: 16 of 896 experts per token, and the memory math that decides how many people one GPU can serve.</span></span>
             <span class="meta post-kind">Field guide</span>
           </a></li>
-          <li data-topic="learning"><a class="post" href="ai-moment-archive.html">
+          <li data-tags="product"><a class="post" href="ai-moment-archive.html">
             <span class="meta">Oct 2026</span>
-            <span class="post-title">The AI Moment Archive</span>
+            <span class="post-title">The AI Moment Archive<span class="post-line">129 fact-checked AI moments from 1943 to 2026, each dated twice: when a lab showed it and when the public noticed.</span></span>
             <span class="meta post-kind">Archive</span>
           </a></li>
-          <li data-topic="product"><a class="post" href="loop-pm-field-guide.html">
+          <li data-tags="product"><a class="post" href="loop-pm-field-guide.html">
             <span class="meta">Oct 2026</span>
-            <span class="post-title">Eight PMs, One Loop</span>
+            <span class="post-title">Eight PMs, One Loop<span class="post-line">The eight PM roles at AI labs, each owning one slice of the model loop: what each owns, drills and a self-check.</span></span>
             <span class="meta post-kind">Field guide</span>
           </a></li>
-          <li data-topic="product"><a class="post" href="loop-pm-curriculum.html">
+          <li data-tags="product"><a class="post" href="loop-pm-curriculum.html">
             <span class="meta">Oct 2026</span>
-            <span class="post-title">Learn the Loop</span>
+            <span class="post-title">Learn the Loop<span class="post-line">How to build the eight AI PM skills: the foundations, a 12-week plan, and three projects per role you can do without the title.</span></span>
             <span class="meta post-kind">Curriculum</span>
           </a></li>
-          <li data-topic="markets"><a class="post" href="robotics-finish-line.html">
+          <li data-tags="markets"><a class="post" href="robotics-finish-line.html">
             <span class="meta">Oct 2026</span>
-            <span class="post-title">Cheap to Start, Hard to Finish</span>
+            <span class="post-title">Cheap to Start, Hard to Finish<span class="post-line">Robotics got crowded because starting got cheap. Finishing didn&#x27;t. The value goes to whoever owns the finish line.</span></span>
             <span class="meta post-kind">Thesis</span>
           </a></li>
-          <li data-topic="voice"><a class="post" href="voice-ai-evaluation.html">
+          <li data-tags="evals voice"><a class="post" href="voice-ai-evaluation.html">
             <span class="meta">Aug 2026</span>
-            <span class="post-title">Was This Call Good? The Voice AI Eval Layer</span>
+            <span class="post-title">Was This Call Good? The Voice AI Eval Layer<span class="post-line">The last question in the voice stack without a number, and the tools racing to supply one.</span></span>
             <span class="meta post-kind">Deep dive</span>
           </a></li>
-          <li data-topic="voice"><a class="post" href="voice-ai-commoditization.html">
+          <li data-tags="voice" class="extra"><a class="post" href="voice-ai-commoditization.html">
             <span class="meta">Jul 2026</span>
-            <span class="post-title">The Voice AI Stack</span>
+            <span class="post-title">The Voice AI Stack<span class="post-line">What is commoditized and what isn&#x27;t: 15 layers scored against real vendor pricing. The inference floor is $0.021 a minute; the market clears at $0.10.</span></span>
             <span class="meta post-kind">Deep dive</span>
           </a></li>
-          <li data-topic="infra"><a class="post" href="rl-as-a-service.html">
+          <li data-tags="rl" class="extra"><a class="post" href="rl-as-a-service.html">
             <span class="meta">Mar 2026</span>
-            <span class="post-title">RL-as-a-Service</span>
+            <span class="post-title">RL-as-a-Service<span class="post-line">Why reinforcement learning infrastructure could be the next big platform: $7.5B today, $21B+ by 2032.</span></span>
             <span class="meta post-kind">Deep dive</span>
           </a></li>
-          <li data-topic="markets"><a class="post" href="prontofication.html">
+          <li data-tags="markets" class="extra"><a class="post" href="prontofication.html">
             <span class="meta">Feb 2026</span>
-            <span class="post-title">Pronto-fication</span>
+            <span class="post-title">Pronto-fication<span class="post-line">How India&#x27;s $60B home services market is being unbundled by speed-first vertical startups.</span></span>
             <span class="meta post-kind">Deep dive</span>
           </a></li>
-          <li data-topic="product"><a class="post" href="https://omkarray.substack.com/p/taste-is-the-new-bottleneck" target="_blank" rel="noopener">
+          <li data-tags="product" class="extra"><a class="post" href="https://omkarray.substack.com/p/taste-is-the-new-bottleneck" target="_blank" rel="noopener">
             <span class="meta">Feb 2026</span>
             <span class="post-title">Taste Is the New Bottleneck <span class="ext">↗</span></span>
             <span class="meta post-kind">Essay</span>
           </a></li>
-          <li data-topic="voice"><a class="post" href="mixpanel-voice-ai.html">
+          <li data-tags="evals voice" class="extra"><a class="post" href="mixpanel-voice-ai.html">
             <span class="meta">Feb 2026</span>
-            <span class="post-title">Mixpanel for Voice AI</span>
+            <span class="post-title">Mixpanel for Voice AI<span class="post-line">Voice platforms ship call logs. None ships the analytics that matter: conversation funnels, turn-level drop-off, barge-in rates.</span></span>
             <span class="meta post-kind">Thesis</span>
           </a></li>
-          <li data-topic="infra"><a class="post" href="rl-environments.html">
+          <li data-tags="rl agents" class="extra"><a class="post" href="rl-environments.html">
             <span class="meta">Feb 2026</span>
-            <span class="post-title">RL Environments Are the New Data Moat</span>
+            <span class="post-title">RL Environments Are the New Data Moat<span class="post-line">As training shifts from static data to practice, the companies building the gyms where agents train may keep the most value.</span></span>
             <span class="meta post-kind">Thesis</span>
           </a></li>
-          <li data-topic="markets"><a class="post" href="https://omkarray.substack.com/p/the-world-model-gold-rush-why-most" target="_blank" rel="noopener">
+          <li data-tags="markets" class="extra"><a class="post" href="https://omkarray.substack.com/p/the-world-model-gold-rush-why-most" target="_blank" rel="noopener">
             <span class="meta">Feb 2026</span>
             <span class="post-title">The World Model Gold Rush <span class="ext">↗</span></span>
             <span class="meta post-kind">Essay</span>
           </a></li>
-          <li data-topic="markets"><a class="post" href="visa-deepdive.html">
+          <li data-tags="markets" class="extra"><a class="post" href="visa-deepdive.html">
             <span class="meta">Feb 2026</span>
-            <span class="post-title">Visa&#x27;s Product Ecosystem</span>
+            <span class="post-title">Visa&#x27;s Product Ecosystem<span class="post-line">How the largest card network is growing into a $200T money movement platform.</span></span>
             <span class="meta post-kind">Deep dive</span>
           </a></li>
-          <li data-topic="markets"><a class="post" href="embedded-finance-agents.html">
+          <li data-tags="agents markets" class="extra"><a class="post" href="embedded-finance-agents.html">
             <span class="meta">Feb 2026</span>
-            <span class="post-title">Embedded Finance 2.0</span>
+            <span class="post-title">Embedded Finance 2.0<span class="post-line">When fintech becomes a function call: the protocol stack being built for agent-first commerce.</span></span>
             <span class="meta post-kind">Deep dive</span>
           </a></li>
-          <li data-topic="infra"><a class="post" href="agent-design-deepdive.html">
+          <li data-tags="agents" class="extra"><a class="post" href="agent-design-deepdive.html">
             <span class="meta">Feb 2026</span>
-            <span class="post-title">Agent Design Patterns</span>
+            <span class="post-title">Agent Design Patterns<span class="post-line">Seven context management patterns behind Claude Code, Manus and Cursor.</span></span>
             <span class="meta post-kind">Deep dive</span>
           </a></li>
-          <li data-topic="infra"><a class="post" href="seeing-like-an-agent.html">
+          <li data-tags="agents" class="extra"><a class="post" href="seeing-like-an-agent.html">
             <span class="meta">Feb 2026</span>
-            <span class="post-title">Seeing Like an Agent</span>
+            <span class="post-title">Seeing Like an Agent<span class="post-line">Tool design, action spaces and progressive disclosure, learned from Claude Code.</span></span>
             <span class="meta post-kind">Deep dive</span>
           </a></li>
-          <li data-topic="markets"><a class="post" href="india-ecomm-genai.html">
+          <li data-tags="markets" class="extra"><a class="post" href="india-ecomm-genai.html">
             <span class="meta">Feb 2026</span>
-            <span class="post-title">Indian E-Comm and GenAI</span>
+            <span class="post-title">Indian E-Comm and GenAI<span class="post-line">How Flipkart, Swiggy, Meesho and Amazon India use generative AI across commerce.</span></span>
             <span class="meta post-kind">Deep dive</span>
           </a></li>
-          <li data-topic="infra"><a class="post" href="datacenter.html">
+          <li data-tags="inference" class="extra"><a class="post" href="datacenter.html">
             <span class="meta">Feb 2026</span>
-            <span class="post-title">Building a Datacenter</span>
+            <span class="post-title">Building a Datacenter<span class="post-line">Six layers forced to change at once by Nvidia&#x27;s GPU power density roadmap.</span></span>
             <span class="meta post-kind">Deep dive</span>
           </a></li>
-          <li data-topic="markets"><a class="post" href="physical-ai-india.html">
+          <li data-tags="markets" class="extra"><a class="post" href="physical-ai-india.html">
             <span class="meta">Feb 2026</span>
-            <span class="post-title">Physical AI and Robotics: The India Thesis</span>
+            <span class="post-title">Physical AI and Robotics: The India Thesis<span class="post-line">A manufacturing capex cycle, rare earth reserves and chip design talent: India&#x27;s case in robotics.</span></span>
             <span class="meta post-kind">Thesis</span>
           </a></li>
-          <li data-topic="voice"><a class="post" href="bolna-deepdive.html">
+          <li data-tags="voice" class="extra"><a class="post" href="bolna-deepdive.html">
             <span class="meta">Feb 2026</span>
-            <span class="post-title">Bolna AI</span>
+            <span class="post-title">Bolna AI<span class="post-line">Product, moat and wrapper risk for one of India&#x27;s leading voice AI platforms.</span></span>
             <span class="meta post-kind">Deep dive</span>
           </a></li>
-          <li data-topic="voice"><a class="post" href="smallest-deepdive.html">
+          <li data-tags="voice" class="extra"><a class="post" href="smallest-deepdive.html">
             <span class="meta">Feb 2026</span>
-            <span class="post-title">Smallest.ai</span>
+            <span class="post-title">Smallest.ai<span class="post-line">A full-stack model company: its own speech recognition, LLM and speech synthesis, and where the moat sits.</span></span>
             <span class="meta post-kind">Deep dive</span>
           </a></li>
-          <li data-topic="voice"><a class="post" href="ringg-deepdive.html">
+          <li data-tags="voice" class="extra"><a class="post" href="ringg-deepdive.html">
             <span class="meta">Feb 2026</span>
-            <span class="post-title">Ringg.ai</span>
+            <span class="post-title">Ringg.ai<span class="post-line">A distribution-first, no-code voice platform: wrapper risk, go-to-market moat and the path forward.</span></span>
             <span class="meta post-kind">Deep dive</span>
           </a></li>
-          <li data-topic="product"><a class="post" href="https://omkarray.substack.com/p/why-just-use-chatgpt-is-a-strategic" target="_blank" rel="noopener">
+          <li data-tags="agents evals product" class="extra"><a class="post" href="https://omkarray.substack.com/p/why-just-use-chatgpt-is-a-strategic" target="_blank" rel="noopener">
             <span class="meta">Dec 2025</span>
             <span class="post-title">Why “Just Use ChatGPT” Is a Strategic Failure <span class="ext">↗</span></span>
             <span class="meta post-kind">Essay</span>
           </a></li>
-          <li data-topic="markets"><a class="post" href="https://omkarray.substack.com/p/indias-glp-1-moment" target="_blank" rel="noopener">
+          <li data-tags="markets" class="extra"><a class="post" href="https://omkarray.substack.com/p/indias-glp-1-moment" target="_blank" rel="noopener">
             <span class="meta">Dec 2025</span>
             <span class="post-title">India&#x27;s GLP-1 Moment <span class="ext">↗</span></span>
             <span class="meta post-kind">Essay</span>
           </a></li>
-          <li data-topic="markets"><a class="post" href="https://omkarray.substack.com/p/will-meesho-take-the-10-minute-delivery" target="_blank" rel="noopener">
+          <li data-tags="markets" class="extra"><a class="post" href="https://omkarray.substack.com/p/will-meesho-take-the-10-minute-delivery" target="_blank" rel="noopener">
             <span class="meta">Nov 2025</span>
             <span class="post-title">Will Meesho Take the 10-Minute Delivery Route? <span class="ext">↗</span></span>
             <span class="meta post-kind">Essay</span>
           </a></li>
-          </ul>
-        </div>
+        </ul>
+        <button type="button" class="btn btn-secondary more" id="all-toggle" aria-expanded="false" aria-controls="posts">Show all 28</button>
       </section>
 
       <div class="contact" id="contact">
-        <h2>Let&rsquo;s build something.</h2>
+        <h2>Let&rsquo;s talk.</h2>
         <p>Working on AI agents, evals or research tools? I&rsquo;d like to hear about it.</p>
         <div class="actions">
           <a class="btn btn-primary" href="mailto:omkardray.mml@gmail.com">omkardray.mml@gmail.com</a>
@@ -476,7 +588,7 @@
           <a class="btn btn-secondary" href="https://x.com/OmkarRay9" target="_blank" rel="noopener">X</a>
           <a class="btn btn-secondary" href="https://omkarray.substack.com/" target="_blank" rel="noopener">Substack</a>
         </div>
-        <div class="notes"><span class="muted">More notes:</span><a href="llm-day1.html">LLMs from scratch</a><a href="agentic-guide.html">Agentic Engineering Guide</a><a href="transformers.html">Transformers</a><a href="llm-evals.html">LLM evaluation</a><a href="rag.html">RAG</a><a href="pytorch.html">PyTorch</a><a href="nomad-setup.html">Nomad travel app</a><a href="acai-theory.html">Acai Theory</a><a href="reading-list/">Reading Machine</a></div>
+        <div class="notes"><span>Study notes:</span><a href="llm-day1.html">LLMs from scratch</a><a href="agentic-guide.html">Agentic engineering</a><a href="transformers.html">Transformers</a><a href="llm-evals.html">LLM evaluation</a><a href="rag.html">RAG</a><a href="pytorch.html">PyTorch</a><a href="reading-list/">Reading list</a></div>
         <footer>
           <span class="meta">&copy; <span id="yr">2026</span> Omkar Ray</span>
           <a class="meta" href="#top">Back to top &uarr;</a>
@@ -484,19 +596,22 @@
       </div>
     </div>
   </main>
+  <div class="peek" id="peek" aria-hidden="true"><img alt="" id="peek-img"></div>
 
   <script>
   (function () {
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('yr').textContent = new Date().getFullYear();
+    var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var $ = function (s) { return document.querySelector(s); };
+    var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+    $('#yr').textContent = new Date().getFullYear();
 
     /* ---------- top bar + current section ---------- */
-    var bar = document.getElementById('bar');
-    var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
-    var byId = {}; links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var bar = $('#bar'), links = $$('.nav a'), byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
     var ids = Object.keys(byId);
     var onScroll = function () {
-      bar.classList.toggle('scrolled', window.scrollY > 40);
+      bar.classList.toggle('scrolled', window.scrollY > 20);
       var line = window.innerHeight * 0.4, cur = null;
       ids.forEach(function (id) { var el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= line) cur = id; });
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = 'contact';
@@ -504,135 +619,124 @@
     };
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-    /* ---------- 3D carousel ---------- */
-    var stage = document.getElementById('stage');
-    var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
-    var N = cards.length, pos = 0, target = 0, vel = 0, dragging = false, moved = 0, lastX = 0, lastT = 0, idleAt = performance.now();
-    var cw = 0, gap = 0;
-    var size = function () {
-      var w = window.innerWidth;
-      cw = Math.max(240, Math.min(520, w * (w < 700 ? 0.72 : 0.33), window.innerHeight * 0.62));
-      gap = cw * (w < 700 ? 0.78 : 0.7);
-      stage.style.setProperty('--cw', cw + 'px');
+    /* ---------- hero: 3D stack that follows the pointer ---------- */
+    var stack = $('#stack'), stackIn = $('#stack-in'), sheets = $$('.sheet'), N = sheets.length, front = 0;
+    var cap = $('#cap'), capT = $('#cap-t'), capL = $('#cap-l');
+    var place = function () {
+      sheets.forEach(function (s, i) {
+        var d = (i - front + N) % N;
+        s.style.transform = 'translate3d(' + (d * 6) + '%,' + (d * -10) + '%,' + (d * -90) + 'px)';
+        s.style.zIndex = String(10 - d);
+        s.style.opacity = d > 2 ? '0' : String(1 - d * 0.12);
+        s.style.filter = d ? 'saturate(.7) brightness(.98)' : 'none';
+        s.setAttribute('tabindex', d ? '-1' : '0'); s.setAttribute('aria-hidden', d ? 'true' : 'false');
+      });
+      var c = sheets[front];
+      cap.classList.add('out');
+      setTimeout(function () { capT.textContent = c.dataset.title; capL.textContent = c.dataset.line; cap.classList.remove('out'); }, reduce ? 0 : 180);
     };
-    size(); window.addEventListener('resize', size);
-    var wrapD = function (d) { d = ((d % N) + N) % N; return d > N / 2 ? d - N : d; };
-    var active = -1;
-    var cap = document.getElementById('cap'), capTitle = document.getElementById('cap-title'),
-        capLine = document.getElementById('cap-line'), capOpen = document.getElementById('cap-open');
-    var setActive = function (i) {
-      if (i === active) return; active = i;
-      var c = cards[i];
-      cards.forEach(function (k, j) { k.setAttribute('tabindex', j === i ? '0' : '-1'); k.setAttribute('aria-hidden', j === i ? 'false' : 'true'); });
-      var apply = function () {
-        capTitle.textContent = c.dataset.title; capLine.textContent = c.dataset.line;
-        capOpen.setAttribute('href', c.getAttribute('href'));
-        if (c.target) { capOpen.target = '_blank'; capOpen.rel = 'noopener'; } else { capOpen.removeAttribute('target'); capOpen.removeAttribute('rel'); }
-        cap.classList.remove('out');
+    var advance = function () { front = (front + 1) % N; place(); };
+    place();
+    $('#next').addEventListener('click', function () { advance(); last = performance.now(); });
+    sheets.forEach(function (s, i) {
+      s.addEventListener('click', function (ev) { if (i !== front) { ev.preventDefault(); front = i; place(); } });
+    });
+    var rx = 5, ry = -9, tx = 5, ty = -9, last = performance.now();
+    if (finePointer && !reduce) {
+      window.addEventListener('pointermove', function (ev) {
+        var r = stack.getBoundingClientRect();
+        var px = (ev.clientX - (r.left + r.width / 2)) / window.innerWidth;
+        var py = (ev.clientY - (r.top + r.height / 2)) / window.innerHeight;
+        ty = -9 + px * 20; tx = 5 - py * 12;
+      }, { passive: true });
+    }
+    var loop = function (now) {
+      rx += (tx - rx) * 0.06; ry += (ty - ry) * 0.06;
+      var bob = reduce ? 0 : Math.sin(now / 1600) * 6;
+      stackIn.style.transform = 'translateY(' + bob.toFixed(2) + 'px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+      if (!reduce && now - last > 5000) { advance(); last = now; }
+      requestAnimationFrame(loop);
+    };
+    stack.addEventListener('mouseenter', function () { last = performance.now() + 8000; });
+    requestAnimationFrame(loop);
+
+    /* ---------- building: screenshots tilt toward the pointer ---------- */
+    $$('.tilt').forEach(function (m) {
+      var inner = document.createElement('div'); inner.className = 'tilt-in';
+      while (m.firstChild) inner.appendChild(m.firstChild);
+      m.appendChild(inner);
+      inner.style.transform = 'rotateX(6deg) rotateY(-12deg)';
+      if (!finePointer || reduce) return;
+      m.addEventListener('pointermove', function (ev) {
+        var r = m.getBoundingClientRect();
+        var px = (ev.clientX - r.left) / r.width - 0.5, py = (ev.clientY - r.top) / r.height - 0.5;
+        inner.style.transform = 'rotateX(' + (6 - py * 10).toFixed(2) + 'deg) rotateY(' + (-12 + px * 18).toFixed(2) + 'deg)';
+      });
+      m.addEventListener('pointerleave', function () { inner.style.transform = 'rotateX(6deg) rotateY(-12deg)'; });
+    });
+
+    /* ---------- interests: floating preview ---------- */
+    var peek = $('#peek'), peekImg = $('#peek-img');
+    var mx = 0, my = 0, px2 = 0, py2 = 0, vx = 0, on = false;
+    if (finePointer) {
+      $$('.int').forEach(function (a) {
+        a.addEventListener('mouseenter', function () { peekImg.src = a.dataset.img; peek.classList.add('on'); on = true; });
+        a.addEventListener('mouseleave', function () { peek.classList.remove('on'); on = false; });
+      });
+      window.addEventListener('pointermove', function (ev) { mx = ev.clientX; my = ev.clientY; }, { passive: true });
+      window.addEventListener('scroll', function () { var el = document.elementFromPoint(mx, my); if (!el || !el.closest('.int')) { peek.classList.remove('on'); on = false; } }, { passive: true });
+      var follow = function () {
+        var nx = px2 + (mx + 28 - px2) * (reduce ? 1 : 0.16), ny = py2 + (my - 90 - py2) * (reduce ? 1 : 0.16);
+        vx = vx * 0.8 + (nx - px2) * 0.2; px2 = nx; py2 = ny;
+        if (on) peek.style.transform = 'translate3d(' + px2.toFixed(1) + 'px,' + py2.toFixed(1) + 'px,0) rotate(' + Math.max(-8, Math.min(8, vx * 0.5)).toFixed(2) + 'deg)';
+        requestAnimationFrame(follow);
       };
-      if (reduce) { apply(); return; }
-      cap.classList.add('out'); clearTimeout(setActive.t); setActive.t = setTimeout(apply, 160);
+      requestAnimationFrame(follow);
+    }
+
+    /* ---------- beliefs: the one in view lights up ---------- */
+    var beliefs = $$('.belief');
+    var lightBelief = function () {
+      var mid = window.innerHeight * 0.5, best = null, bd = 1e9;
+      beliefs.forEach(function (b) { var r = b.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid); if (d < bd) { bd = d; best = b; } });
+      beliefs.forEach(function (b) { b.classList.toggle('on', b === best); });
     };
-    var render = function () {
-      cards.forEach(function (c, i) {
-        var d = wrapD(i - pos), a = Math.abs(d);
-        var x = d * gap * (1 - Math.min(a, 3) * 0.06);
-        var z = -Math.pow(a, 1.35) * cw * 0.42;
-        var ry = Math.max(-62, Math.min(62, -d * 32));
-        var s = 1 - Math.min(a, 3) * 0.04;
-        c.style.transform = 'translate3d(' + x + 'px,' + (a * a * 6) + 'px,' + z + 'px) rotateY(' + ry + 'deg) scale(' + s + ')';
-        c.style.opacity = a > 2.6 ? Math.max(0, 1 - (a - 2.6) * 1.6) : 1;
-        c.style.zIndex = String(100 - Math.round(a * 10));
-        c.style.setProperty('--sheen', (0.4 * Math.min(1, a) * Math.max(0, 1 - a / 2.5)).toFixed(2));
-        c.style.pointerEvents = a > 2.2 ? 'none' : 'auto';
-      });
-      setActive(((Math.round(pos) % N) + N) % N);
-    };
-    var tick = function (now) {
-      if (!dragging) {
-        if (!reduce && now - idleAt > 4200) { target += 1; idleAt = now; }
-        var k = reduce ? 1 : 0.085;
-        pos += (target - pos) * k;
-        if (Math.abs(target - pos) < 0.0005) pos = target;
+    window.addEventListener('scroll', lightBelief, { passive: true }); lightBelief();
+
+    /* ---------- deep dives: drag + arrows ---------- */
+    var rail = $('#rail'), down = false, sx = 0, sl = 0, moved = 0;
+    var step = function () { var c = rail.querySelector('.dive'); return c ? c.getBoundingClientRect().width + 24 : 300; };
+    $('#r-prev').addEventListener('click', function () { rail.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' }); });
+    $('#r-next').addEventListener('click', function () { rail.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' }); });
+    rail.addEventListener('pointerdown', function (ev) { if (ev.pointerType !== 'mouse' || ev.button !== 0) return; down = true; moved = 0; sx = ev.clientX; sl = rail.scrollLeft; });
+    window.addEventListener('pointermove', function (ev) {
+      if (!down) return; var dx = ev.clientX - sx; moved = Math.abs(dx);
+      if (moved > 5) rail.classList.add('dragging');
+      rail.scrollLeft = sl - dx;
+    });
+    window.addEventListener('pointerup', function () {
+      if (!down) return; down = false;
+      if (rail.classList.contains('dragging')) {
+        setTimeout(function () { rail.classList.remove('dragging'); }, 0);
       }
-      render();
-      requestAnimationFrame(tick);
-    };
-    var go = function (n) { target = Math.round(target) + n; idleAt = performance.now(); };
-    document.getElementById('prev').addEventListener('click', function () { go(-1); });
-    document.getElementById('next').addEventListener('click', function () { go(1); });
-    stage.addEventListener('keydown', function (ev) {
-      if (ev.key === 'ArrowRight') { go(1); ev.preventDefault(); }
-      if (ev.key === 'ArrowLeft') { go(-1); ev.preventDefault(); }
     });
-    stage.addEventListener('pointerdown', function (ev) {
-      if (ev.button !== 0) return;
-      dragging = true; moved = 0; lastX = ev.clientX; lastT = performance.now(); vel = 0;
-      stage.classList.add('dragging'); stage.setPointerCapture(ev.pointerId);
-    });
-    stage.addEventListener('pointermove', function (ev) {
-      if (!dragging) return;
-      var dx = ev.clientX - lastX, now = performance.now();
-      moved += Math.abs(dx); pos -= dx / gap; target = pos;
-      vel = -dx / gap / Math.max(1, now - lastT) * 16; lastX = ev.clientX; lastT = now;
-    });
-    var end = function () {
-      if (!dragging) return; dragging = false; stage.classList.remove('dragging');
-      target = Math.round(pos + vel * 6); idleAt = performance.now();
-    };
-    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
-    stage.addEventListener('wheel', function (ev) {
-      if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) && Math.abs(ev.deltaX) > 4) {
-        ev.preventDefault(); clearTimeout(stage.wt);
-        stage.wt = setTimeout(function () { go(ev.deltaX > 0 ? 1 : -1); }, 30);
-      }
-    }, { passive: false });
-    cards.forEach(function (c, i) {
-      c.addEventListener('click', function (ev) {
-        if (moved > 6) { ev.preventDefault(); return; }
-        var d = wrapD(i - Math.round(pos));
-        if (d !== 0) { ev.preventDefault(); target = Math.round(pos) + d; idleAt = performance.now(); }
-      });
-      c.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
-    });
-    stage.addEventListener('mouseenter', function () { idleAt = performance.now() + 6000; });
-    requestAnimationFrame(tick);
+    rail.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
 
-    /* ---------- about: words fill in as the paragraph scrolls up ---------- */
-    var words = Array.prototype.slice.call(document.querySelectorAll('#reveal .w'));
-    var reveal = document.getElementById('reveal');
-    var paint = function () {
-      if (reduce) { words.forEach(function (w) { w.classList.add('on'); }); return; }
-      var r = reveal.getBoundingClientRect(), vh = window.innerHeight;
-      var p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
-      var n = Math.round(p * words.length);
-      words.forEach(function (w, j) { w.classList.toggle('on', j < n); });
+    /* ---------- writing: show all + filter by interest ---------- */
+    var tog = $('#all-toggle'), list = $('#posts'), chips = $$('.chip'), posts = $$('#posts li');
+    var filter = function (f) {
+      chips.forEach(function (o) { o.setAttribute('aria-pressed', o.dataset.filter === f ? 'true' : 'false'); });
+      posts.forEach(function (li) { li.hidden = !(f === 'all' || li.dataset.tags.split(' ').indexOf(f) > -1); });
+      list.classList.toggle('short', f === 'all' && tog.getAttribute('aria-expanded') !== 'true');
+      tog.hidden = f !== 'all';
     };
-    window.addEventListener('scroll', paint, { passive: true }); window.addEventListener('resize', paint); paint();
-
-    /* ---------- writing shelf: drag to scroll ---------- */
-    var shelf = document.getElementById('shelf'), sd = false, sx = 0, sl = 0, smoved = 0;
-    shelf.addEventListener('pointerdown', function (ev) { if (ev.pointerType !== 'mouse') return; sd = true; smoved = 0; sx = ev.clientX; sl = shelf.scrollLeft; });
-    window.addEventListener('pointermove', function (ev) { if (!sd) return; var dx = ev.clientX - sx; smoved = Math.abs(dx); if (smoved > 4) shelf.classList.add('dragging'); shelf.scrollLeft = sl - dx; });
-    window.addEventListener('pointerup', function () { sd = false; shelf.classList.remove('dragging'); });
-    shelf.addEventListener('click', function (ev) { if (smoved > 6) ev.preventDefault(); }, true);
-    shelf.querySelectorAll('img').forEach(function (i) { i.addEventListener('dragstart', function (ev) { ev.preventDefault(); }); });
-
-    /* ---------- all writing + filter ---------- */
-    var tog = document.getElementById('all-toggle'), all = document.getElementById('all');
     tog.addEventListener('click', function () {
-      var open = all.hidden; all.hidden = !open; tog.setAttribute('aria-expanded', String(open));
-      tog.textContent = open ? 'Hide the list' : 'All 28 pieces';
+      var open = list.classList.contains('short'); list.classList.toggle('short', !open);
+      tog.setAttribute('aria-expanded', String(open));
+      tog.textContent = open ? 'Show fewer' : 'Show all 28';
     });
-    var chips = Array.prototype.slice.call(document.querySelectorAll('.chip[data-filter]'));
-    var posts = Array.prototype.slice.call(document.querySelectorAll('#posts li'));
-    chips.forEach(function (c) {
-      c.addEventListener('click', function () {
-        var f = c.dataset.filter;
-        chips.forEach(function (o) { o.setAttribute('aria-pressed', o === c ? 'true' : 'false'); });
-        posts.forEach(function (li) { li.hidden = !(f === 'all' || li.dataset.topic === f); });
-      });
-    });
+    chips.forEach(function (c) { c.addEventListener('click', function () { filter(c.dataset.filter); }); });
+    $$('.int').forEach(function (a) { a.addEventListener('click', function () { filter(a.dataset.filter); peek.classList.remove('on'); on = false; }); });
   })();
   </script>
 </body>
