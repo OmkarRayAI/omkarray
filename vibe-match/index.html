@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vibe Match</title>
-<meta name="description" content="Kundli matches stars. Vibe Match matches taste: music on repeat, your coffee order, what you'd talk about at 2am. Two minutes, no photos. Send it to your crush and see how you click.">
+<meta name="description" content="Kundli matches stars. Vibe Match matches taste: pick your worlds (coffee, tea, books, films, music, travel, food) and go as deep as you like. Two minutes, no photos. Send it to your crush and see how you click.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://omkarray.com/vibe-match/">
 <meta property="og:title" content="Vibe Match: see how you click">
-<meta property="og:description" content="Music, coffee, what you'd talk about at 2am. Two minutes, no photos.">
+<meta property="og:description" content="Coffee, books, films, travel. Pick your worlds and go as deep as you like. Two minutes, no photos.">
 <meta property="og:image" content="https://omkarray.com/vibe-match/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -224,6 +224,12 @@ textarea::placeholder { color: var(--muted); }
 [data-area="talk"]   { --a: #1F7A55; --tint: #E2F1E8; }
 [data-area="sunday"] { --a: #9A5B00; --tint: #FBF0D6; }
 [data-area="line"]   { --a: var(--ink); --tint: var(--paper); }
+[data-area="worlds"] { --a: var(--ink); --tint: var(--paper); }
+[data-area="tea"]    { --a: #3F7A2E; --tint: #E6F1DC; }
+[data-area="books"]  { --a: #8A3B5C; --tint: #F6E4EC; }
+[data-area="films"]  { --a: #B23A2E; --tint: #FBE5E1; }
+[data-area="travel"] { --a: #1D6F8C; --tint: #DDEFF5; }
+[data-area="food"]   { --a: #9A5B00; --tint: #FBF0D6; }
 .screen[data-area] { background: var(--tint); transition: background-color 0.35s ease; }
 .screen[data-area] .x, .screen[data-area] .back { color: var(--ink); }
 .segs i { background: rgba(31, 26, 23, 0.12); }
@@ -278,6 +284,14 @@ textarea::placeholder { color: var(--muted); }
 .pics.row .pic .ico { width: 34px; height: 34px; margin: 0; flex: none; }
 .pics.row .tick { top: -6px; right: -6px; width: 22px; height: 22px; font-size: 13px; }
 .pics.big .pic .ico { width: 56px; height: 56px; }
+.pic .sleeve { width: 44px; height: 44px; border-radius: 8px; margin-bottom: 4px; flex: none; }
+.pics.big .pic .sleeve { width: 56px; height: 56px; }
+/* Worlds: each tile on its own world's colour */
+.pics.worlds .pic { background: var(--tint); box-shadow: none; min-height: 84px; }
+.pics.worlds .pic.on { box-shadow: inset 0 0 0 3px var(--ink); }
+/* The exact thing: words only, so the line under each name can be read */
+.pics.leaves .pic { min-height: 124px; justify-content: flex-end; padding: 16px; }
+.pics.leaves .pic .b { font-size: 1.0625rem; }
 
 /* The quick-pick card: two halves, one per side, each with its drawing */
 .card.split { padding: 0; overflow: hidden; display: grid; grid-template-columns: 1fr; justify-content: stretch; gap: 0; background: #FFFFFF; flex: 1 1 auto; min-height: 240px; max-height: 400px; }
@@ -387,85 +401,109 @@ const PICKS = [
   { q: "Sunday, 7am.", k: "Sunday, 7am", o: ["Out for a run", "Asleep, obviously"], s: ["Sunday morning runs", "Sleeping in on Sundays"] }
 ];
 
-const MUSIC = ["90s Bollywood", "Retro Hindi", "Indie & acoustic", "Punjabi", "Desi hip-hop", "Sufi & ghazals",
-  "Tamil & Telugu hits", "Carnatic & Hindustani", "Lo-fi", "Rock", "Pop", "EDM & house"];
-// One line under each sleeve, so a genre reads as a sound, not a label.
-const MUSIC_HINT = ["Kumar Sanu era", "RD Burman, Kishore", "Prateek Kuhad types", "Diljit on loop", "Divine, Seedhe Maut", "Abida, Jagjit",
-  "Anirudh on blast", "Riyaz, Sunday mornings", "Beats to work to", "Guitars, loud", "Taylor to Dua", "Nucleya to Fred again"];
-
-// fam: 0 coffee, 1 chai, 2 neither. date: how it reads in a first-date plan.
-const COFFEE = [
-  { t: "Filter kaapi", d: "Steel tumbler, frothed high", fam: 0, date: "filter kaapi at a darshini" },
-  { t: "Cutting chai", d: "Half glass, at the tapri", fam: 1, date: "cutting chai at a tapri" },
-  { t: "Masala chai", d: "Adrak, elaichi, extra", fam: 1, date: "masala chai somewhere with a view" },
-  { t: "Cappuccino", d: "Window seat, laptop open", fam: 0, date: "cappuccinos at a window seat" },
-  { t: "Cold brew", d: "Iced, even in December", fam: 0, date: "cold brew on a long walk" },
-  { t: "Black coffee", d: "No sugar, no small talk", fam: 0, date: "black coffee at a roastery" },
-  { t: "Green tea", d: "Trying. Okay?", fam: 2, date: "green tea and a walk" },
-  { t: "Hot chocolate", d: "Zero shame", fam: 2, date: "hot chocolate, no shame" }
+/* Worlds: what you're into. Pick two to four, then go two levels down in each one:
+   the kind (filter kaapi, espresso bar, pour over…) and then the exact thing (cortado, V60…).
+   A branch: t its name, d a short line, q the next question, date how it reads in a first-date plan, l its leaves [name, line]. */
+const WORLDS = [
+  { key: "coffee", name: "Coffee", q: "Coffee person. Which kind?", branches: [
+    { t: "Filter kaapi", d: "Steel tumbler, dabarah", q: "How's your kaapi?", date: "filter kaapi at a darshini", l: [
+      ["Darshini, standing", "₹30 and perfect"], ["Home decoction", "The way Amma makes it"], ["Strong, less milk", "More decoction, always"], ["With chicory", "80:20, no arguments"]] },
+    { t: "Espresso bar", d: "Cortado, flat white, cappuccino", q: "Your café order?", date: "cortados at a proper roastery", l: [
+      ["Cortado", "Equal parts, no fuss"], ["Flat white", "Velvet milk, double shot"], ["Cappuccino", "Foam moustache, worth it"], ["Double espresso", "Standing at the bar"]] },
+    { t: "Pour over", d: "Single origin, weighed", q: "What do you brew with?", date: "a pour-over tasting at a roastery", l: [
+      ["V60", "Gooseneck kettle, timer on"], ["AeroPress", "Travels with you"], ["French press", "Four minutes, then plunge"], ["Moka pot", "Stovetop, a little bitter"]] },
+    { t: "Iced & cold", d: "Cold brew, iced lattes", q: "Your cold one?", date: "cold brews on a long walk", l: [
+      ["Cold brew, black", "Steeped overnight"], ["Iced latte", "Oat milk, lots of ice"], ["Vietnamese iced", "Condensed milk, very sweet"], ["Thick cold coffee", "Ice cream in it, the old way"]] }] },
+  { key: "tea", name: "Tea", q: "Tea person. Which kind?", branches: [
+    { t: "Chai", d: "Milk, sugar, adrak", q: "Your chai?", date: "cutting chai at a tapri", l: [
+      ["Cutting at the tapri", "Half glass, standing"], ["Adrak, boiled twice", "Ginger, strong"], ["Masala, extra elaichi", "Cardamom first"], ["Irani with bun maska", "Old café, marble tables"]] },
+    { t: "Leaf tea", d: "No milk, good leaves", q: "Which leaves?", date: "a pot of Darjeeling somewhere quiet", l: [
+      ["Darjeeling", "First flush, light"], ["Assam", "Malty, strong"], ["Nilgiri", "Bright and smooth"], ["Earl Grey", "Bergamot, a bit British"]] },
+    { t: "Regional", d: "Kahwa, noon chai, sulaimani", q: "Which one?", date: "kahwa and a long conversation", l: [
+      ["Kashmiri kahwa", "Saffron, almonds"], ["Noon chai", "Pink and salted"], ["Sulaimani", "Black, lemon, Malabar"], ["Butter tea", "Ladakh, salty"]] },
+    { t: "Green & herbal", d: "Matcha, chamomile, tulsi", q: "Which one?", date: "matcha and a slow afternoon", l: [
+      ["Matcha", "Whisked, bright green"], ["Green tea", "Two cups a day"], ["Chamomile", "Before bed"], ["Tulsi ginger", "When a cold is coming"]] }] },
+  { key: "books", name: "Books", q: "Reader. What do you read most?", branches: [
+    { t: "Fiction", d: "Novels you think about for weeks", q: "Which shelf?", date: "an hour lost in a bookshop", l: [
+      ["Indian writers", "Roy, Ghosh, Seth"], ["Japanese fiction", "Murakami, Kawakami"], ["Sally Rooney types", "Sad, sharp, modern"], ["Translated regional", "Premchand to Perumal Murugan"]] },
+    { t: "Genre", d: "Thrillers, fantasy, sci-fi", q: "Which genre?", date: "swapping favourite books over coffee", l: [
+      ["Thrillers", "One more chapter till 3am"], ["Fantasy series", "Maps at the front"], ["Sci-fi", "Asimov to Liu Cixin"], ["Romance", "Unapologetically"]] },
+    { t: "Non-fiction", d: "History, ideas, real lives", q: "What kind?", date: "a bookshop crawl", l: [
+      ["History", "Empires and partitions"], ["Business & startups", "Founder stories"], ["Psychology & science", "Why we do what we do"], ["Memoir", "Real lives, told well"]] },
+    { t: "Poetry & comics", d: "Shayari, manga, graphic novels", q: "Which one?", date: "an open-mic poetry night", l: [
+      ["Urdu shayari", "Ghalib, Faiz"], ["Poetry", "Mary Oliver to Gulzar"], ["Manga", "Right to left"], ["Graphic novels", "Persepolis, Maus"]] }] },
+  { key: "films", name: "Films & shows", q: "Film person. What do you watch most?", branches: [
+    { t: "Hindi cinema", d: "From DDLJ to Gangs of Wasseypur", q: "Which kind?", date: "first day, first show at a single screen", l: [
+      ["90s SRK romance", "Arms wide open"], ["Anurag Kashyap grit", "Gangs, guns, small towns"], ["Zoya & Farhan", "Friends on a road trip"], ["Masala, front row", "Whistles and slow motion"]] },
+    { t: "South cinema", d: "Malayalam to mass", q: "Which kind?", date: "a Malayalam film with subtitles", l: [
+      ["Malayalam slice of life", "Fahadh, small towns"], ["Tamil mass", "Rajini, Vijay, celebration"], ["Telugu epics", "Rajamouli scale"], ["Kannada new wave", "Rishab, Raj B Shetty"]] },
+    { t: "World cinema", d: "Korean, Ghibli, Nolan", q: "Which kind?", date: "a film night with subtitles", l: [
+      ["Korean", "Bong Joon-ho, Park Chan-wook"], ["Studio Ghibli", "Totoro, Spirited Away"], ["European art house", "Slow, beautiful, subtitled"], ["Nolan in IMAX", "Watched twice"]] },
+    { t: "Series", d: "Ten episodes in a weekend", q: "Which kind?", date: "a binge night with takeout", l: [
+      ["Sitcom rewatch", "Friends, The Office, again"], ["Prestige drama", "Succession, Breaking Bad"], ["K-dramas", "Sixteen episodes, no regrets"], ["Reality & true crime", "Guilty pleasure"]] }] },
+  { key: "music", name: "Music", q: "Music person. What's really on repeat?", branches: [
+    { t: "Bollywood", d: "Filmi, every era", q: "Which era?", date: "an old Hindi songs night", l: [
+      ["90s Kumar Sanu era", "Cassette-tape love"], ["Retro: RD & Kishore", "Old Hindi gold"], ["AR Rahman", "Everything he touches"], ["Arijit, sad hours", "Late night, headphones"]] },
+    { t: "Indie & live", d: "Small venues, new names", q: "Which sound?", date: "an indie gig at a small venue", l: [
+      ["Prateek Kuhad types", "Soft and acoustic"], ["Desi rock", "Indian Ocean, The Local Train"], ["Coke Studio", "Fusion, live"], ["Desi electronic", "Ritviz, Nucleya"]] },
+    { t: "Classical & Sufi", d: "Ragas, qawwali, ghazals", q: "Which one?", date: "a qawwali night", l: [
+      ["Hindustani", "Ragas on a Sunday morning"], ["Carnatic", "December season"], ["Sufi & qawwali", "Nusrat, Abida"], ["Ghazals", "Jagjit, Mehdi Hassan"]] },
+    { t: "Hip-hop & global", d: "Divine to Diljit to Taylor", q: "Which one?", date: "a loud gig", l: [
+      ["Desi hip-hop", "Divine, Seedhe Maut"], ["Punjabi", "Diljit, AP Dhillon"], ["Western pop", "Taylor to Dua"], ["Rock & indie", "Coldplay to Arctic Monkeys"]] }] },
+  { key: "travel", name: "Travel", q: "Traveller. A week off means…", branches: [
+    { t: "Mountains", d: "Cold air, no network", q: "Which kind of mountain trip?", date: "planning a mountain weekend", l: [
+      ["Spiti road trip", "Long drives, no signal"], ["Himachal workation", "Laptop, café, valley view"], ["A proper trek", "Backpack, tents, summit"], ["Ladakh on a bike", "The big one"]] },
+    { t: "Beaches", d: "Salt, sun, slow days", q: "Which beach?", date: "a beach weekend with no plans", l: [
+      ["North Goa", "Shacks and parties"], ["South Goa", "Quiet, hammocks"], ["Gokarna & Varkala", "Cliffs and cafés"], ["Andamans", "Diving, clear water"]] },
+    { t: "Abroad", d: "Passport out", q: "Where to?", date: "planning a trip abroad over dinner", l: [
+      ["Europe by train", "Five cities, one pass"], ["Bali & Thailand", "Easy visa, good food"], ["Japan", "Trains, ramen, order"], ["Somewhere new each year", "Collecting stamps"]] },
+    { t: "Culture & food", d: "Forts, old cities, festivals", q: "Which kind?", date: "a heritage walk, then lunch", l: [
+      ["Rajasthan forts", "Jaisalmer, Udaipur"], ["Old cities, eating", "Lucknow, Old Delhi"], ["Hampi & Pondy", "Ruins and French streets"], ["Festivals", "Durga Puja, Hornbill"]] }] },
+  { key: "food", name: "Food", q: "Foodie. Eating out means…", branches: [
+    { t: "Street food", d: "Standing, eating, happy", q: "Your stall?", date: "a street-food crawl, six stops", l: [
+      ["Pani puri", "Teekha, extra pani"], ["Momos", "Steamed, red chutney"], ["Vada pav & misal", "Mumbai and Pune, done"], ["Kathi rolls", "Kolkata style"]] },
+    { t: "Biryani", d: "And strong opinions about it", q: "Which biryani?", date: "biryani, and the argument about which one", l: [
+      ["Hyderabadi", "Dum, kachchi"], ["Kolkata", "With the aloo, obviously"], ["Lucknowi", "Gentle and fragrant"], ["Malabar & Dindigul", "Short grain, spicy"]] },
+    { t: "Regional meals", d: "Thalis and home food", q: "Which meal?", date: "a long thali lunch", l: [
+      ["South Indian breakfast", "Dosa, idli, ghee"], ["Bengali fish", "Mustard, rice, Sunday"], ["Gujarati thali", "Refills till you stop them"], ["Northeast", "Smoked pork, bamboo shoot"]] },
+    { t: "Global", d: "Sushi to sourdough", q: "Which cuisine?", date: "dinner somewhere neither of you has been", l: [
+      ["Japanese", "Sushi, ramen"], ["Korean", "BBQ at the table"], ["Italian", "Wood-fired, fresh pasta"], ["Burgers & wings", "Messy, worth it"]] }] }
 ];
-// An hour into a café: what you're doing says what a café is for.
-const CAFE = ["Still on the first topic", "Laptop open, deadline close", "Reading, phone face down", "Gone. It was a takeaway."];
-const CAFE_FOR = ["for long conversations", "to get work done", "to read", "to grab and go"];
-
-// s: 0 dry, 1 absurd, 2 warm, 3 savage
-const STYLES = ["dry", "absurd", "warm", "savage"];
-const HUM = [
-  { q: "Your date is 40 minutes late. The text that saves them:", o: [
-    { t: "A cow has taken a personal interest in my auto.", s: 1 },
-    { t: "On my way. (This was also true an hour ago.)", s: 0 },
-    { t: "Relax. You've waited longer for worse.", s: 3 },
-    { t: "Stopped for flowers. The florist had opinions.", s: 2 } ] },
-  { q: "They text “wyd?” at 1am.", o: [
-    { t: "Sleeping. This is an automated message.", s: 0 },
-    { t: "Lowering my standards. Hi.", s: 3 },
-    { t: "Ranking vegetables by how much they've betrayed me.", s: 1 },
-    { t: "Still laughing at the thing you said at dinner.", s: 2 } ] },
-  { q: "The wedding buffet line hasn't moved in ten minutes.", o: [
-    { t: "The uncle ahead of us is having the best night of his life.", s: 2 },
-    { t: "I've founded a small nation here. We have laws now.", s: 1 },
-    { t: "We'll be married ourselves before we reach the paneer.", s: 0 },
-    { t: "Whoever planned this also picked the DJ.", s: 3 } ] }
-];
-
-// t: the answer. s: how it reads in a sentence.
-const TOPICS = [
-  { t: "Which city we'd move to, and the real rent", s: "which city you'd move to" },
-  { t: "Conspiracy theories we half believe", s: "conspiracy theories" },
-  { t: "Who we were in school, with proof", s: "school days" },
-  { t: "Startup ideas that will never work", s: "startup ideas" },
-  { t: "What our parents got right, finally", s: "your parents" },
-  { t: "Whether kundlis are real", s: "kundlis" },
-  { t: "The film that wrecked us", s: "films" },
-  { t: "Friend-group drama, in full", s: "friend-group drama" }
-];
-
-const SUN = [
-  { t: "Brunch that ends at 4pm", d: "a long brunch with really good coffee" },
-  { t: "Tickets to a live gig", d: "a live gig" },
-  { t: "A drive out, no plan", d: "a drive out of the city" },
-  { t: "Street food, six stops", d: "a street food crawl" },
-  { t: "Bookshop, then records", d: "an hour in a bookshop or record store" },
-  { t: "Save it. Cook at home.", d: "cooking at home" }
-];
-const COINS = 10, COIN = 500;
+// Music branches are drawn as record sleeves.
+const MUSIC_SLEEVE = [0, 2, 7, 4];
 const LINE_Q = "We'll get along if you…";
-
-// What the second person guesses about the first: [coffee order, an hour into a café, Friday night, the bonus].
-const GUESS = [
-  { q: n => `${n}'s usual order?`, kind: "coffee", area: "coffee", of: p => p.c },
-  { q: n => `An hour into a café, ${n} is…`, opts: CAFE, pic: v => `cafe:${v}`, area: "coffee", of: p => p.k },
-  { q: n => `Friday, 8pm, “plans?” ${n} says…`, opts: PICKS[0].o, pic: v => `pick:0:${v}`, area: "picks", of: p => p.g[0] },
-  { q: n => `${n} gets a ₹40,000 bonus. It goes…`, opts: PICKS[2].o, pic: v => `pick:2:${v}`, area: "picks", of: p => p.g[2] }
-];
 
 /* ---------- Things you can hold: one drawing per answer ----------
    Each area of taste is an object in its own colour: a record sleeve, a cup, a speech bubble, a Sunday.
    Drawings are 48×48, ink lines 2px; .f fills with the area's colour, .w with white, the rest with what the thing is made of. */
 
-const AREA = { picks: "Quick picks", music: "Music", coffee: "Coffee", talk: "Conversation", sunday: "Sunday", line: "Your line" };
+const AREA = { worlds: "Your worlds", picks: "Quick picks", line: "Your line" };
+for (const w of [{ key: "coffee", name: "Coffee" }, { key: "tea", name: "Tea" }, { key: "books", name: "Books" }, { key: "films", name: "Films & shows" }, { key: "music", name: "Music" }, { key: "travel", name: "Travel" }, { key: "food", name: "Food" }]) AREA[w.key] = w.name;
 const STEAM = '<path d="M20 3c-2 2 2 3 0 5M27 3c-2 2 2 3 0 5" class="o"/>';
 const ICON = {
+  // Worlds
+  "area:worlds": '<circle cx="18" cy="24" r="12" fill="#F29A0E" stroke="none"/><circle cx="30" cy="24" r="12" fill="#C9286A" stroke="none" style="mix-blend-mode:multiply"/>',
+  "area:tea": '<path d="M8 19h26v7a13 13 0 0 1-26 0z" class="w"/><path d="M34 22h3a4 4 0 0 1 0 8h-3"/><path d="M8 19h26"/><path d="M22 19V9" class="o"/><path d="M18 4h8v6h-8z" class="f"/><path d="M4 42h34"/>',
+  "area:books": '<rect x="7" y="33" width="34" height="8" rx="1.5" class="f"/><rect x="10" y="25" width="29" height="8" rx="1.5" class="w"/><rect x="8" y="17" width="27" height="8" rx="1.5" class="f"/><path d="M13 33v8M16 25v8M13 17v8" class="o"/><path d="M14 17V6h8v11l-4-3z" class="w"/>',
+  "area:films": '<path d="M6 19h36v22H6z" class="w"/><path d="M6 11l34-5 1.2 7.5L7.2 18.5z" class="k"/><path d="M14 9.7l4 7M24 8.2l4 7M34 6.7l4 7" stroke="#FFFFFF"/><path d="M20 25v10l8-5z" class="f"/>',
+  "area:travel": '<rect x="7" y="14" width="34" height="25" rx="4" class="f"/><path d="M18 14V9h12v5"/><path d="M7 24h34" class="o"/><circle cx="15" cy="31" r="3" class="w"/><rect x="28" y="28" width="7" height="6" rx="1" class="w"/><path d="M12 39v3M36 39v3"/>',
+  "area:food": '<circle cx="24" cy="26" r="13" class="w"/><circle cx="24" cy="26" r="7.5" class="f"/><path d="M5 11v9a3 3 0 0 0 6 0v-9M8 11v31M40 11c-3 0-4 5-4 10h4v21"/>',
+  // Branches that need their own drawing
+  "br:coffee:2": '<path d="M10 8h28l-9 13H19z" class="f"/><path d="M8 8h32"/><path d="M14 25h20l3 15H11z" class="w"/><path d="M20 21v4M28 21v4"/><path d="M13 32h22" class="o"/><path d="M24 26v3" class="o"/>',
+  "br:tea:1": '<path d="M12 18h22a3 3 0 0 1 3 3v8a11 11 0 0 1-11 11h-6A11 11 0 0 1 9 29v-8a3 3 0 0 1 3-3z" class="f"/><path d="M37 23l6-4v6l-6 7"/><path d="M9 24H6a4 4 0 0 0 0 8h4"/><path d="M18 18v-3h10v3"/><circle cx="23" cy="11" r="2.5" class="k"/>',
+  "br:books:1": '<path d="M24 4c7 5 9 13 6 24H18C15 17 17 9 24 4z" class="w"/><circle cx="24" cy="16" r="3.5" class="f"/><path d="M18 22l-6 6v6l7-3M30 22l6 6v6l-7-3"/><path d="M20 32l-1 6M24 32v9M28 32l1 6" class="o"/>',
+  "br:books:2": '<path d="M9 6h22l8 8v28H9z" class="w"/><path d="M31 6v8h8"/><path d="M15 16h12M15 22h16M15 28h8" class="o"/><circle cx="30" cy="32" r="6" class="f"/><path d="M34.5 36.5L41 43"/>',
+  "br:books:3": '<path d="M39 5C25 8 15 20 12 37l4-2C20 23 28 14 39 5z" class="f"/><path d="M39 5C31 15 23 25 16 35"/><path d="M9 43l5-9"/><path d="M6 43h22" class="o"/>',
+  "br:films:1": '<path d="M4 17h40"/><path d="M6 17h15v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7z" class="k"/><path d="M27 17h15v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7z" class="k"/><path d="M10 20l3 3M31 20l3 3" stroke="#FFFFFF"/><path d="M11 38l2-4M24 41v-5M37 38l-2-4" class="o"/>',
+  "br:films:2": '<circle cx="24" cy="24" r="17" class="f"/><path d="M7 24h34M24 7c-6 5-6 29 0 34M24 7c6 5 6 29 0 34M10 15h28M10 33h28" stroke="#FFFFFF" stroke-width="1.6"/><circle cx="24" cy="24" r="17"/>',
+  "br:films:3": '<rect x="5" y="12" width="38" height="25" rx="4" class="w"/><rect x="9" y="16" width="30" height="17" rx="1.5" class="f"/><path d="M18 4l6 8 6-8M16 42h16"/><path d="M21 20v9l7-4.5z" fill="#FFFFFF" stroke="none"/>',
+  "br:travel:0": '<path d="M3 40l14-24 8 12 5-7 15 19z" class="f"/><path d="M17 16l-4 7 4-2 3 3z" class="w"/><path d="M3 40h42"/><circle cx="37" cy="10" r="4" class="w"/>',
+  "br:travel:1": '<path d="M8 22a16 16 0 0 1 32 0z" class="f"/><path d="M24 6v31"/><path d="M16 22c0-9 4-16 8-16M32 22c0-9-4-16-8-16" class="o"/><path d="M4 41q5-4 10 0t10 0t10 0t10 0" class="o"/>',
+  "br:travel:2": '<path d="M43 7c-2-2-5-1-7 1l-8 8-17-5-4 4 13 8-7 7H8l-2 3 6 3 3 6 3-2v-5l7-7 8 13 4-4-5-17 8-8c2-2 3-5 1-7z" class="f"/>',
+  "br:travel:3": '<path d="M6 41V22h6v-5h4v5h4v-8h8v8h4v-5h4v5h6v19z" class="f"/><path d="M20 41v-8a4 4 0 0 1 8 0v8" class="w"/><path d="M24 14V5l7 3-7 3" class="o"/><path d="M3 41h42"/>',
+  "br:food:1": '<path d="M9 22h30l-3 15a6 6 0 0 1-6 5H18a6 6 0 0 1-6-5z" class="f"/><path d="M6 22h36"/><path d="M12 22c0-5 5-9 12-9s12 4 12 9" class="w"/><path d="M24 13v-3M20 10h8"/><path d="M17 3c-2 2 2 3 0 5M31 3c-2 2 2 3 0 5" class="o"/>',
+  "br:food:2": '<circle cx="24" cy="24" r="19" class="m"/><circle cx="15" cy="17" r="5" class="f"/><circle cx="27" cy="12.5" r="4.5" class="w"/><circle cx="34" cy="22" r="4.5" class="f"/><circle cx="19" cy="30" r="4" class="w"/><path d="M27 32c3 2 6 1 8-2" class="o"/>',
+  "br:food:3": '<path d="M6 24h36c0 9-8 16-18 16S6 33 6 24z" class="f"/><path d="M14 40h20"/><path d="M26 22L40 6M30 22L44 8"/><path d="M12 24c2-4 6-6 10-5M24 24c2-3 5-4 8-3" class="o"/>',
   // Coffee orders
   "coffee:0": STEAM + '<path d="M16 11h16l-2 22H18z" class="m"/><path d="M17.5 16h13"/><path d="M7 31h34l-4 9H11z" class="m"/>',
   "coffee:1": '<path d="M14 10h20l-3 29H17z" class="w"/><path d="M15.4 19h17.2l-2.2 20H17.6z" class="tea"/><path d="M14 10h20l-3 29H17z"/><path d="M21 22v14M27 22v14" class="o"/>',
@@ -518,7 +556,10 @@ const ICON = {
   "area:line": '<path d="M8 36l4-12L32 4l8 8-20 20z" class="w"/><path d="M28 8l8 8" /><path d="M8 36l4-12 8 8z" class="f"/><path d="M6 43h36"/>'
 };
 // Which area a drawing belongs to, so it sits on that area's colour.
-const areaOf = key => ({ coffee: "coffee", cafe: "coffee", pick: "picks", topic: "talk", sun: "sunday", sleeve: "music", area: key.split(":")[1] })[key.split(":")[0]];
+const areaOf = key => ({ coffee: "coffee", cafe: "coffee", pick: "picks", topic: "talk", sun: "sunday", sleeve: "music", area: key.split(":")[1], br: key.split(":")[1] })[key.split(":")[0]];
+// Branches drawn with a drawing they share with something else.
+const BR_ALIAS = { "br:coffee:0": "coffee:0", "br:coffee:1": "coffee:3", "br:coffee:3": "coffee:4", "br:tea:0": "coffee:1", "br:tea:2": "coffee:2",
+  "br:tea:3": "coffee:6", "br:books:0": "cafe:2", "br:films:0": "sun:1", "br:food:0": "sun:3" };
 
 // Record sleeves, one per genre: a printed pattern above, the name below, like a shelf of LPs.
 const SLEEVE = [
@@ -544,46 +585,48 @@ function sleeveArt(i) {
   };
   return `<rect width="100" height="100" fill="${bg}"/><svg viewBox="0 0 100 56" width="100" height="56">${P[kind]}</svg>`;
 }
-function sleeve(i, withName) {
+function sleeve(i, name, hint) {
   const wrap = document.createElement("span");
   wrap.className = "sleeve";
   wrap.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${sleeveArt(i)}</svg>`;
-  if (withName) {
-    const n = document.createElement("span"); n.className = "sname"; n.textContent = MUSIC[i];
-    const hint = document.createElement("span"); hint.className = "shint"; hint.textContent = MUSIC_HINT[i];
-    n.append(hint); wrap.append(n);
+  if (name) {
+    const n = document.createElement("span"); n.className = "sname"; n.textContent = name;
+    if (hint) { const sh = document.createElement("span"); sh.className = "shint"; sh.textContent = hint; n.append(sh); }
+    wrap.append(n);
   }
   return wrap;
 }
 // One drawing, on a tile of its area's colour unless bare.
 function art(key, cls) {
-  if (key.startsWith("sleeve:")) { const s = sleeve(+key.split(":")[1]); s.classList.add(...(cls || "art").split(" ")); return s; }
+  if (key.startsWith("sleeve:") || key.startsWith("br:music:")) {
+    const i = key.startsWith("sleeve:") ? +key.split(":")[1] : MUSIC_SLEEVE[+key.split(":")[2]];
+    const s = sleeve(i); s.classList.add(...(cls || "art").split(" ")); s.dataset.area = "music"; return s;
+  }
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   s.setAttribute("viewBox", "0 0 48 48"); s.setAttribute("aria-hidden", "true");
   s.setAttribute("class", "ico " + (cls || "art")); s.dataset.area = areaOf(key);
-  s.innerHTML = ICON[key] || "";
+  s.innerHTML = ICON[BR_ALIAS[key] || key] || "";
   return s;
 }
 
 // Made-up people, so the app has someone to compare with before a real person joins.
+// worlds: { world index: [branch, leaf] }.
+const person = (n, g, t, worlds, l) => ({ n, g, t, w: Object.keys(worlds).map(Number).sort((a, b) => a - b), d: WORLDS.map((_, k) => worlds[k] || null), l });
 const DEMO = [
-  { n: "Meera", g: [0,1,1,0,1,1], t: [14,22,9,31,12,18], m: [0,2,8], c: 0, k: 0, h: [1,2,0], z: [0,6], s: [3,2,0,1,3,1], l: "don't mind walking nowhere in particular" },
-  { n: "Kabir", g: [0,1,0,0,1,0], t: [8,11,7,15,9,25], m: [3,4,0], c: 1, k: 2, h: [1,2,1], z: [1,3], s: [2,3,2,1,2,0], l: "are up for a second dinner at 11pm" },
-  { n: "Zoya", g: [1,0,1,1,0,1], t: [26,30,21,35,18,40], m: [7,5,2], c: 6, k: 1, h: [3,3,0], z: [6,7], s: [1,0,1,0,4,4], l: "can read in the same room without talking" }
+  person("Meera", [0,1,1,0,1,1], [14,22,9,31,12,18], { 0: [2, 0], 2: [0, 1], 5: [0, 0] }, "don't mind walking nowhere in particular"),
+  person("Kabir", [0,1,0,0,1,0], [8,11,7,15,9,25], { 3: [0, 3], 4: [3, 1], 6: [1, 1] }, "are up for a second dinner at 11pm"),
+  person("Zoya", [1,0,1,1,0,1], [26,30,21,35,18,40], { 1: [1, 0], 2: [3, 0], 3: [2, 1] }, "can read in the same room without talking")
 ];
 
-// The steps of answering, in parts. A second person also guesses four of the first person's answers.
-const PARTS = ["Quick picks", "Music", "Coffee", "Conversation", "Sunday", "Your line"];
-function stepsFor(guessing) {
-  const L = [];
-  PICKS.forEach((_, i) => L.push(["pick", i, 0]));
-  if (guessing) L.push(["guess", 2, 0], ["guess", 3, 0]);
-  L.push(["music", 0, 1], ["coffee", 0, 2]);
-  if (guessing) L.push(["guess", 0, 2]);
-  L.push(["cafe", 0, 2]);
-  if (guessing) L.push(["guess", 1, 2]);
-  HUM.forEach((_, i) => L.push(["hum", i, 3]));
-  L.push(["topics", 0, 3], ["sun", 0, 4], ["line", 0, 5]);
+// The steps of answering, in parts. The worlds you pick decide what comes next: two questions for each.
+// A second person also guesses four of the first person's answers.
+const partsFor = guessing => guessing ? ["Worlds", "Quick picks", "Guesses", "Your line"] : ["Worlds", "Quick picks", "Your line"];
+function stepsFor(p, guessing) {
+  const L = [["worlds", 0, 0]];
+  (p.w || []).forEach(wi => L.push(["branch", wi, 0], ["leaf", wi, 0]));
+  PICKS.forEach((_, i) => L.push(["pick", i, 1]));
+  if (guessing) [0, 1, 2, 3].forEach(i => L.push(["guess", i, 2]));
+  L.push(["line", 0, guessing ? 3 : 2]);
   return L;
 }
 
@@ -596,8 +639,12 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const list = a => a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 const pace = p => { if (!p.t.length) return 2; const s = [...p.t].sort((a, b) => a - b), m = s.length >> 1; return (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) / 10; };
-function styleVec(p) { const v = [0, 0, 0, 0]; p.h.forEach((o, i) => v[HUM[i].o[o].s]++); return v; }
-function leaning(p) { const v = styleVec(p), m = Math.max(...v); return m < 2 ? null : STYLES[v.indexOf(m)]; }
+const names = ws => list(ws.map(w => WORLDS[w].name.toLowerCase()));
+const branchOf = (p, wi) => WORLDS[wi].branches[p.d[wi][0]];
+const leafOf = (p, wi) => branchOf(p, wi).l[p.d[wi][1]][0];
+const brKey = (p, wi) => `br:${WORLDS[wi].key}:${p.d[wi][0]}`;
+// One world you both picked: 2 for being in it, 2 more for the same kind, 2 more for the exact same thing.
+function worldPts(A, B, wi) { const a = A.d[wi], b = B.d[wi]; return 2 + (a[0] === b[0] ? 2 + (a[1] === b[1] ? 2 : 0) : 0); }
 
 // How well two people click, by score. Each result draws its own figure; closer pairs draw cleaner ones.
 // we: how the result reads in a sentence ("Vibe Match says we're …").
@@ -612,93 +659,88 @@ const BANDS = [
 // A is the person holding the phone ("you"). mg: A's guesses about B. tg: B's guesses about A.
 function score(A, B, mg, tg) {
   const areas = [];
-  const sm = both(A.m, B.m);
-  areas.push({ name: "Music", area: "music", pts: [0, 4, 7, 10][sm.length], max: 10,
-    text: sm.length ? `You both have ${list(sm.map(i => MUSIC[i]))} on repeat.`
-      : `Nothing in common. ${B.n} plays ${list(B.m.map(i => MUSIC[i]))}. Swap playlists.` });
+  const sw = both(A.w, B.w), onlyA = A.w.filter(w => !B.w.includes(w)), onlyB = B.w.filter(w => !A.w.includes(w));
+  const wpts = Math.round(6 * 2 * sw.length / (A.w.length + B.w.length));
+  areas.push({ name: "Your worlds", area: "worlds", pts: wpts, max: 6,
+    text: sw.length ? `You're both into ${names(sw)}.` + (onlyB.length ? ` ${B.n} also picked ${names(onlyB)}.` : "") + (onlyA.length ? ` Only you picked ${names(onlyA)}.` : "")
+      : `No world in common. You picked ${names(A.w)}; ${B.n} picked ${names(B.w)}.` });
 
-  const sameC = A.c === B.c, fam = COFFEE[A.c].fam === COFFEE[B.c].fam, sameK = A.k === B.k;
-  areas.push({ name: "Coffee", area: "coffee", pts: (sameC ? 4 : fam ? 2 : 0) + (sameK ? 2 : 0), max: 6,
-    text: (sameC ? `You both order ${COFFEE[A.c].t.toLowerCase()}. ` : `You order ${COFFEE[A.c].t.toLowerCase()}, ${B.n} ${COFFEE[B.c].t.toLowerCase()}. `)
-      + (sameK ? `Cafés are ${CAFE_FOR[A.k]}, for both of you.` : `You go ${CAFE_FOR[A.k]}; ${B.n} goes ${CAFE_FOR[B.k]}.`) });
-
-  const st = both(A.z, B.z), hx = same(A.h, B.h), va = styleVec(A), vb = styleVec(B);
-  const ho = va.reduce((n, v, i) => n + Math.min(v, vb[i]), 0), la = leaning(A), lb = leaning(B);
-  areas.push({ name: "Conversation", area: "talk", pts: Math.round(6 * (hx / 3 + ho / 3) / 2) + 2 * st.length, max: 10,
-    text: (st.length ? `At 2am you'd both talk about ${list(st.map(i => TOPICS[i].s))}. ` : "")
-      + `Same reply ${hx} of 3 times. ` + (la && la === lb ? `You're both ${la}.`
-      : `You're ${la || "a bit of everything"}, ${B.n} is ${lb || "a bit of everything"}.`) });
+  let deep = 0;
+  sw.forEach(wi => {
+    const W = WORLDS[wi], pts = worldPts(A, B, wi), ba = branchOf(A, wi), bb = branchOf(B, wi);
+    deep += pts;
+    areas.push({ name: W.name, area: W.key, pts, max: 6,
+      text: pts === 6 ? `Same all the way down: ${ba.t}, ${leafOf(A, wi)}.`
+        : pts === 4 ? `Same kind: ${ba.t}. You: ${leafOf(A, wi)}. ${B.n}: ${leafOf(B, wi)}.`
+        : `You: ${ba.t}, ${leafOf(A, wi)}. ${B.n}: ${bb.t}, ${leafOf(B, wi)}.` });
+  });
+  // Depth counts against the larger set of worlds, so one shared world out of four counts for less than one out of two.
+  const depth = 12 * deep / (6 * Math.max(A.w.length, B.w.length));
+  let got = wpts + depth, max = 6 + 12;
 
   if (mg && tg) {
-    const ga = same(mg, GUESS.map(x => x.of(B))), gb = same(tg, GUESS.map(x => x.of(A)));
+    const ga = same(mg, truths(B)), gb = same(tg, truths(A));
     areas.push({ name: "Reading each other", area: "line", pts: ga + gb, max: 8,
       text: `You guessed ${ga} of 4 of ${B.n}'s answers. ${B.n} guessed ${gb} of 4 of yours.` });
+    got += ga + gb; max += 8;
   }
-
-  const mins = A.s.map((v, i) => Math.min(v, B.s[i]));
-  const sun = mins.reduce((n, v) => n + v, 0);
-  const sunShared = mins.map((m, i) => [m, i]).filter(x => x[0] > 0).sort((x, y) => y[0] - x[0]).map(x => x[1]);
-  areas.push({ name: "A free Sunday", area: "sunday", pts: Math.round(8 * sun / COINS), max: 8,
-    text: `${rupees(sun * COIN)} of ${rupees(COINS * COIN)} went to the same things.` });
 
   const gut = same(A.g, B.g);
   areas.push({ name: "Quick picks", area: "picks", pts: gut, max: 6,
     text: `Same pick ${gut} of 6. You decide in ${pace(A).toFixed(1)}s, ${B.n} in ${pace(B).toFixed(1)}s.` });
+  got += gut; max += 6;
 
-  const got = areas.reduce((n, a) => n + a.pts, 0), max = areas.reduce((n, a) => n + a.max, 0);
-  // Two strangers share about 40% of the points, and only 1 pair in 20 gets past 56%. The curve puts a typical pair
-  // near 23 of 36 (Good spark), the top tenth at Easy click and only rare pairs at Same wavelength, without changing the order.
-  const total = Math.round(36 * (1 - Math.pow(1 - got / max, 2)));
+  // Random answers share about 29% of the points (simulated over 20,000 pairs). The curve puts that middle pair near 21 of 36,
+  // the top tenth at Easy click and about 1 pair in 40 at Same wavelength, without changing the order.
+  const total = Math.round(36 * (1 - Math.pow(1 - got / max, 2.5)));
   const band = BANDS.find(b => total >= b.min);
 
-  // What you share: one of each kind first, so the top of the list shows range, then the rest.
+  // What you share: the deepest matches first.
+  const order = sw.slice().sort((x, y) => worldPts(A, B, y) - worldPts(A, B, x));
   const first = [], more = [];
-  if (sameC) first.push([COFFEE[A.c].t, `coffee:${A.c}`]);
-  sm.forEach((i, k) => (k ? more : first).push([`${MUSIC[i]} on repeat`, `sleeve:${i}`]));
-  st.forEach((i, k) => (k ? more : first).push([`2am talks about ${TOPICS[i].s}`, `topic:${i}`]));
-  if (sameK) first.push([`Cafés ${CAFE_FOR[A.k]}`, `cafe:${A.k}`]);
-  if (sunShared.length) first.push([`Sunday: ${SUN[sunShared[0]].t.toLowerCase()}`, `sun:${sunShared[0]}`]);
+  order.forEach(wi => {
+    const W = WORLDS[wi], pts = worldPts(A, B, wi);
+    if (pts === 6) first.push([`${branchOf(A, wi).t}: ${leafOf(A, wi)}`, brKey(A, wi)]);
+    else if (pts === 4) first.push([`${W.name}: ${branchOf(A, wi).t}`, brKey(A, wi)]);
+    else more.push([`${W.name}, both of you`, `area:${W.key}`]);
+  });
   PICKS.forEach((x, i) => { if (A.g[i] === B.g[i]) more.push([x.s[A.g[i]], `pick:${i}:${A.g[i]}`]); });
-  const both2 = first.concat(more), shared = both2.map(x => x[0]), sharedK = both2.map(x => x[1]);
+  const all2 = first.concat(more), shared = all2.map(x => x[0]), sharedK = all2.map(x => x[1]);
 
   const differ = [];
-  if (!sameC) differ.push({ topic: "Coffee", you: COFFEE[A.c].t, them: COFFEE[B.c].t });
+  order.forEach(wi => { if (worldPts(A, B, wi) < 6) differ.push({ topic: WORLDS[wi].name, you: leafOf(A, wi), them: leafOf(B, wi) }); });
+  if (onlyA.length && onlyB.length) differ.push({ topic: "Your other worlds", you: cap(names(onlyA)), them: cap(names(onlyB)) });
   PICKS.forEach((x, i) => { if (A.g[i] !== B.g[i]) differ.push({ topic: x.k, you: x.o[A.g[i]], them: x.o[B.g[i]] }); });
 
-  const parts = [], dateK = [];
-  if (sameC) { parts.push(COFFEE[A.c].date); dateK.push(`coffee:${A.c}`); }
-  // A shared coffee order already covers the coffee breakfast.
-  sunShared.filter(i => !(sameC && i === 0)).slice(0, 2 - parts.length).forEach(i => { parts.push(SUN[i].d); dateK.push(`sun:${i}`); });
-  if (parts.length && sm.length) dateK.push(`sleeve:${sm[0]}`);
-  const date = parts.length ? cap(parts.join(", then ")) + (sm.length ? `, with ${MUSIC[sm[0]]} on the way.` : ".") : null;
+  // A first date from the worlds where you like the same kind of thing.
+  const dateW = order.filter(wi => A.d[wi][0] === B.d[wi][0]).slice(0, 2);
+  const date = dateW.length ? cap(dateW.map(wi => branchOf(A, wi).date).join(", then ")) + "." : null;
+  const dateK = dateW.map(wi => brKey(A, wi));
+  const dateAlt = sw.length ? `You both love ${WORLDS[sw[0]].name.toLowerCase()}, just differently. Take turns: ${branchOf(A, sw[0]).date}, and next time ${branchOf(B, sw[0]).date}.`
+    : "No world in common. Each pick one thing you love and do both.";
 
-  return { total, band, areas, shared, sharedK, differ: differ.slice(0, 2), date, dateK,
+  return { total, band, areas, shared, sharedK, differ: differ.slice(0, 3), date, dateK, dateAlt,
     drift: 0.1 + 0.5 * (band.top - total) / (band.top - band.min + 1) };
 }
 
-// What the app says about one person, from their answers alone.
-function reading(p) {
-  const lean = leaning(p), top = p.s.indexOf(Math.max(...p.s));
-  return [
-    { k: "On repeat", v: p.m.map(i => MUSIC[i]).join(" · ") },
-    { k: "Coffee", v: `${COFFEE[p.c].t}, ${CAFE_FOR[p.k]}` },
-    { k: "At 2am", v: p.z.map(i => cap(TOPICS[i].s)).join(" · ") },
-    { k: "Sunday", v: cap(SUN[top].d) },
-    { k: `Quick picks, ${pace(p).toFixed(1)}s each`, v: [0, 4, 3].map(i => PICKS[i].o[p.g[i]]).join(" · ") },
-    { k: "Humour", v: lean ? cap(lean) : "A bit of everything" }
-  ];
+// What the second person guesses about the first: the kind in two of their worlds, and two quick picks.
+function guessList(p) {
+  const out = p.w.slice(0, 2).map(wi => ({ area: WORLDS[wi].key, q: n => `${n} picked ${WORLDS[wi].name.toLowerCase()}. Which kind?`,
+    tiles: () => branchTiles(wi), truth: p.d[wi][0] }));
+  out.push(
+    { area: "picks", q: n => `Friday, 8pm, “plans?” ${n} says…`, tiles: () => picTiles(PICKS[0].o, v => `pick:0:${v}`), truth: p.g[0] },
+    { area: "picks", q: n => `${n} gets a ₹40,000 bonus. It goes…`, tiles: () => picTiles(PICKS[2].o, v => `pick:2:${v}`), truth: p.g[2] });
+  return out;
 }
+const truths = p => guessList(p).map(g => g.truth);
+
+// Your taste on one card: a block per world, in its colour, and your quick picks.
 function tasteCard(p) {
-  const lean = leaning(p), bySpend = p.s.map((v, i) => [v, i]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
   const block = (area, k, v, arts, extra) => h("div", { class: "block", "data-area": area },
     h("div", { class: "top" }, h("p", { class: "k" }, k), h("div", { class: "arts" }, arts)), h("p", { class: "d" }, v), extra);
   return h("div", { class: "blocks" },
-    block("music", "On repeat", p.m.map(i => MUSIC[i]).join(" · "), h("div", { class: "fan" }, p.m.map(i => sleeve(i)))),
-    block("coffee", "Coffee", `${COFFEE[p.c].t}, ${CAFE_FOR[p.k]}`, [art(`coffee:${p.c}`, "lbl"), art(`cafe:${p.k}`, "lbl")]),
-    block("talk", "At 2am", p.z.map(i => cap(TOPICS[i].s)).join(" · "), p.z.map(i => art(`topic:${i}`, "lbl")),
-      h("p", { class: "muted" }, `Humour: ${lean || "a bit of everything"}`)),
-    block("sunday", "A free Sunday", cap(SUN[bySpend[0] ?? 0].d), bySpend.slice(0, 2).map(i => art(`sun:${i}`, "lbl")),
-      bySpend.length > 1 ? h("p", { class: "muted" }, bySpend.slice(0, 3).map(i => `${rupees(p.s[i] * COIN)} ${SUN[i].t.toLowerCase()}`).join(" · ")) : null),
+    p.w.map(wi => { const W = WORLDS[wi], B = branchOf(p, wi);
+      return block(W.key, W.name, leafOf(p, wi), art(brKey(p, wi), "lbl"), h("p", { class: "muted" }, `${B.t} · ${B.l[p.d[wi][1]][1]}`)); }),
     block("picks", `Quick picks, ${pace(p).toFixed(1)}s each`, [0, 4, 3].map(i => PICKS[i].o[p.g[i]]).join(" · "), [0, 4, 3].map(i => art(`pick:${i}:${p.g[i]}`, "lbl"))));
 }
 
@@ -779,9 +821,11 @@ const buzz = () => { try { if (navigator.vibrate) navigator.vibrate(8); } catch 
 
 /* ---------- State ---------- */
 
-const blank = n => ({ n: n || "", g: [], t: [], m: [], c: 0, k: 0, h: [], z: [], s: [0, 0, 0, 0, 0, 0], l: "" });
-const complete = p => p && Array.isArray(p.g) && p.g.length === PICKS.length && Array.isArray(p.m) && p.m.length === 3
-  && Array.isArray(p.z) && p.z.length === 2 && Array.isArray(p.h) && p.h.length === HUM.length;
+const blank = n => ({ n: n || "", g: [], t: [], w: [], d: WORLDS.map(() => null), l: "" });
+const worldsOk = p => Array.isArray(p.w) && p.w.length >= 2 && p.w.length <= 4 && new Set(p.w).size === p.w.length
+  && Array.isArray(p.d) && p.d.length === WORLDS.length
+  && p.w.every(wi => WORLDS[wi] && Array.isArray(p.d[wi]) && WORLDS[wi].branches[p.d[wi][0]] && WORLDS[wi].branches[p.d[wi][0]].l[p.d[wi][1]] !== undefined);
+const complete = p => !!p && Array.isArray(p.g) && p.g.length === PICKS.length && Array.isArray(p.t) && p.t.length === PICKS.length && worldsOk(p);
 
 let S = {
   screen: "cover",   // cover, tune, note, home, mine, pair, handoff, handback, guessback, study…
@@ -793,7 +837,7 @@ let S = {
   study: null,       // a study evening: { code, prof, p, done }
   hostIn: null       // what the host pasted: { codes, rates }
 };
-const KEY = "sur.v2";
+const KEY = "vm.v3";
 function persist() { try { localStorage.setItem(KEY, JSON.stringify({ me: S.me, partners: S.partners })); } catch {} }
 function restore() {
   try {
@@ -833,17 +877,19 @@ const xIcon = () => { const s = document.createElementNS("http://www.w3.org/2000
 
 /* Cover */
 
+// Four things dropped on the table, each on its world's colour.
+const SPOTS = ["--n:0;left:1%;top:2%;transform:rotate(-7deg)", "--n:1;right:1%;top:9%;transform:rotate(6deg)",
+  "--n:2;left:5%;bottom:1%;transform:rotate(5deg)", "--n:3;right:3%;bottom:-6%;transform:rotate(-5deg)"];
+const stickers = keys => keys.slice(0, 4).map((k, n) => h("div", { class: "sticker", "data-area": areaOf(k) || "music", style: SPOTS[n] }, art(k, "lbl")));
+
 SCREENS.cover = () => h("div", { class: "screen" },
   h("div", { class: "body" },
     h("div", { class: "table", "aria-hidden": "true" },
-      h("div", { class: "sticker", "data-area": "music", style: "--n:0;left:1%;top:2%;transform:rotate(-7deg)" }, sleeve(0, true)),
-      h("div", { class: "sticker", "data-area": "coffee", style: "--n:1;right:1%;top:9%;transform:rotate(6deg)" }, art("coffee:0", "lbl")),
-      h("div", { class: "sticker", "data-area": "talk", style: "--n:2;left:5%;bottom:1%;transform:rotate(5deg)" }, art("area:talk", "lbl")),
-      h("div", { class: "sticker", "data-area": "sunday", style: "--n:3;right:3%;bottom:-6%;transform:rotate(-5deg)" }, art("area:sunday", "lbl"))),
+      stickers(["br:coffee:2", "area:books", "br:music:0", "br:travel:0"])),
     h("div", { class: "tight push" },
       h("p", { class: "hero" }, "Vibe Match"),
       h("h1", null, "Kundli matches stars.", h("br"), "We match taste."),
-      h("p", { class: "muted" }, "Music, coffee, what you'd talk about at 2am. Two minutes, no photos."))),
+      h("p", { class: "muted" }, "Coffee, books, films, travel. Pick your worlds, then go as deep as you like. Two minutes, no photos."))),
   h("div", { class: "dock" },
     h("button", { class: "cta", type: "button", onclick: () => startTune("me") }, "Find your vibe"),
     h("button", { class: "textbtn", type: "button", style: "align-self:center", onclick: () => go("studyIn") }, "Here for a Vibe Match evening?")));
@@ -856,8 +902,8 @@ function startTune(who, study, ref) {
 }
 
 SCREENS.tune = () => {
-  const T = S.tune, steps = stepsFor(T.who === "them" || !!T.ref);
-  const segs = PARTS.map(() => h("b"));
+  const T = S.tune, guessing = T.who === "them" || !!T.ref, steps = () => stepsFor(T.p, guessing);
+  const segs = partsFor(guessing).map(() => h("b"));
   const host = h("div", { class: "body" }), dock = h("div", { class: "dock" });
   const screen = h("div", { class: "screen" + (T.who === "them" ? " them" : "") });
   let shown = 0, armed = false;
@@ -871,18 +917,18 @@ SCREENS.tune = () => {
 
   function advance() {
     T.step++;
-    if (T.step >= steps.length && T.study) {
+    if (T.step >= steps().length && T.study) {
       S.study.p = T.p; S.study.done = true; S.tune = null; saveStudy();
       return go("studyDone");
     }
-    if (T.step >= steps.length) return go("note");
+    if (T.step >= steps().length) return go("note");
     paint();
   }
   function paint() {
-    const [kind, i, part] = steps[T.step];
-    const inPart = steps.filter(s => s[2] === part), at = inPart.indexOf(steps[T.step]);
+    const L = steps(), [kind, i, part] = L[T.step];
+    const inPart = L.filter(s => s[2] === part), at = inPart.indexOf(L[T.step]);
     segs.forEach((b, k) => { b.style.width = (k < part ? 100 : k > part ? 0 : Math.round(100 * at / inPart.length)) + "%"; });
-    screen.dataset.area = kind === "guess" ? GUESS[i].area : STEP_AREA[kind];
+    screen.dataset.area = kind === "guess" ? guessList(T.ref || S.me)[i].area : kind === "branch" || kind === "leaf" ? WORLDS[i].key : STEP_AREA[kind];
     const view = STEP[kind](i, T, advance);
     host.replaceChildren(h("div", { class: "step" }, view.body));
     dock.replaceChildren(...[view.dock].flat().filter(Boolean));
@@ -897,20 +943,21 @@ SCREENS.tune = () => {
     host, dock);
   return screen;
 };
-const STEP_AREA = { pick: "picks", music: "music", coffee: "coffee", cafe: "coffee", hum: "talk", topics: "talk", sun: "sunday", line: "line" };
+const STEP_AREA = { worlds: "worlds", pick: "picks", line: "line" };
 // Which part you're in: its drawing and name, in its colour.
 const where = (area, text) => h("p", { class: "where" }, art("area:" + area, "lbl"), text || AREA[area]);
 
 // Tap to choose. max 1 moves on by itself; more than one waits for Next.
 function choose(o) {
   const picked = [], box = h("div", { class: o.layout });
-  const cls = { rows: "rowbtn", chips: "chip", tiles: "tile", pics: "pic", "pics big": "pic", "pics row": "pic", sleeves: "pickbtn" }[o.layout];
+  const cls = { rows: "rowbtn", chips: "chip", tiles: "tile", pics: "pic", "pics big": "pic", "pics row": "pic", "pics worlds": "pic", "pics leaves": "pic", sleeves: "pickbtn" }[o.layout];
+  const need = o.min || o.max;
   const ticks = cls === "pic" || cls === "pickbtn";
   let locked = false;
   const next = once(o.advance, 260);
-  const cta = o.max > 1 ? h("button", { class: "cta", type: "button", disabled: true }, `Pick ${o.max}`) : null;
-  if (cta) cta.addEventListener("click", () => { if (locked || picked.length !== o.max) return; locked = true; o.save(picked.slice()); o.advance(); });
-  const btns = o.options.map((opt, v) => h("button", { class: cls, type: "button", "aria-pressed": "false", "aria-label": o.labels ? o.labels[v] : null, onclick: () => tap(v) },
+  const cta = o.max > 1 ? h("button", { class: "cta", type: "button", disabled: true }, o.min ? `Pick at least ${o.min}` : `Pick ${o.max}`) : null;
+  if (cta) cta.addEventListener("click", () => { if (locked || picked.length < need) return; locked = true; o.save(picked.slice()); o.advance(); });
+  const btns = o.options.map((opt, v) => h("button", { class: cls, type: "button", "aria-pressed": "false", "aria-label": o.labels ? o.labels[v] : null, "data-area": o.areas ? o.areas[v] : null, onclick: () => tap(v) },
     opt, ticks && h("span", { class: "tick", "aria-hidden": "true" }, "✓")));
   box.append(...btns);
   function tap(v) {
@@ -922,12 +969,12 @@ function choose(o) {
     const at = picked.indexOf(v);
     if (at >= 0) picked.splice(at, 1); else if (picked.length < o.max) { picked.push(v); buzz(); } else return;
     btns.forEach((b, k) => { const on = picked.includes(k); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
-    const left = o.max - picked.length;
-    cta.disabled = left > 0; cta.textContent = left ? `Pick ${left} more` : "Next";
+    const left = need - picked.length;
+    cta.disabled = left > 0; cta.textContent = left > 0 ? `Pick ${left} more` : "Next";
   }
   return { body: [o.area ? where(o.area, o.hint) : h("p", { class: "muted" }, o.hint), h("h1", null, o.title), box], dock: cta };
 }
-const coffeeTiles = () => COFFEE.map((c, i) => [art(`coffee:${i}`, "lbl"), h("span", { class: "b" }, c.t), h("span", { class: "muted" }, c.d)]);
+const branchTiles = wi => WORLDS[wi].branches.map((b, k) => [art(`br:${WORLDS[wi].key}:${k}`, "lbl"), h("span", { class: "b" }, b.t), h("span", { class: "muted" }, b.d)]);
 const picTiles = (opts, key) => opts.map((t, v) => [art(key(v), "lbl"), h("span", { class: "b" }, t)]);
 
 const STEP = {
@@ -977,66 +1024,26 @@ const STEP = {
       h("div", { class: "swipe" }, card, h("div", { class: "sides" }, L, R)) ] };
   },
 
-  music(i, T, advance) {
-    return choose({ area: "music", title: "What's actually on repeat? Not the profile version. Pick three.", layout: "sleeves", max: 3,
-      options: MUSIC.map((_, k) => sleeve(k, true)), labels: MUSIC, save: v => { T.p.m = v; }, advance });
+  worlds(i, T, advance) {
+    return choose({ area: "worlds", hint: "Pick two to four. Then we go deeper.", title: "What could you talk about for an hour?", layout: "pics worlds", min: 2, max: 4,
+      options: WORLDS.map(w => [art(`area:${w.key}`, "lbl"), h("span", { class: "b" }, w.name)]), areas: WORLDS.map(w => w.key), labels: WORLDS.map(w => w.name),
+      save: v => { T.p.w = v.slice().sort((a, b) => a - b); T.p.d = WORLDS.map(() => null); }, advance });
   },
-  coffee(i, T, advance) {
-    return choose({ area: "coffee", title: "The order you don't even think about.", layout: "pics", max: 1,
-      options: coffeeTiles(), save: v => { T.p.c = v; }, advance });
+  branch(wi, T, advance) {
+    const W = WORLDS[wi], n = T.p.w.indexOf(wi);
+    return choose({ area: W.key, hint: `${W.name} · world ${n + 1} of ${T.p.w.length}`, title: W.q, layout: "pics big", max: 1,
+      options: branchTiles(wi), save: v => { T.p.d[wi] = [v, 0]; }, advance });
   },
-  cafe(i, T, advance) {
-    return choose({ area: "coffee", title: "An hour into a café, you're…", layout: "pics big", max: 1,
-      options: picTiles(CAFE, v => `cafe:${v}`), save: v => { T.p.k = v; }, advance });
-  },
-
-  hum(i, T, advance) {
-    const q = HUM[i], next = once(advance, 260);
-    const box = h("div", { class: "replies" });
-    q.o.forEach((x, v) => box.append(h("button", { class: "reply", type: "button", onclick: e => {
-      if (box.classList.contains("picked")) return;
-      T.p.h[i] = v; buzz(); box.classList.add("picked"); e.currentTarget.classList.add("on"); next();
-    } }, x.t)));
-    return { body: [where("talk", i === 0 ? "Send the reply that would make you laugh." : `Conversation, ${i + 1} of ${HUM.length + 1}`), h("h1", null, q.q), box] };
-  },
-  topics(i, T, advance) {
-    return choose({ area: "talk", hint: `Conversation, ${HUM.length + 1} of ${HUM.length + 1}`, title: "2am, and neither of you wants to leave. You're talking about… Pick two.", layout: "pics row", max: 2,
-      options: TOPICS.map((x, v) => [art(`topic:${v}`, "lbl"), h("span", null, x.t)]), save: v => { T.p.z = v; }, advance });
+  leaf(wi, T, advance) {
+    const W = WORLDS[wi], B = W.branches[T.p.d[wi][0]];
+    return choose({ area: W.key, hint: `${W.name} · ${B.t}`, title: B.q, layout: "pics leaves", max: 1,
+      options: B.l.map(([t, d]) => [h("span", { class: "b" }, t), h("span", { class: "muted" }, d)]), save: v => { T.p.d[wi][1] = v; }, advance });
   },
 
   guess(i, T, advance) {
-    const G = GUESS[i], ref = T.ref || S.me;
-    return choose({ area: G.area, hint: `Your guess about ${ref.n}`, title: G.q(ref.n), layout: G.kind === "coffee" ? "pics" : "pics big", max: 1,
-      options: G.kind === "coffee" ? coffeeTiles() : picTiles(G.opts, G.pic), save: v => { T.tg[i] = v; }, advance });
-  },
-
-  sun(i, T, advance) {
-    const p = T.p, left = h("p", { class: "b", "aria-live": "polite" });
-    const slots = Array.from({ length: COINS }, () => h("i"));
-    const done = h("button", { class: "cta", type: "button", onclick: advance }, "That's my Sunday");
-    const coins = [], amounts = [], less = [];
-    const paint = () => {
-      const rest = COINS - p.s.reduce((a, b) => a + b, 0);
-      left.textContent = rest ? `${rupees(rest * COIN)} left` : "All spent.";
-      slots.forEach((el, k) => el.classList.toggle("on", k < COINS - rest));
-      done.disabled = rest !== 0;
-      p.s.forEach((v, k) => { coins[k].textContent = "●".repeat(v); amounts[k].textContent = v ? " " + rupees(v * COIN) : ""; less[k].disabled = v === 0; });
-    };
-    const rows = SUN.map((item, k) => {
-      coins[k] = h("span"); amounts[k] = h("span", { class: "muted" });
-      less[k] = h("button", { class: "less", type: "button", "aria-label": `Take ₹500 off ${item.t}`, onclick: () => { p.s[k]--; paint(); } }, "−");
-      return h("div", { class: "spendrow" },
-        h("button", { class: "add", type: "button", "aria-label": `Put ₹500 on ${item.t}`, onclick: () => {
-          if (p.s.reduce((a, b) => a + b, 0) >= COINS) return;
-          p.s[k]++; buzz(); paint();
-        } }, art(`sun:${k}`, "chipart"), h("span", { class: "tight", style: "gap:0" }, h("span", null, item.t), h("span", { class: "coins" }, coins[k], amounts[k]))),
-        less[k]);
-    });
-    paint();
-    return { body: [
-      where("sunday"),
-      h("div", { class: "tight" }, h("h1", null, "One free Sunday. ₹5,000."), h("p", { class: "muted" }, "Tap a plan to put ₹500 on it."), h("div", { class: "spendbar coinbar", "aria-hidden": "true" }, slots), left),
-      h("div", { class: "spend" }, rows) ], dock: done };
+    const ref = T.ref || S.me, G = guessList(ref)[i];
+    return choose({ area: G.area, hint: `Your guess about ${ref.n}, ${i + 1} of 4`, title: G.q(ref.n), layout: "pics big", max: 1,
+      options: G.tiles(), save: v => { T.tg[i] = v; }, advance });
   },
 
   line(i, T, advance) {
@@ -1085,7 +1092,7 @@ function tabs(current) {
     h("button", { class: "tab", type: "button", "aria-current": current === "home" ? "page" : null, onclick: () => go("home") }, "Matches"),
     h("button", { class: "tab", type: "button", "aria-current": current === "mine" ? "page" : null, onclick: () => go("mine") }, "My vibe"));
 }
-const sharedLine = R => R.shared.length ? "Both: " + R.shared.slice(0, 2).join(" · ") : "Nothing in common yet";
+const sharedLine = R => R.shared.length ? R.shared.slice(0, 2).join(" · ") : "Nothing in common yet";
 
 SCREENS.home = () => {
   const all = everyone(), best = all[0], rest = all.slice(1);
@@ -1110,7 +1117,7 @@ SCREENS.home = () => {
     h("div", { class: "dock" },
       h("button", { class: "cta", type: "button", onclick: e => sendSheet(e.currentTarget.closest(".screen"), {
         title: "Send it to your crush.",
-        message: `${S.me.n} thinks you two might click. Two minutes to find out: music, coffee, what you'd talk about at 2am. ${linkFor("v1", S.me)}`,
+        message: `${S.me.n} thinks you two might click. Pick your worlds (coffee, books, films, travel…) and go as deep as you like. Two minutes. ${linkFor("v2", S.me)}`,
         note: "They answer on their own phone and see your vibe straight away. When they send theirs back, open it here." }) }, "Send to your crush"),
       h("button", { class: "textbtn", type: "button", style: "align-self:center", onclick: () => go("handoff") }, "Or answer together on this phone")),
     tabs("home"));
@@ -1139,8 +1146,8 @@ SCREENS.pair = () => {
   const screen = h("div", { class: "screen" });
   // Over a link, each phone only knows its own guesses, so they're told apart from the score.
   const guessLines = x.remote ? [
-    x.mg && x.mg.length === GUESS.length ? `You guessed ${same(x.mg, GUESS.map(g => g.of(B)))} of 4 of ${B.n}'s answers.` : null,
-    x.tg && x.tg.length === GUESS.length ? `${B.n} guessed ${same(x.tg, GUESS.map(g => g.of(S.me)))} of 4 of yours.` : null].filter(Boolean) : [];
+    x.mg && x.mg.length === 4 ? `You guessed ${same(x.mg, truths(B))} of 4 of ${B.n}'s answers.` : null,
+    x.tg && x.tg.length === 4 ? `${B.n} guessed ${same(x.tg, truths(S.me))} of 4 of yours.` : null].filter(Boolean) : [];
   const ask = `Vibe Match says we're ${R.band.we}, ${R.total} of 36. ` + (R.date ? `It suggests ${R.date[0].toLowerCase() + R.date.slice(1)} Saturday?`
     : R.shared.length ? `We both like ${R.shared[0][0].toLowerCase() + R.shared[0].slice(1)}. Saturday?` : "We agree on nothing. Saturday anyway?");
 
@@ -1179,7 +1186,7 @@ SCREENS.pair = () => {
       h("div", { class: "block", "data-area": R.dateK.length ? areaOf(R.dateK[0]) : "line" },
         h("p", { class: "k" }, "First date"),
         R.dateK.length ? h("div", { class: "route", "aria-hidden": "true" }, R.dateK.map((k, n) => [n ? h("span", { class: "dash" }) : null, art(k, "chipart stop")])) : null,
-        h("p", { class: "d" }, R.date || "You agree on nothing. Each pick one thing and do both.")),
+        h("p", { class: "d" }, R.date || R.dateAlt)),
       h("div", { class: "stack" },
         h("p", { class: "muted" }, "How it adds up"),
         R.areas.map((a, n) => h("div", { class: "tight", "data-area": a.area, style: `--n:${n}` },
@@ -1191,7 +1198,7 @@ SCREENS.pair = () => {
     h("div", { class: "dock" }, x.remote === "in"
       ? h("button", { class: "cta", type: "button", onclick: () => sendSheet(screen, {
           title: `Send this to ${B.n}.`,
-          message: `We're ${R.band.we} on Vibe Match, ${R.total} of 36. See what we share: ${linkFor("r1", S.me, x.mg)}`,
+          message: `We're ${R.band.we} on Vibe Match, ${R.total} of 36. See what we share: ${linkFor("r2", S.me, x.mg)}`,
           note: `${B.n} sees the same result, and how many of ${B.n}'s answers you guessed.` }) }, `Send this to ${B.n}`)
       : h("button", { class: "cta", type: "button", onclick: sheet }, `Ask ${B.n} out`)));
   return screen;
@@ -1205,7 +1212,7 @@ SCREENS.handoff = () => h("div", { class: "screen them" },
     h("div", { class: "tight push" },
       h("div", { class: "pair2", "aria-hidden": "true" }, h("i", { class: "a" }), h("i", { class: "b" })),
       h("h1", null, "Hand the phone over."),
-      h("p", null, `${S.me.n}'s answers stay hidden. You answer the same things, and guess four of theirs, like their coffee order.`))),
+      h("p", null, `${S.me.n}'s answers stay hidden. You pick your own worlds, go as deep as you like, and guess four of ${S.me.n}'s answers.`))),
   h("div", { class: "dock" }, h("button", { class: "cta", type: "button", onclick: () => startTune("them") }, "I'm the other one. Start")));
 
 SCREENS.handback = () => {
@@ -1222,11 +1229,11 @@ SCREENS.handback = () => {
 SCREENS.guessback = () => {
   const B = S.partners[0].p, host = h("div", { class: "body" });
   function paint() {
-    const i = S.gb.step, G = GUESS[i];
-    const view = choose({ area: G.area, hint: `Your guess about ${B.n}, ${i + 1} of ${GUESS.length}`, title: G.q(B.n), layout: G.kind === "coffee" ? "pics" : "pics big", max: 1,
-      options: G.kind === "coffee" ? coffeeTiles() : picTiles(G.opts, G.pic), save: v => { S.gb.mg[i] = v; }, advance: () => {
+    const i = S.gb.step, G = guessList(B)[i];
+    const view = choose({ area: G.area, hint: `Your guess about ${B.n}, ${i + 1} of 4`, title: G.q(B.n), layout: "pics big", max: 1,
+      options: G.tiles(), save: v => { S.gb.mg[i] = v; }, advance: () => {
         S.gb.step++;
-        if (S.gb.step < GUESS.length) return paint();
+        if (S.gb.step < 4) return paint();
         S.partners[0].mg = S.gb.mg; S.gb = null; persist();
         S.view = { kind: "real", i: 0 }; go("pair");
       } });
@@ -1250,7 +1257,7 @@ const PROFILE = [
   { q: "Children someday?", o: ["Yes", "No", "Not sure"] },
   { q: "Which part of the city do you live in?", o: ["North", "South", "East", "West", "Central"] }
 ];
-const STUDY_KEY = "sur.study.v2";
+const STUDY_KEY = "vm.study.v3";
 const CODE_RE = /^(\d{1,2})-([WMA])(\d{1,2})$/;
 function normCode(s) {
   const m = String(s || "").toUpperCase().replace(/\s+/g, "").match(/^(\d{1,2})-?([WMA])(\d{1,2})$/);
@@ -1268,22 +1275,17 @@ function restoreStudy() {
 function sumCheck(s) { let n = 7; for (const c of s) n = (n * 31 + c.codePointAt(0)) % 9973; return String(n).padStart(4, "0"); }
 function encodeStudy(st) {
   const p = st.p, l = (p.l || "").replace(/[\r\n#]/g, " ").replace(/\s+/g, " ").trim();
-  const body = `SUR2 ${st.code} g${p.g.join("")} t${p.t.join(".")} m${p.m.join(".")} c${p.c} k${p.k} h${p.h.join("")} z${p.z.join(".")} s${p.s.join(".")} p${st.prof.join("")} l:${l}`;
+  const body = `VM3 ${st.code} a${core(p)} p${st.prof.join("")} l:${l}`;
   return `${body} #${sumCheck(body)}`;
 }
-const ANSWER_RE = /SUR2 (\d{1,2}-[WMA]\d{1,2}) g([01]{6}) t(\d{1,2}(?:\.\d{1,2}){5}) m(\d{1,2}(?:\.\d{1,2}){2}) c([0-7]) k([0-3]) h([0-3]{3}) z([0-7]\.[0-7]) s(\d{1,2}(?:\.\d{1,2}){5}) p([0-4]{4}) l:(.*?) #(\d{4})/g;
+const ANSWER_RE = /VM3 (\d{1,2}-[WMA]\d{1,2}) a([0-9a-z]{30}) p([0-4]{4}) l:(.*?) #(\d{4})/g;
 function decodeAll(text) {
   const people = new Map(), notes = [];
   for (const m of String(text).matchAll(ANSWER_RE)) {
     const code = m[1], body = m[0].slice(0, m[0].lastIndexOf(" #"));
-    if (sumCheck(body) !== m[12]) { notes.push(`${code}: this code was cut off or changed, so it was skipped.`); continue; }
-    const p = { n: code, g: [...m[2]].map(Number), t: m[3].split(".").map(Number), m: m[4].split(".").map(Number), c: +m[5], k: +m[6],
-      h: [...m[7]].map(Number), z: m[8].split(".").map(Number), s: m[9].split(".").map(Number), l: m[11] };
-    const prof = [...m[10]].map(Number);
-    const distinct = a => new Set(a).size === a.length;
-    if (p.s.reduce((a, b) => a + b, 0) !== COINS || p.m.some(v => v >= MUSIC.length) || !distinct(p.m) || !distinct(p.z) || prof.slice(0, 3).some(v => v > 2)) {
-      notes.push(`${code}: answers out of range, so it was skipped.`); continue;
-    }
+    if (sumCheck(body) !== m[5]) { notes.push(`${code}: this code was cut off or changed, so it was skipped.`); continue; }
+    const p = uncore(m[2], code, m[4]), prof = [...m[3]].map(Number);
+    if (!p || prof.slice(0, 3).some(v => v > 2)) { notes.push(`${code}: answers out of range, so it was skipped.`); continue; }
     if (people.has(code)) notes.push(`${code} was sent more than once; using the last one.`);
     const [, ev, side] = code.match(CODE_RE);
     people.set(code, { code, ev: +ev, side, p, prof });
@@ -1362,7 +1364,7 @@ const pct = v => (v === null ? "–" : `${Math.round(v * 100)}%`);
 function hostReport(codeText, rateText) {
   const { people, notes } = decodeAll(codeText), R = parseRatings(rateText);
   notes.push(...R.notes);
-  if (!people.length) return [h("p", null, "No answer codes found. Paste the messages as people sent them; each code starts with SUR2.")];
+  if (!people.length) return [h("p", null, "No answer codes found. Paste the messages as people sent them; each code starts with VM3.")];
   const pairs = [];
   people.forEach((a, i) => people.slice(i + 1).forEach(b => {
     if (!meets(a, b)) return;
@@ -1503,7 +1505,8 @@ SCREENS.studyHost = () => {
 
 /* ---------- Links: your answers travel inside the link ----------
    Nothing is stored online. A link carries one person's answers after the #, which browsers never send to the server,
-   as letters, digits and hyphens: v1 is an invite, r1 is the answer sent back with four guesses. */
+   as letters, digits and hyphens: v2 is an invite, r2 is the answer sent back with four guesses.
+   The answers: quick picks (2), their times (12), which worlds (2), then a kind and a thing for each world (14). */
 
 const APP_URL = "https://omkarray.com/vibe-match/";
 const b36 = n => Number(n).toString(36);
@@ -1513,28 +1516,27 @@ function textOf(hx) {
   try { return new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(hx.match(/../g).map(b => parseInt(b, 16)))); } catch { return null; }
 }
 function core(p) {
+  const mask = p.w.reduce((m, wi) => m | (1 << wi), 0);
   return parseInt(p.g.join(""), 2).toString(36).padStart(2, "0") + p.t.map(x => b36(clamp(x | 0, 1, 99)).padStart(2, "0")).join("")
-    + p.m.map(b36).join("") + b36(p.c) + b36(p.k) + p.h.map(b36).join("") + p.z.map(b36).join("") + p.s.map(b36).join("");
+    + b36(mask).padStart(2, "0") + WORLDS.map((_, k) => p.w.includes(k) ? b36(p.d[k][0]) + b36(p.d[k][1]) : "00").join("");
 }
 function uncore(c, n, l) {
-  const d = [...c].map(ch => parseInt(ch, 36)), g = parseInt(c.slice(0, 2), 36);
-  if (g > 63) return null;
+  const g = parseInt(c.slice(0, 2), 36), mask = parseInt(c.slice(14, 16), 36);
+  if (!(g <= 63) || !(mask <= 127)) return null;
+  const w = WORLDS.map((_, k) => k).filter(k => mask & (1 << k));
   const p = { n, l, g: Array.from({ length: 6 }, (_, i) => (g >> (5 - i)) & 1),
     t: Array.from({ length: 6 }, (_, i) => parseInt(c.slice(2 + 2 * i, 4 + 2 * i), 36)),
-    m: d.slice(14, 17), c: d[17], k: d[18], h: d.slice(19, 22), z: d.slice(22, 24), s: d.slice(24, 30) };
-  const ok = p.t.every(x => x >= 1 && x <= 99) && p.m.every(x => x < MUSIC.length) && new Set(p.m).size === 3
-    && p.c < COFFEE.length && p.k < CAFE.length && p.h.every((x, i) => x < HUM[i].o.length)
-    && p.z.every(x => x < TOPICS.length) && p.z[0] !== p.z[1] && p.s.every(x => x <= COINS) && p.s.reduce((a, b) => a + b, 0) === COINS;
-  return ok && complete(p) ? p : null;
+    w, d: WORLDS.map((_, k) => w.includes(k) ? [parseInt(c[16 + 2 * k], 36), parseInt(c[17 + 2 * k], 36)] : null) };
+  return p.t.every(x => x >= 1 && x <= 99) && complete(p) ? p : null;
 }
 function linkFor(kind, p, guesses) {
-  const body = [kind, core(p), ...(kind === "r1" ? [guesses && guesses.length === 4 ? guesses.map(b36).join("") : "zzzz"] : []), hexOf(p.n.slice(0, 24)), hexOf((p.l || "").slice(0, 80))].join("-");
+  const body = [kind, core(p), ...(kind === "r2" ? [guesses && guesses.length === 4 ? guesses.map(b36).join("") : "zzzz"] : []), hexOf(p.n.slice(0, 24)), hexOf((p.l || "").slice(0, 80))].join("-");
   return `${APP_URL}#${body}-${sumCheck(body)}`;
 }
-const LINK_RE = /^(v1|r1)-([0-9a-z]{30})-(?:([0-9a-z]{4})-)?([0-9a-f]{2,192})-(x|[0-9a-f]{2,640})-(\d{4})$/;
+const LINK_RE = /^(v2|r2)-([0-9a-z]{30})-(?:([0-9a-z]{4})-)?([0-9a-f]{2,192})-(x|[0-9a-f]{2,640})-(\d{4})$/;
 function readLink(hash) {
   const m = String(hash || "").replace(/^#/, "").match(LINK_RE);
-  if (!m || (m[1] === "r1") !== !!m[3]) return null;
+  if (!m || (m[1] === "r2") !== !!m[3]) return null;
   const body = m[0].slice(0, -5);
   if (sumCheck(body) !== m[6]) return null;
   const n = textOf(m[4]), l = textOf(m[5]);
@@ -1542,7 +1544,7 @@ function readLink(hash) {
   const p = uncore(m[2], n.trim().slice(0, 24), l.slice(0, 80));
   if (!p) return null;
   const gs = m[3] && m[3] !== "zzzz" ? [...m[3]].map(ch => parseInt(ch, 36)) : null;
-  if (gs && !gs.every((v, i) => v < [COFFEE.length, CAFE.length, 2, 2][i])) return null;
+  if (gs && !gs.every((v, i) => v < (i < 2 ? 4 : 2))) return null;
   return { kind: m[1], p, guesses: gs };
 }
 
@@ -1577,13 +1579,10 @@ SCREENS.invite = () => {
   return h("div", { class: "screen" },
     h("div", { class: "body" },
       h("div", { class: "table", "aria-hidden": "true", style: "max-width:240px" },
-        h("div", { class: "sticker", "data-area": "music", style: "--n:0;left:1%;top:2%;transform:rotate(-7deg)" }, sleeve(A.m[0], true)),
-        h("div", { class: "sticker", "data-area": "coffee", style: "--n:1;right:1%;top:9%;transform:rotate(6deg)" }, art("coffee:0", "lbl")),
-        h("div", { class: "sticker", "data-area": "talk", style: "--n:2;left:5%;bottom:1%;transform:rotate(5deg)" }, art("area:talk", "lbl")),
-        h("div", { class: "sticker", "data-area": "sunday", style: "--n:3;right:3%;bottom:-6%;transform:rotate(-5deg)" }, art("area:sunday", "lbl"))),
+        stickers(A.w.map(wi => `area:${WORLDS[wi].key}`).concat(["area:worlds"]))),
       h("div", { class: "tight push" },
         h("h1", null, `${A.n} thinks you two might click.`),
-        h("p", null, `Answer the same two minutes: music, coffee, what you'd talk about at 2am. Guess four of ${A.n}'s answers, then see how you two click.`),
+        h("p", null, `${A.n} is into ${names(A.w)}. Pick your own worlds, go as deep as you like, guess four of ${A.n}'s answers, then see how you two click.`),
         h("p", { class: "muted" }, "No photos, no sign-up. Your answers stay on this phone until you send them."))),
     h("div", { class: "dock" },
       S.me ? h("button", { class: "cta", type: "button", onclick: useMine }, `See your vibe with ${A.n}`) : h("button", { class: "cta", type: "button", onclick: start }, "Find our vibe"),
@@ -1593,16 +1592,17 @@ SCREENS.invite = () => {
 /* Their answers came back */
 SCREENS.badlink = () => h("div", { class: "screen" },
   h("div", { class: "body" }, h("div", { class: "tight push" },
-    h("h1", null, "This link is cut short."),
-    h("p", null, "Part of it went missing on the way. Ask for it again, and copy the whole message."))),
+    h("h1", null, S.oldLink ? "This link is from an older version." : "This link is cut short."),
+    h("p", null, S.oldLink ? "The questions have changed since it was sent. Ask for a new link." : "Part of it went missing on the way. Ask for it again, and copy the whole message."))),
   h("div", { class: "dock" }, h("button", { class: "cta", type: "button", onclick: () => go(S.me ? "home" : "cover") }, "OK")));
 
 function openLink(hash) {
   const clean = String(hash || "").replace(/^#/, "");
-  if (!/^(v1|r1)-/.test(clean)) return false;
+  if (!/^(v[12]|r[12])-/.test(clean)) return false;
+  S.oldLink = /^(v1|r1)-/.test(clean);
   const L = readLink(clean);
   if (!L) { go("badlink"); return true; }
-  if (L.kind === "r1" && S.me) {
+  if (L.kind === "r2" && S.me) {
     const key = core(L.p) + L.p.n;
     let i = S.partners.findIndex(x => x.remote === "back" && core(x.p) + x.p.n === key);
     if (i < 0) { S.partners.unshift({ p: L.p, mg: null, tg: L.guesses, remote: "back" }); i = 0; persist(); }
