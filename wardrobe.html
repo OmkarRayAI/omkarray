@@ -8,9 +8,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
   <title>Wardrobe · Omkar Ray</title>
-  <meta name="description" content="What Omkar actually wears.">
+  <meta name="description" content="The sneakers Omkar wears.">
   <meta property="og:title" content="Wardrobe · Omkar Ray">
-  <meta property="og:description" content="What Omkar actually wears.">
+  <meta property="og:description" content="The sneakers Omkar wears.">
   <meta property="og:url" content="https://omkarray.com/wardrobe.html">
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,15 +58,14 @@ img { display: block; max-width: 100%; }
 .pz { font-family: var(--head); } .tb { font-family: var(--sans); } .ty { font: 500 13px/1 var(--mono); fill: var(--ink); } .ty2 { font: 600 12px/1 var(--mono); }
 .sp { font-family: var(--sans); font-weight: 700; }
 .scr { opacity: 0; transition: opacity .6s; } .scr.on { opacity: 1; }
-.pg { opacity: 0; transition: opacity .7s; } .pg.on { opacity: 1; }
 /* arrive once */
 html.js .room .obj { animation: arrive .7s var(--ease) both; animation-delay: var(--d, 0s); }
 @keyframes arrive { from { opacity: 0; transform: translateY(18px); } }
 /* each thing moves the way it really would */
-.room .obj[data-k="wardrobe"]:hover .swing { animation: swing 1.6s ease-in-out infinite; }
-@keyframes swing { 0%,100% { transform: rotate(0); } 30% { transform: rotate(3.5deg); } 70% { transform: rotate(-2.5deg); } }
-.obj[data-k="books"]:hover .book { animation: hop .5s var(--ease) both; }
-@keyframes hop { 50% { transform: translateY(-9px); } }
+.pair { transition: transform .4s var(--ease); } .room .obj[data-k="wardrobe"]:hover .pair { transform: translateY(-7px); }
+.book { transition: transform .3s var(--ease); } .book.out { transform: translateY(-12px); }
+.peek { pointer-events: none; visibility: hidden; } .peek.on { visibility: visible; }
+.peek-in { opacity: 0; transform: translateY(26px); transition: opacity .16s, transform .38s var(--ease); } .peek.on .peek-in { opacity: 1; transform: none; }
 .spin { animation: spin 1.8s linear infinite; animation-play-state: paused; }
 .obj[data-k="playlists"]:hover .spin, .obj[data-k="playlists"]:focus-visible .spin { animation-play-state: running; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -108,17 +107,15 @@ html.js .room .obj { animation: arrive .7s var(--ease) both; animation-delay: va
 .ix-p { display: flex; gap: 12px; align-items: flex-end; height: 112px; overflow: hidden; }
 .ix-p img { height: 104px; width: auto; max-width: none; flex: none; transition: transform .45s var(--ease) calc(var(--k) * 30ms); }
 .ix-p img.wide { width: 336px; object-fit: cover; object-position: left top; border: 1.5px solid var(--ink); border-radius: 4px; }
-.tile { flex: none; width: 164px; height: 104px; padding: 12px; font: 400 20px/1.08 var(--head); border-radius: 4px; transition: transform .45s var(--ease) calc(var(--k) * 30ms); }
-.ix:hover .tile { transform: translateY(-6px); }
-.ix-p.air { gap: 26px; align-items: center; } .ix-p.air img.shoe { height: 58px; }
+.wtile { flex: none; width: 164px; height: 104px; padding: 12px; font: 400 20px/1.08 var(--head); border-radius: 4px; transition: transform .45s var(--ease) calc(var(--k) * 30ms); }
+.ix:hover .wtile { transform: translateY(-6px); }
+.ix-p.air { gap: 26px; align-items: center; } .ix-p.air img.shoe { height: 84px; }
 .ix:hover .ix-p img { transform: translateY(-6px); }
 .ix-c { text-align: right; font: 400 14px/1.4 var(--mono); color: var(--muted); }
 .ix-c b { display: block; font: 400 44px/1 var(--head); color: var(--ink); }
-.credit { max-width: 1440px; margin: 0 auto; padding: 28px var(--gutter) 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
-.credit a { border-bottom: 1px solid var(--rule); } .credit a:hover { color: var(--ink); border-color: var(--ink); }
 @media (max-width: 760px) {
   .ix { grid-template-columns: 1fr auto; gap: 14px 16px; padding: 18px 0; }
-  .ix-p { grid-column: 1 / -1; grid-row: 2; height: 92px; } .ix-p img { height: 86px; } .ix-p.air img.shoe { height: 44px; } .ix-p img.wide { width: 250px; } .tile { height: 86px; width: 140px; font-size: 17px; }
+  .ix-p { grid-column: 1 / -1; grid-row: 2; height: 92px; } .ix-p img { height: 86px; } .ix-p.air { gap: 16px; } .ix-p.air img.shoe { height: 46px; } .ix-p img.wide { width: 250px; } .wtile { height: 86px; width: 140px; font-size: 17px; }
   .ix-c b { display: inline; font-size: 30px; margin-right: 6px; }
 }
 
@@ -174,22 +171,12 @@ html.js .room .obj { animation: arrive .7s var(--ease) both; animation-delay: va
 .chip[aria-pressed="true"] { background: var(--accent-soft, #e8eef6); border-color: var(--accent); color: var(--accent-dark); }
 .chip[aria-pressed="true"] span { color: var(--accent); }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 3vw, 40px) clamp(14px, 2vw, 24px); }
-.tile.off { display: none; }
 .sq { position: relative; aspect-ratio: 1; border-radius: 22px; background: #efeee9; overflow: hidden; }
 .sq img { position: absolute; inset: 0; margin: auto; width: 74%; height: 74%; object-fit: contain; }
 .sq.shoe img { width: 82%; }
 .tile b { display: block; font: 600 15px/1.3 var(--sans); margin-top: 12px; }
 .tile span { display: block; font-size: 14px; color: var(--muted); }
-.builder { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
-.board { position: relative; aspect-ratio: 1; border-radius: 26px; background: #efeee9; overflow: hidden; }
-.board .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 40px; color: var(--muted); font-size: 15px; }
-.board .piece { position: absolute; object-fit: contain; }
-.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
-.pick { position: relative; width: 100%; aspect-ratio: 1; border-radius: 16px; background: #efeee9; border: 2px solid transparent; cursor: pointer; }
-.pick img { position: absolute; inset: 0; margin: auto; width: 72%; height: 72%; object-fit: contain; }
-.pick:hover { background: #e7e5de; }
-.pick[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft, #e8eef6); }
-@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } .builder { grid-template-columns: 1fr; } .sq { border-radius: 16px; } }
+@media (max-width: 760px) { .tiles { grid-template-columns: 1fr; } .tile .sq { aspect-ratio: 16 / 10; } .sq { border-radius: 16px; } }
 
 /* books */
 .shelfpage .slot { width: 52px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; padding: 14px 0; border-radius: 4px 4px 0 0; border-bottom: 0; }
@@ -442,28 +429,7 @@ html.js .rv.in .cov i.on { background: var(--ch); }
     <a class="brand" href="index.html">Omkar Ray</a>
     <nav class="nav" aria-label="Pages"><a href="work.html">work</a><a href="writing.html">writing</a><a href="playlists.html">playlists</a><a href="wardrobe.html" aria-current="page">wardrobe</a><a href="books.html">books</a></nav>
   </header>
-  <main><section class="head"><svg class="mini" viewBox="16 168 392 636" aria-hidden="true"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="6" stroke="#1f1e1c" stroke-width="1.1" opacity=".5"/></pattern><clipPath id="screen"><rect x="724" y="370" width="290" height="181" rx="2"/></clipPath></defs><g class="obj mini-obj" data-k="wardrobe"><g class="art"><ellipse cx="212" cy="792" rx="190" ry="7" fill="#1f1e1c"  opacity=".10"/><path d="M60 186V772" fill="none" stroke="#1f1e1c" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" /><path d="M60 186V772" fill="none" stroke="#d9d7cf" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><path d="M34 776H86" fill="none" stroke="#1f1e1c" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" /><path d="M34 776H86" fill="none" stroke="#d9d7cf" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><ellipse cx="40" cy="783" rx="6" ry="6" fill="#1f1e1c"  /><ellipse cx="80" cy="783" rx="6" ry="6" fill="#1f1e1c"  /><path d="M364 186V772" fill="none" stroke="#1f1e1c" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" /><path d="M364 186V772" fill="none" stroke="#d9d7cf" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><path d="M338 776H390" fill="none" stroke="#1f1e1c" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" /><path d="M338 776H390" fill="none" stroke="#d9d7cf" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><ellipse cx="344" cy="783" rx="6" ry="6" fill="#1f1e1c"  /><ellipse cx="384" cy="783" rx="6" ry="6" fill="#1f1e1c"  /><rect x="48" y="612" width="328" height="12" rx="3" fill="#dba268" stroke="#1f1e1c" stroke-width="2.6" /><path d="M49 619h326v4h-326z" fill="#1f1e1c" opacity="0.16"/><rect x="48" y="724" width="328" height="12" rx="3" fill="#dba268" stroke="#1f1e1c" stroke-width="2.6" /><path d="M49 731h326v4h-326z" fill="#1f1e1c" opacity="0.16"/><path d="M40 186H384" fill="none" stroke="#1f1e1c" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" /><path d="M40 186H384" fill="none" stroke="#d9d7cf" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><g class="swing" style="transform-origin:126px 186px;animation-delay:0s"><path d="M126 208V198c0-5 8-5 8-12a8 8 0 0 0-16-1" fill="none" stroke="#1f1e1c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" /><path d="M79 232L126 208L173 232" fill="none" stroke="#b9783f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" /><image href="assets/room/wardrobe/adidas-run-tee.webp" x="39.1" y="216.0" width="173.7" height="206.0" /></g><g class="swing" style="transform-origin:304px 186px;animation-delay:0.3s"><path d="M304 208V198c0-5 8-5 8-12a8 8 0 0 0-16-1" fill="none" stroke="#1f1e1c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" /><path d="M264 232L304 208L344 232" fill="none" stroke="#b9783f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" /><image href="assets/room/wardrobe/nike-sleeveless.webp" x="229.4" y="216.0" width="149.2" height="206.0" /></g><g class="swing" style="transform-origin:214px 186px;animation-delay:0.15s"><path d="M214 208V198c0-5 8-5 8-12a8 8 0 0 0-16-1" fill="none" stroke="#1f1e1c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" /><path d="M158 232L214 208L270 232" fill="none" stroke="#b9783f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" /><image href="assets/room/wardrobe/rare-rabbit-pink.webp" x="110.7" y="216.0" width="206.6" height="182.0" /></g><image href="assets/room/wardrobe/samba.webp" x="72.0" y="559.8" width="134.0" height="53.2" class="shoe"/><image href="assets/room/wardrobe/sl72-blue.webp" x="220.0" y="552.6" width="138.0" height="60.4" class="shoe"/><image href="assets/room/wardrobe/sl72-grey.webp" x="72.0" y="665.3" width="130.0" height="59.7" class="shoe"/><rect x="232" y="672" width="116" height="52" rx="3" fill="#c9d8ea" stroke="#1f1e1c" stroke-width="2.6" /><rect x="226" y="660" width="128" height="18" rx="3" fill="#2563a8" stroke="#1f1e1c" stroke-width="2.6" /><path d="M233 678h114v8h-114z" fill="#1f1e1c" opacity="0.14"/></g></g></svg><p class="kick">what i actually wear</p><h1>wardrobe</h1></section><dl class="stats"><div class="st"><dt>Pieces</dt><dd><span class="n">6</span></dd></div><div class="st"><dt>Tops</dt><dd><span class="n">3</span></dd></div><div class="st"><dt>Footwear</dt><dd><span class="n">3</span></dd></div></dl><div class="stripes" aria-hidden="true"></div>
-    <div class="wrap closet">
-      <div class="seg" role="tablist" aria-label="Wardrobe view">
-        <button role="tab" aria-selected="true" aria-controls="v-items" data-view="items">Items</button>
-        <button role="tab" aria-selected="false" aria-controls="v-outfits" data-view="outfits">Outfits</button>
-      </div>
-      <section id="v-items" role="tabpanel">
-        <div class="chips" role="group" aria-label="Filter by type"><button class="chip" data-f="all" aria-pressed="true">All <span>6</span></button><button class="chip" data-f="top" aria-pressed="false">Tops <span>3</span></button><button class="chip" data-f="shoe" aria-pressed="false">Footwear <span>3</span></button></div>
-        <ul class="tiles"><li class="tile" data-kind="top"><div class="sq top"><img src="assets/room/wardrobe/nike-sleeveless.webp" alt="Nike Dri-FIT sleeveless training tee" draggable="false"></div><b>Dri-FIT sleeveless training tee</b><span>Nike</span></li><li class="tile" data-kind="top"><div class="sq top"><img src="assets/room/wardrobe/adidas-run-tee.webp" alt="adidas Own the Run tee" draggable="false"></div><b>Own the Run tee</b><span>adidas</span></li><li class="tile" data-kind="top"><div class="sq top"><img src="assets/room/wardrobe/rare-rabbit-pink.webp" alt="Rare Rabbit Pink button-down shirt" draggable="false"></div><b>Pink button-down shirt</b><span>Rare Rabbit</span></li><li class="tile" data-kind="shoe"><div class="sq shoe"><img src="assets/room/wardrobe/sl72-blue.webp" alt="adidas Originals SL 72 RS, blue and scarlet" draggable="false"></div><b>SL 72 RS, blue and scarlet</b><span>adidas Originals</span></li><li class="tile" data-kind="shoe"><div class="sq shoe"><img src="assets/room/wardrobe/sl72-grey.webp" alt="adidas Originals SL 72 RS, grey" draggable="false"></div><b>SL 72 RS, grey</b><span>adidas Originals</span></li><li class="tile" data-kind="shoe"><div class="sq shoe"><img src="assets/room/wardrobe/samba.webp" alt="adidas Originals Samba" draggable="false"></div><b>Samba</b><span>adidas Originals</span></li></ul>
-      </section>
-      <section id="v-outfits" role="tabpanel" hidden>
-        <div class="builder">
-          <div class="board" id="board" aria-live="polite"><p class="empty">Tap pieces on the right to put an outfit together. Up to six.</p></div>
-          <div class="picker">
-            <p class="shelf-label">pick pieces</p>
-            <ul class="picks"><li><button class="pick" data-i="0" data-kind="top" aria-pressed="false" aria-label="Nike Dri-FIT sleeveless training tee"><img src="assets/room/wardrobe/nike-sleeveless.webp" alt="" draggable="false"></button></li><li><button class="pick" data-i="1" data-kind="top" aria-pressed="false" aria-label="adidas Own the Run tee"><img src="assets/room/wardrobe/adidas-run-tee.webp" alt="" draggable="false"></button></li><li><button class="pick" data-i="2" data-kind="top" aria-pressed="false" aria-label="Rare Rabbit Pink button-down shirt"><img src="assets/room/wardrobe/rare-rabbit-pink.webp" alt="" draggable="false"></button></li><li><button class="pick" data-i="3" data-kind="shoe" aria-pressed="false" aria-label="adidas Originals SL 72 RS, blue and scarlet"><img src="assets/room/wardrobe/sl72-blue.webp" alt="" draggable="false"></button></li><li><button class="pick" data-i="4" data-kind="shoe" aria-pressed="false" aria-label="adidas Originals SL 72 RS, grey"><img src="assets/room/wardrobe/sl72-grey.webp" alt="" draggable="false"></button></li><li><button class="pick" data-i="5" data-kind="shoe" aria-pressed="false" aria-label="adidas Originals Samba"><img src="assets/room/wardrobe/samba.webp" alt="" draggable="false"></button></li></ul>
-            <button class="btn" id="clear" type="button">Clear</button>
-          </div>
-        </div>
-      </section>
-      <script type="application/json" id="closet-data">[{"img": "assets/room/wardrobe/nike-sleeveless.webp", "kind": "top", "name": "Dri-FIT sleeveless training tee", "brand": "Nike"}, {"img": "assets/room/wardrobe/adidas-run-tee.webp", "kind": "top", "name": "Own the Run tee", "brand": "adidas"}, {"img": "assets/room/wardrobe/rare-rabbit-pink.webp", "kind": "top", "name": "Pink button-down shirt", "brand": "Rare Rabbit"}, {"img": "assets/room/wardrobe/sl72-blue.webp", "kind": "shoe", "name": "SL 72 RS, blue and scarlet", "brand": "adidas Originals"}, {"img": "assets/room/wardrobe/sl72-grey.webp", "kind": "shoe", "name": "SL 72 RS, grey", "brand": "adidas Originals"}, {"img": "assets/room/wardrobe/samba.webp", "kind": "shoe", "name": "Samba", "brand": "adidas Originals"}]</script>
-    </div></main>
+  <main><section class="head"><svg class="mini" viewBox="38 128 348 678" aria-hidden="true"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><line x1="0" y1="0" x2="0" y2="6" stroke="#1f1e1c" stroke-width="1.1" opacity=".5"/></pattern><clipPath id="screen"><rect x="724" y="370" width="290" height="181" rx="2"/></clipPath></defs><g class="obj mini-obj" data-k="wardrobe"><g class="art"><ellipse cx="212" cy="792" rx="150" ry="7" fill="#1f1e1c"  opacity=".10"/><path d="M85 270v24h10v-24z" fill="#b9783f" stroke="#1f1e1c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" /><path d="M329 270v24h10v-24z" fill="#b9783f" stroke="#1f1e1c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" /><rect x="56" y="258" width="312" height="13" rx="3" fill="#dba268" stroke="#1f1e1c" stroke-width="2.6" /><path d="M57.3 266h309.4v4h-309.4z" fill="#1f1e1c" opacity="0.16"/><path d="M84 257h256l-10 -5h-236z" fill="#1f1e1c" opacity="0.14"/><g class="pair"><image href="assets/room/wardrobe/samba.webp" x="84.0" y="157.5" width="256.0" height="101.5" /></g><path d="M85 448v24h10v-24z" fill="#b9783f" stroke="#1f1e1c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" /><path d="M329 448v24h10v-24z" fill="#b9783f" stroke="#1f1e1c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" /><rect x="56" y="436" width="312" height="13" rx="3" fill="#dba268" stroke="#1f1e1c" stroke-width="2.6" /><path d="M57.3 444h309.4v4h-309.4z" fill="#1f1e1c" opacity="0.16"/><path d="M84 435h256l-10 -5h-236z" fill="#1f1e1c" opacity="0.14"/><g class="pair"><image href="assets/room/wardrobe/sl72-blue.webp" x="84.0" y="324.9" width="256.0" height="112.1" /></g><path d="M85 626v24h10v-24z" fill="#b9783f" stroke="#1f1e1c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" /><path d="M329 626v24h10v-24z" fill="#b9783f" stroke="#1f1e1c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" /><rect x="56" y="614" width="312" height="13" rx="3" fill="#dba268" stroke="#1f1e1c" stroke-width="2.6" /><path d="M57.3 622h309.4v4h-309.4z" fill="#1f1e1c" opacity="0.16"/><path d="M84 613h256l-10 -5h-236z" fill="#1f1e1c" opacity="0.14"/><g class="pair"><image href="assets/room/wardrobe/sl72-grey.webp" x="84.0" y="497.5" width="256.0" height="117.5" /></g><rect x="96" y="740" width="232" height="50" rx="3" fill="#c9d8ea" stroke="#1f1e1c" stroke-width="2.6" /><rect x="90" y="734" width="244" height="17" rx="3" fill="#2563a8" stroke="#1f1e1c" stroke-width="2.6" /><path d="M97.3 751h229.4v7h-229.4z" fill="#1f1e1c" opacity="0.14"/><rect x="112" y="690" width="200" height="50" rx="3" fill="#f6dfd3" stroke="#1f1e1c" stroke-width="2.6" /><rect x="106" y="684" width="212" height="17" rx="3" fill="#d0643f" stroke="#1f1e1c" stroke-width="2.6" /><path d="M113.3 701h197.4v7h-197.4z" fill="#1f1e1c" opacity="0.14"/></g></g></svg><p class="kick">just the sneakers</p><h1>wardrobe</h1></section><div class="stripes" aria-hidden="true"></div><div class="wrap closet"><ul class="tiles"><li class="tile"><div class="sq shoe"><img src="assets/room/wardrobe/sl72-blue.webp" alt="adidas Originals SL 72 RS, blue and scarlet" draggable="false"></div><b>SL 72 RS, blue and scarlet</b><span>adidas Originals</span></li><li class="tile"><div class="sq shoe"><img src="assets/room/wardrobe/sl72-grey.webp" alt="adidas Originals SL 72 RS, grey" draggable="false"></div><b>SL 72 RS, grey</b><span>adidas Originals</span></li><li class="tile"><div class="sq shoe"><img src="assets/room/wardrobe/samba.webp" alt="adidas Originals Samba" draggable="false"></div><b>Samba</b><span>adidas Originals</span></li></ul></div></main>
   <footer class="foot"><span>omkarray.com</span><nav aria-label="Elsewhere"><a href="mailto:omkardray.mml@gmail.com">email</a><a href="https://www.linkedin.com/in/omkarray/" target="_blank" rel="noopener">linkedin</a><a href="https://github.com/OmkarRayAI" target="_blank" rel="noopener">github</a><a href="https://x.com/OmkarRay9" target="_blank" rel="noopener">x</a><a href="https://omkarray.substack.com/" target="_blank" rel="noopener">substack</a></nav></footer>
   <script>
 (function () {
@@ -487,48 +453,6 @@ html.js .rv.in .cov i.on { background: var(--ch); }
       card.innerHTML = '<h3>' + s.dataset.title + '</h3><p>' + s.dataset.author + '</p>' + (s.dataset.note ? '<p>' + s.dataset.note + '</p>' : '');
     });
   });
-  // wardrobe: tabs, filter chips, outfit builder
-  var cd = document.getElementById('closet-data');
-  if (cd) {
-    var items = JSON.parse(cd.textContent), chosen = [];
-    document.querySelectorAll('.seg button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        document.querySelectorAll('.seg button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
-        document.getElementById('v-items').hidden = b.dataset.view !== 'items';
-        document.getElementById('v-outfits').hidden = b.dataset.view !== 'outfits';
-      });
-    });
-    document.querySelectorAll('.chip').forEach(function (c) {
-      c.addEventListener('click', function () {
-        document.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
-        document.querySelectorAll('.tile').forEach(function (t) { t.classList.toggle('off', c.dataset.f !== 'all' && t.dataset.kind !== c.dataset.f); });
-      });
-    });
-    var board = document.getElementById('board'), emptyHTML = board.innerHTML;
-    function draw() {
-      if (!chosen.length) { board.innerHTML = emptyHTML; return; }
-      var tops = chosen.filter(function (i) { return items[i].kind === 'top'; }), shoes = chosen.filter(function (i) { return items[i].kind === 'shoe'; });
-      var html = '';
-      function row(list, top, h, wEach) {
-        list.forEach(function (i, k) {
-          var n = list.length, span = Math.min(84, wEach * n - (n - 1) * wEach * .28), left = 50 - span / 2 + (n > 1 ? k * (span - wEach) / (n - 1) : (span - wEach) / 2);
-          html += '<img class="piece" src="' + items[i].img + '" alt="' + items[i].brand + ' ' + items[i].name + '" style="left:' + left + '%;top:' + top + '%;width:' + wEach + '%;height:' + h + '%;z-index:' + (10 - k) + '">';
-        });
-      }
-      var hasShoes = shoes.length > 0, hasTops = tops.length > 0;
-      if (hasTops) row(tops, hasShoes ? 5 : 12, hasShoes ? 58 : 76, 46);
-      if (hasShoes) row(shoes, hasTops ? 66 : 30, hasTops ? 28 : 40, 34);
-      board.innerHTML = html;
-    }
-    document.querySelectorAll('.pick').forEach(function (p) {
-      p.addEventListener('click', function () {
-        var i = +p.dataset.i, at = chosen.indexOf(i);
-        if (at > -1) chosen.splice(at, 1); else if (chosen.length < 6) chosen.push(i);
-        p.setAttribute('aria-pressed', chosen.indexOf(i) > -1 ? 'true' : 'false'); draw();
-      });
-    });
-    document.getElementById('clear').addEventListener('click', function () { chosen = []; document.querySelectorAll('.pick').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); draw(); });
-  }
   // work: product tabs, steps, loop, release run, screens
   if (document.getElementById('cfig')) {
     if (location.hash === '#writing') { location.replace('writing.html'); return; }
