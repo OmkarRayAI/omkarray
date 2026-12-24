@@ -132,13 +132,50 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 @keyframes shoot { from { transform: translateX(-220px) rotate(-7deg); } to { transform: translateX(460px) translateY(-46px) rotate(-7deg); } }
 
 /* Choosing is saving */
-.pics { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 12px; align-items: start; }
+.pics { display: grid; }
 .pic { display: block; width: 100%; transition: opacity 0.2s, transform 0.1s ease-out; } .pic:active { transform: scale(0.98); }
 .picked > .pic:not(.on) { opacity: 0.35; }
-.pics:has(> .kindgroup) { display: flex; flex-direction: column; gap: 28px; align-items: stretch; } .kindgroup { display: flex; flex-direction: column; gap: 12px; min-width: 0; } .kindgroup .pic { width: 40cqw; }
-.rowhead { display: flex; align-items: center; justify-content: space-between; } .more { display: none; width: 32px; height: 32px; border-radius: 16px; background: #F2F2F2; place-items: center; } .more .chevron { width: 13px; height: 13px; transform: scaleX(-1); } @media (hover: hover) and (pointer: fine) { .more { display: grid; } } /* with a mouse there's no swiping */
 .pics.talk { grid-template-columns: 1fr; gap: 10px; }
 .said { min-height: 56px; padding: 12px 16px; border-radius: 14px; border: 1px solid #B0B0B0; font-weight: 500; line-height: 1.25; } .said.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--soft); }
+
+/* ---------- The slider: pages side by side, each as tall as the space it's given ---------- */
+.body:has(> .step > .pics > .slider), .body:has(> .slider) { padding-bottom: 0; } .step:has(> .pics > .slider) { min-height: 440px; gap: 14px; } .pics:has(> .slider) { flex: 1; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.slider { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; margin: 0 -20px; }
+.slides { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 0 20px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; } .slides::-webkit-scrollbar, .stabs::-webkit-scrollbar { display: none; }
+.slide { flex: none; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; gap: 10px; min-height: 0; } .peek > .slide { width: calc(100% - 12px); }
+.sheet-of { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr) auto); column-gap: 12px; }
+.sheet-of > * { grid-column: span 2; grid-row: span 2; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-rows: subgrid; row-gap: 0; }
+.sheet-of:is(.n1, .n2, .n4) > *, .sheet-of.n3 > :nth-child(n + 2), .sheet-of.n5:not(.flip) > :nth-child(-n + 2), .sheet-of.n5.flip > :nth-child(n + 4) { grid-column: span 3; } .sheet-of.n3 > :first-child { grid-column: span 6; } .sheet-of:is(.n1, .n2) { grid-template-rows: minmax(0, 1fr) auto; }
+.sheet-of .shot { min-height: 0; overflow: hidden; border-radius: 20px; } .sheet-of .ph { width: 100%; height: 100%; aspect-ratio: auto; } .sheet-of .mosaic.small { height: 100%; aspect-ratio: auto; }
+.sheet-of .pin > .ph { min-height: 0; border-radius: 20px; } .sheet-of > .cover-of { display: grid; } .sheet-of > .note { grid-row: 1; align-self: stretch; }
+.sheet-of .cap { padding: 7px 0 12px; line-height: 1.22; } .sheet-of .cap .b { text-wrap: balance; } .sheet-of .cap .muted { font-size: 0.8125rem; }
+/* Three across is too narrow for a second line */
+.sheet-of.n6 .cap .muted, .sheet-of.n5:not(.flip) > :nth-child(n + 3) .cap .muted, .sheet-of.n5.flip > :nth-child(-n + 3) .cap .muted { display: none; }
+/* Moving with your finger: cards trail one another, and the photo drifts inside its frame. --p is how far this page is from the middle, -1 to 1 */
+.slide { --p: 0; } .sheet-of > * { translate: calc(var(--p) * (var(--i, 0) * 16px + 8px)) 0; scale: calc(1 - max(var(--p), -1 * var(--p)) * 0.08); animation: deal 0.5s calc(var(--i, 0) * 55ms + 40ms) var(--out) backwards; }
+.sheet-of .shot > .ph { scale: 1.14; translate: calc(var(--p) * -6%) 0; }
+@keyframes deal { from { opacity: 0; transform: translateY(34px) rotate(2deg); } }
+/* Tabs: everything there is, in one line */
+.stabs { flex: none; position: relative; display: flex; overflow: auto hidden; scrollbar-width: none; border-bottom: 1px solid var(--line); } .stabs.icons { padding: 0 8px; } .stabs.words { gap: 22px; padding: 0 20px; }
+.stab { position: relative; flex: none; min-height: 44px; font-size: 0.9375rem; font-weight: 500; color: var(--muted); white-space: nowrap; transition: color 0.2s; } .stab[aria-current] { color: var(--ink); font-weight: 600; }
+.icons .stab { flex: 1 1 0; min-width: 0; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 0.75rem; letter-spacing: -0.01em; } .ticon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.800; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--pop); } .stab[aria-current] .ticon { transform: scale(1.12); }
+.stab .n { position: absolute; left: calc(50% + 7px); top: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--them); color: #FFFFFF; font-size: 0.6875rem; font-weight: 700; line-height: 18px; text-align: center; }
+.underline { position: absolute; left: 0; bottom: 0; height: 2.5px; border-radius: 2px; background: var(--ink); will-change: transform, width; }
+.dots { flex: none; display: flex; align-items: center; justify-content: center; gap: 16px; height: 16px; } .dots > span { display: flex; gap: 6px; } .dots i { width: calc(7px + var(--on, 0) * 15px); height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--ink) calc(var(--on, 0) * 100%), #C4C4C4); }
+.more { display: none; width: 32px; height: 32px; border-radius: 16px; background: #F2F2F2; place-items: center; } .more .chevron { width: 13px; height: 13px; } .more:not(.less) .chevron { transform: scaleX(-1); } @media (hover: hover) and (pointer: fine) { .more { display: grid; } .dots { height: 32px; } } /* with a mouse there's no swiping */
+/* What you've saved, by the button */
+.saver { display: flex; align-items: center; } .saver .cta { flex: 1; min-width: 0; padding: 0 12px; } .tray { flex: none; display: flex; max-width: 0; transition: max-width 0.4s var(--out), margin 0.4s var(--out); } .tray.some { max-width: 160px; margin-right: 14px; }
+.thumb { flex: none; width: 48px; height: 48px; border-radius: 14px; border: 2px solid #FFFFFF; overflow: hidden; background: #FFFFFF; } .thumb + .thumb { margin-left: -18px; } .thumb[hidden] + .thumb { margin-left: 0; } .thumb .ph { width: 100%; height: 100%; }
+/* With a slider on the screen, the game talks from the top, so it never covers a photo */
+.sliding > .spot { position: absolute; left: 0; right: 0; top: calc(max(12px, var(--top)) + 48px); bottom: auto; } .sliding > .spot .slip { top: 0; bottom: auto; animation-name: sayDown; } .sliding .slip.cupid::before { width: 72px; bottom: calc(100% - 16px); } @keyframes sayDown { from { opacity: 0; transform: translateY(-24px) scale(0.94); } }
+.step.rev { animation-name: slideBack; } @keyframes slideBack { from { opacity: 0; transform: translateX(-28px); } }
+/* The result, a page at a time */
+.part { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; gap: 16px; padding: 4px 0 8px; scrollbar-width: none; } .part::-webkit-scrollbar { display: none; } .part > h1, .part .tight > h1 { font-size: 1.25rem; line-height: 1.25; } .part > * { flex: none; translate: calc(var(--p) * 36px) 0; } .part > :nth-child(n + 2) { translate: calc(var(--p) * 72px) 0; } .part > .petals { translate: none; }
+.part > .fill, .part > .sheet-of { flex: 1 1 100px; min-height: 100px; } .part > .sheet-of { min-height: 280px; } .part .goes-wide .bothpin, .part .goes-wide .ph { height: 100%; }  .part .goes-wide .bothpin > .ph { position: absolute; inset: 0; height: 100%; }
+.part > .bothpin, .part > .same-h { flex: 1 1 130px; min-height: 92px; max-height: 300px; } .part > .bothpin > .ph { position: absolute; inset: 0; height: 100%; } /* the photo takes whatever height the answers leave */
+.part > .same-h { align-items: stretch; } .part > .same-h .pin { flex: 1; min-height: 0; display: flex; flex-direction: column; } .part > .same-h .pin > .ph { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .sides > div { display: flex; flex-direction: column; gap: 10px; min-height: 0; } .sides > div > .ph { flex: 1 1 0; min-height: 70px; width: 100%; border-radius: 16px; } .sides .pin { flex: 1 1 0; min-height: 90px; max-height: 240px; display: flex; flex-direction: column; } .sides .pin > .ph { flex: 1; min-height: 0; aspect-ratio: auto; border-radius: 16px; } .sides .cap { padding-top: 6px; }
+.verdict .result { padding: 10px 0; }
 
 /* A pin, opened: the photo, and the page slides up over its lower edge */
 .hero-pin { margin-bottom: -44px; } .hero-pin > .ph { width: 100%; height: min(400px, 44dvh); } .hero-pin.tall > .ph { height: min(500px, 54dvh); }
@@ -150,9 +187,14 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 
 /* This or that */
 .deck { flex: 1; min-height: 320px; max-height: 560px; display: flex; gap: 12px; }
-.half { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; transition: flex-grow 0.5s var(--out), opacity 0.3s; } .half > .ph { flex: 1 1 0; min-height: 0; width: 100%; border-radius: 20px; }
-.half .d { padding-top: 12px; min-height: 5em; overflow-wrap: break-word; }
-.picked > .half.on { flex-grow: 1.5; } .picked > .half:not(.on) { opacity: 0.4; }
+.half { flex: 1 1 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; transition: flex-grow 0.5s var(--out), opacity 0.3s; }
+.half > .shot { flex: 1 1 0; min-height: 0; overflow: hidden; border-radius: 20px; } .half > .shot > .ph { width: 100%; height: 100%; aspect-ratio: auto; }
+.half .d { padding-top: 12px; min-height: 5em; width: calc(50cqw - 26px); overflow-wrap: break-word; } /* fixed, so the words don't rewrap as you drag */
+.deck { position: relative; touch-action: pan-y; user-select: none; } .half:first-child { flex-grow: calc(1 + var(--g, 0) * 0.7); opacity: calc(1 + min(0, var(--g, 0)) * 0.55); } .half:nth-child(2) { flex-grow: calc(1 - var(--g, 0) * 0.7); opacity: calc(1 - max(0, var(--g, 0)) * 0.55); } .held > .half { transition: none; }
+.knob { position: absolute; z-index: 2; left: calc(50% + var(--g, 0) * 35%); top: calc(50% - 2.5em); width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 26px; background: #FFFFFF; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; gap: 6px; pointer-events: none; transition: left 0.5s var(--out), opacity 0.2s, transform 0.2s var(--pop); animation: lean 1.5s 0.7s ease-in-out; }
+.knob .chevron { width: 13px; height: 13px; } .knob .chevron + .chevron { transform: scaleX(-1); } .held > .knob { transition: transform 0.2s; transform: scale(1.12); animation: none; } .picked > .knob { opacity: 0; transform: scale(0.4); }
+@keyframes lean { 0%, 100% { translate: 0; } 25% { translate: -16px; } 65% { translate: 16px; } }
+.picked > .half.on { flex-grow: 1.7; opacity: 1; } .picked > .half:not(.on) { opacity: 0.4; }
 
 /* What the game says back: a slip along the bottom. With the two squares when you both picked it. */
 .spot { position: relative; z-index: 9; height: 0; } .spot.high { bottom: 88px; }
@@ -188,7 +230,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 .face .ph { width: 100%; aspect-ratio: 1; border-radius: 20px; } .face .muted { font-size: 0.875rem; } .rate { display: flex; align-items: center; gap: 5px; font-weight: 500; } .rate .heart { width: 14px; }
 .tabs { flex: none; display: flex; justify-content: center; gap: 24px; padding: 6px 20px max(12px, var(--low)); border-top: 1px solid var(--line); } .tab { width: 88px; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 0.75rem; font-weight: 500; color: var(--muted); } .tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; } .tab[aria-current] { color: var(--ink); font-weight: 600; } .tab[aria-current] svg { stroke: var(--them); }
 /* The score, between cupid's wings */
-.verdict { display: flex; flex-direction: column; align-items: center; text-align: center; } .verdict .result { width: 100%; padding: 16px 0; line-height: 1; } .count { display: flex; align-items: center; gap: 12px; } .count b { font-size: 6rem; font-weight: 700; line-height: 0.95; letter-spacing: -0.05em; }
+.verdict { display: flex; flex-direction: column; align-items: center; text-align: center; } .verdict .result { width: 100%; padding: 16px 0; line-height: 1; } .count { display: flex; align-items: center; gap: 12px; } .count b { font-size: 5.5rem; font-weight: 700; line-height: 0.95; letter-spacing: -0.05em; }
 .wing { width: 48px; height: 66px; fill: #F6BFD3; } .wing .rib { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round; } .wing.left { transform: scaleX(-1); }
 .goes-wide { animation: open 0.7s 0.5s var(--out) both; } .goes-wide .ph { height: 300px; } @keyframes open { from { opacity: 0; clip-path: inset(0 50% round 20px); } to { opacity: 1; clip-path: inset(0 round 20px); } }
 .lede { font-size: 1.125rem; } .same-h .pin { --tall: 1; }
@@ -212,15 +254,16 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 .postcard { flex: none; width: min(280px, 76cqw); margin: 0 auto; border-radius: 20px; overflow: hidden; background: var(--soft); font-size: 0.9375rem; } .postcard .d { padding-bottom: 4px; } .postcard > div:last-child { padding: 14px 16px 18px; } .strip { display: flex; gap: 3px; } .strip > .ph { flex: 1 1 0; min-width: 0; height: 180px; }
 
 /* Short phones: photos give up height first, so the question and its answers keep their room */
+@media (max-width: 350px) { .icons .stab { font-size: 0.6875rem; letter-spacing: -0.03em; } .stabs.icons { padding: 0 4px; } }
 @media (max-height: 740px) {
-  h1 { font-size: 1.5rem; } .hero, .mid-size, .lastpin label { font-size: 1.75rem; } .photo-top h1 { font-size: 1.25rem; } .step { gap: 16px; } .photo-top .step { gap: 12px; } .body { gap: 28px; }
+  h1 { font-size: 1.5rem; } .hero, .mid-size, .lastpin label { font-size: 1.75rem; } .photo-top h1 { font-size: 1.25rem; } .step { gap: 16px; } .photo-top .step { gap: 12px; } .body { gap: 28px; } .slider { gap: 8px; } .part { gap: 12px; } .part .core { gap: 6px; } .part .core .q { margin-top: 4px; } .part .layer:not(.same) > span, .part .layer.same { min-height: 46px; padding-top: 6px; padding-bottom: 6px; }
   .hero-pin { margin-bottom: -36px; } .hero-pin > .ph { height: 34dvh; } .hero-pin.tall > .ph { height: 46dvh; } .hero-pin + * { padding-top: 18px; } .step > .what + .ask.in { padding-top: 12px; } .mosaic.tall { height: 40dvh; }
   .said { min-height: 48px; padding: 8px 14px; } .pics.talk { gap: 8px; } .cta { min-height: 50px; } .dock { padding-top: 8px; padding-bottom: max(12px, var(--low)); } .strip > .ph { height: 104px; } .sheet { gap: 14px; }
   .pitch { padding-top: 8px; gap: 4px; } .pitch h1 { font-size: 1.25rem; } .pitch .muted { font-size: 0.875rem; } .boards { --card: min(40cqw, calc((100cqh - 415px) / 2)); } .lane { gap: 6px; } .deck { min-height: 260px; } .goes-wide .ph { height: 240px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .screen, .step, .step > *, .sheet, .slip, .moment, .ink2.slam > span, .layer, .layer > span, .goes-wide, .save { animation: fade 0.2s both !important; } .slip.cupid::before { animation: none; } .petals, .hit { display: none; }
-  .both, .both *, .palat, .half, .pic, .cta { transition: none !important; }
+  .screen, .step, .step > *, .sheet, .sheet-of > *, .knob, .slip, .moment, .ink2.slam > span, .layer, .layer > span, .goes-wide, .save { animation: fade 0.2s both !important; } .slip.cupid::before { animation: none; } .petals, .hit { display: none; }
+  .sheet-of > *, .sheet-of .ph, .part > * { translate: none !important; scale: none !important; } .tray, .both, .both *, .palat, .half, .pic, .cta { transition: none !important; }
 }
 </style>
 </head>
@@ -1737,6 +1780,61 @@ function palat(done) {
     h("span", { class: "shout" }, "Palat…"), h("span", null, "You know how this goes. If it's love, they turn around."), h("span", { class: "cta" }, "Say it"));
   return box;
 }
+
+/* ---------- The slider ----------
+   Pages that slide sideways, each one fitting the screen, so nothing important waits below the fold.
+   Everything moves with your finger: cards trail one after another, photos drift inside their frames, and the line under the tabs follows. */
+const clamp1 = x => Math.max(-1, Math.min(1, x));
+const chunk = (L, n) => { const out = []; for (let i = 0; i < L.length; i += n) out.push(L.slice(i, i + n)); return out; };
+// Six photos at most on a page; more than that are shared out evenly.
+const spread = L => !L.length ? [] : L.length <= 6 ? [L] : chunk(L, Math.ceil(L.length / Math.ceil(L.length / 5)));
+const nudged = new Set();
+// pages: [{ t, icon, el }]. tabs: "icons" or "words" along the top; without them, dots underneath. nudge: a name; the first time, it leans over to show there's more.
+function slider(pages, o = {}) {
+  const n = pages.length, slides = pages.map(p => h("section", { class: "slide", "aria-label": p.t || null }, p.el));
+  const track = h("div", { class: "slides" + (n > 1 && o.peek !== false ? " peek" : "") }, slides), line = h("i", { class: "underline" });
+  const T = o.tabs && n > 1 ? pages.map((p, k) => h("button", { class: "stab", type: "button", onclick: () => to(k) }, p.icon || null, h("span", null, p.t), h("b", { class: "n", hidden: true }))) : [];
+  const dots = n > 1 && !T.length ? pages.map(() => h("i")) : [], arrow = (d, t) => h("button", { class: "more" + (d < 0 ? " less" : ""), type: "button", "aria-label": t, onclick: () => to(at + d) }, chevron());
+  const tabs = T.length ? h("nav", { class: "stabs " + o.tabs }, T, line) : null;
+  let at = 0, due = 0, touched = false;
+  const to = (k, now) => { touched = true; k = Math.max(0, Math.min(n - 1, k)); track.scrollTo({ left: n > 1 ? k * (track.scrollWidth - track.clientWidth) / (n - 1) : 0, behavior: CALM || now ? "auto" : "smooth" }); };
+  function draw() {
+    due = 0; const max = track.scrollWidth - track.clientWidth, x = max > 0 ? Math.max(0, Math.min(n - 1, track.scrollLeft / max * (n - 1))) : 0, k = Math.round(x);
+    if (!CALM) slides.forEach((s, i) => s.style.setProperty("--p", clamp1(i - x).toFixed(3)));
+    dots.forEach((d, i) => d.style.setProperty("--on", Math.max(0, 1 - Math.abs(i - x)).toFixed(3)));
+    if (T.length) { const a = T[Math.floor(x)], b = T[Math.ceil(x)], f = x % 1, mix = (p, q) => p + (q - p) * f;
+      line.style.transform = `translateX(${mix(a.offsetLeft, b.offsetLeft)}px)`; line.style.width = mix(a.offsetWidth, b.offsetWidth) + "px";
+      if (tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = mix(a.offsetLeft + a.offsetWidth / 2, b.offsetLeft + b.offsetWidth / 2) - tabs.clientWidth / 2;
+      T.forEach((t, i) => i === k ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current")); }
+    if (k !== at) { at = k; if (o.turn) o.turn(k); }
+  }
+  const soon = () => { if (!due) due = requestAnimationFrame(draw); };
+  track.addEventListener("scroll", soon, { passive: true }); track.addEventListener("pointerdown", () => { touched = true; }, { passive: true });
+  new ResizeObserver(soon).observe(track);
+  if (o.nudge && n > 1 && !CALM && !nudged.has(o.nudge)) setTimeout(() => { if (touched || !track.isConnected) return; nudged.add(o.nudge);
+    slides.forEach(s => s.animate([{ transform: "none" }, { transform: "translateX(-52px)", easing: "cubic-bezier(0.3, 1.4, 0.5, 1)" }, { transform: "none" }], { duration: 950, easing: "cubic-bezier(0.4, 0, 0.2, 1)" })); }, 1300);
+  const el = h("div", { class: "slider" + (T.length ? " tabbed" : "") }, tabs, track, dots.length ? h("div", { class: "dots" }, arrow(-1, "Previous page"), h("span", { "aria-hidden": "true" }, dots), arrow(1, "Next page")) : null);
+  // How many you've saved on each page, on its tab.
+  return { el, to, count: L => T.forEach((t, k) => { const b = t.querySelector(".n"), v = L[k]; if (v && b.textContent !== String(v)) { b.textContent = v; if (!CALM && b.animate) b.animate([{ transform: "scale(0.3)" }, { transform: "scale(1)" }], { duration: 320, easing: "cubic-bezier(0.3, 1.5, 0.5, 1)" }); } b.hidden = !v; }) };
+}
+// A page of photos that fills the height it's given: two on top of three, then three on top of two, so no two pages look the same.
+const page = (els, flip, title) => { els.forEach((e, i) => e.style.setProperty("--i", i)); return [title ? h("h2", null, title) : null, h("div", { class: `sheet-of n${els.length}` + (flip ? " flip" : "") }, els)]; };
+
+// What you've saved so far, next to the button. Each photo flies down into it; tap one to go back to its page.
+function tray(show) {
+  const el = h("div", { class: "tray" }), M = new Map();
+  const tidy = () => { const L = [...M.values()]; L.forEach((b, i) => { b.hidden = i < L.length - 4; }); el.classList.toggle("some", L.length > 0); };
+  return { el,
+    add(v, key, t, from) {
+      const b = h("button", { class: "thumb", type: "button", "aria-label": `Saved: ${t}. Show it`, onclick: () => show(v) }, art(key, "")); M.set(v, b); el.append(b); tidy();
+      if (!from || CALM || !from.isConnected) return;
+      const S0 = stage.getBoundingClientRect(), a = from.getBoundingClientRect(), z = b.getBoundingClientRect(), f = art(key, "flying"); stage.append(f); b.style.visibility = "hidden";
+      const box = (r, rad) => ({ left: r.left - S0.left + "px", top: r.top - S0.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: rad });
+      f.animate([box(a, "20px"), { ...box({ left: (a.left + z.left) / 2, top: a.top + (z.top - a.top) * 0.35, width: a.width * 0.6, height: a.height * 0.6 }, "18px"), offset: 0.45 }, box(z, "12px")], { duration: 480, easing: "cubic-bezier(0.4, 0, 0.3, 1)", fill: "both" });
+      setTimeout(() => { f.remove(); b.style.visibility = ""; b.animate([{ transform: "scale(1.25)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(0.3, 1.5, 0.5, 1)" }); }, 470);
+    },
+    drop(v) { const b = M.get(v); if (b) { M.delete(v); b.remove(); tidy(); } } };
+}
 /* ---------- Sound ----------
    One background tune, an audio file next to this page, looping from the first tap to the result. To change the music, replace the file and its length.
    The small sounds on taps and matches are generated here. Browsers only allow sound after a first tap. */
@@ -1960,9 +2058,9 @@ function photosOf(p, wi, n) {
 }
 // One big photo and two small ones.
 const mosaic = (keys, cls, w) => h("div", { class: `mosaic ${cls || ""} n${keys.length}`, "aria-hidden": "true" }, arts(keys, w));
-const boardCover = (p, wi, onclick) => h("button", { class: "cover-of", type: "button", onclick }, mosaic(photosOf(p, wi, 3), "small", 400), h("span", { class: "b" }, WORLDS[wi].name), h("span", { class: "muted" }, pinCount(p, wi)));
+const boardCover = (p, wi, onclick) => h(onclick ? "button" : "div", { class: "cover-of pic", type: onclick ? "button" : null, onclick }, h("span", { class: "shot" }, mosaic(photosOf(p, wi, 3), "small", 400)), h("span", { class: "cap" }, h("span", { class: "b" }, WORLDS[wi].name), h("span", { class: "muted" }, pinCount(p, wi))));
 const lineNote = (l, cls) => h("p", { class: "note " + (cls || "red") }, `We'll get along if you ${stop(l.replace(/^…\s*/, ""))}`);
-const boardsOf = (p, back, extra) => { const c = [[], []]; p.w.forEach((wi, i) => c[i % 2].push(boardCover(p, wi, () => { S.board = { p, wi, back }; go("board"); }))); if (extra) c[p.w.length % 2].push(extra); return two(c[0], c[1]); };
+const boardsOf = (p, back, extra) => slider(chunk(p.w.map(wi => boardCover(p, wi, back ? () => { S.board = { p, wi, back }; go("board"); } : null)).concat(extra || []), 2).map(L => ({ el: page(L) })), { nudge: "boards" }).el;
 // What a board says about you, once you've been all the way down it.
 const boardText = (p, wi) => [h("p", { class: "b muted" }, `${WORLDS[wi].name}, ${pinCount(p, wi)}`), h("h1", { class: "hero" }, HOW_DEEP[depthOf(p, wi)] || `Head over heels. Proper ${FAN[wi]}.`), h("p", null, answersOf(p, wi).map(stop).join(" "))];
 const allAbout = p => `You're all about ${list(topMeans(meansOf(p), 3).map(t => MEANS[t]))}.`;
@@ -2018,7 +2116,7 @@ SCREENS.tune = () => {
       const wi = s[1]; delete T.cut[wi]; DIVE.slice(k).forEach(x => T.done.delete(x + ":" + wi));
       if (!k) { T.p.d[wi] = null; if (T.p.x) delete T.p.x[wi]; } else { if (k === 1 && T.p.x) T.p.x[wi] = kindsOf(T.p, wi).slice(1).map(b => [b, null]); for (let j = k; j < LEVELS; j++) T.p.d[wi][j] = null; }
     } else if (s[0] === "visit") { T.p.d = T.p.d.map((d, i) => i === T.p.v ? null : d); T.p.v = null; T.from = 0; }
-    paint();
+    paint(true);
   }
   const finished = wi => steps().filter(s => deepIn(s) >= 0 && s[1] === wi).every(s => T.done.has(id(s)));
   // What's left, from here on and then round again. The last line is always last.
@@ -2054,7 +2152,7 @@ SCREENS.tune = () => {
       buzz(); Snd.fx("pick", WORLDS[wi].key); api.say(line, key);
     },
     // The photo you saved grows out of the board into the top of the next screen.
-    open(el, key) { const S0 = stage.getBoundingClientRect(), r = el.querySelector(".ph").getBoundingClientRect(); if (r.bottom < S0.top || r.top > S0.bottom) return; opened = { key, l: r.left - S0.left, t: r.top - S0.top, w: r.width, h: r.height }; },
+    open(el, key) { const S0 = stage.getBoundingClientRect(), r = (el.querySelector(".shot") || el).getBoundingClientRect(); if (r.bottom < S0.top || r.top > S0.bottom || r.right < S0.left + 20 || r.left > S0.right - 20) return; opened = { key, l: r.left - S0.left, t: r.top - S0.top, w: r.width, h: r.height }; },
     // A finished board. peek: you're only looking back at it.
     surface(wi, peek) {
       const W = WORLDS[wi], A = ref && ref.w.includes(wi) ? ref : null, n = peek ? null : after();
@@ -2097,7 +2195,7 @@ SCREENS.tune = () => {
     requestAnimationFrame(() => { const c = row.querySelector("[aria-current]"); if (c) row.scrollLeft = c.offsetLeft - row.clientWidth / 2 + c.offsetWidth / 2; });
     return row;
   }
-  function paint() {
+  function paint(rev) {
     if (!T.cur) T.cur = steps()[0];
     const [kind, i] = T.cur, k = deepIn(T.cur), view = STEP[kind](i, T, api);
     T.step = steps().findIndex(s => id(s) === id(T.cur));
@@ -2105,7 +2203,7 @@ SCREENS.tune = () => {
     mid.replaceChildren(view.over ? "" : k >= 0 ? chips(i) : h("p", { class: "where" }, view.label || ""));
     screen.classList.toggle("photo-top", !!view.over);
     host.className = "body" + (view.over ? " flush" : ""); host.scrollTop = 0;
-    host.replaceChildren(h("div", { class: "step" }, view.body));
+    host.replaceChildren(h("div", { class: "step" + (rev ? " rev" : "") }, view.body)); screen.classList.toggle("sliding", !!host.querySelector(".slider"));
     dock.replaceChildren(...[view.dock].flat().filter(Boolean)); dock.hidden = !view.dock; spot.className = "spot" + (dock.querySelector(".cta") ? " high" : "");
     if (opened && view.over) grow(opened, host.querySelector(".hero-pin .ph")); opened = null;
     // Every kind in the boards still to come, nearest first.
@@ -2126,7 +2224,7 @@ SCREENS.tune = () => {
 const buzzSame = () => { try { if (navigator.vibrate) navigator.vibrate([14, 50, 28]); } catch {} };
 
 // Tap to choose. max 1 moves on by itself; more than one waits for the button.
-// Options are pins { key, t, d }, or words: things you'd say, or plain rows. groups: titled rows that swipe sideways.
+// Options are pins { key, t, d }, or words: things you'd say, or plain rows. groups: titled pages. Photos always sit on slider pages.
 function choose(o) {
   const L = o.layout, form = L === "rows" ? "rowbtn" : /talk/.test(L) ? "pic said" : "pic", photos = form === "pic", many = o.max > 1, need = o.min || o.max;
   const picked = (o.start || []).slice(), box = h("div", { class: L }); let locked = false;
@@ -2135,10 +2233,13 @@ function choose(o) {
   // What goes with your earlier answers sits first.
   const order = (o.order || btns.map((_, v) => v)).slice(); if (o.first) order.sort((a, b) => (b === o.first.i) - (a === o.first.i));
   const inOrder = order.map(v => btns[v]);
-  if (photos && o.groups) box.append(...o.groups.map(g => { const row = h("div", { class: "row" }, g.vs.slice().sort((a, b) => o.first ? (b === o.first.i) - (a === o.first.i) : 0).map(v => btns[v])); return h("section", { class: "kindgroup" }, h("div", { class: "rowhead" }, h("h2", null, g.t), h("button", { class: "more", type: "button", "aria-label": `More: ${g.t}`, onclick: () => row.scrollBy({ left: row.clientWidth * 0.8, behavior: CALM ? "auto" : "smooth" }) }, chevron())), row); }));
-  else box.append(...inOrder);
+  const sets = !photos ? [] : o.groups ? o.groups.map(g => ({ ...g, vs: g.vs.slice().sort((a, b) => o.first ? (b === o.first.i) - (a === o.first.i) : 0) })).flatMap(g => spread(g.vs).map(vs => ({ ...g, vs }))) : (o.per ? chunk(order, o.per) : spread(order)).map(vs => ({ vs }));
+  const pager = photos ? slider(sets.map((g, k) => ({ t: g.t, icon: g.icon, el: page(g.vs.map(v => btns[v]), k % 2, o.tabs ? null : g.t) })), { tabs: o.tabs, nudge: o.nudge }) : null;
+  if (photos) box.append(pager.el); else box.append(...inOrder);
+  const kept = many && photos ? tray(v => pager.to(sets.findIndex(g => g.vs.includes(v)))) : null, keep = (v, from) => kept.add(v, o.options[v].key, o.options[v].t, from);
+  if (kept) picked.forEach(v => keep(v));
   const done = h("button", { class: "cta", type: "button" });
-  const label = () => { const left = need - picked.length; done.disabled = left > 0; done.textContent = left > 0 ? picked.length ? `Pick ${left} more` : need === 1 ? "Save the ones you like" : `Pick at least ${need}` : o.go(picked.length); btns.forEach((b, k) => { b.classList.toggle("on", picked.includes(k)); b.setAttribute("aria-pressed", String(picked.includes(k))); }); };
+  const label = () => { const left = need - picked.length; done.disabled = left > 0; done.textContent = left > 0 ? picked.length ? `Pick ${left} more` : need === 1 ? "Save the ones you like" : `Pick at least ${need}` : o.go(picked.length); btns.forEach((b, k) => { b.classList.toggle("on", picked.includes(k)); b.setAttribute("aria-pressed", String(picked.includes(k))); }); if (o.tabs) pager.count(sets.map(g => g.vs.filter(v => picked.includes(v)).length)); };
   if (many) { label(); done.addEventListener("click", () => { if (locked || picked.length < need) return; locked = true; const el = btns[picked[0]]; o.save(picked.slice()); if (o.leaving) o.leaving(el, picked[0]); o.advance(); }); }
   function tap(v) {
     if (locked) return;
@@ -2146,10 +2247,10 @@ function choose(o) {
       locked = true; btns[v].classList.add("on"); btns[v].setAttribute("aria-pressed", "true"); box.classList.add("picked");
       o.save(v); if (o.react) o.react(v, btns[v]); else buzz(); (o.later || setTimeout)(() => { if (o.leaving) o.leaving(btns[v], v); o.advance(); }, o.wait || 460); return;
     }
-    const at = picked.indexOf(v); if (at >= 0) picked.splice(at, 1); else if (picked.length >= o.max) { if (o.full) o.full(); return; } else { picked.push(v); buzz(); }
+    const at = picked.indexOf(v); if (at >= 0) { picked.splice(at, 1); if (kept) kept.drop(v); } else if (picked.length >= o.max) { if (o.full) o.full(); return; } else { picked.push(v); buzz(); if (kept) keep(v, btns[v].querySelector(".shot")); }
     label(); if (o.react) o.react(picked, v);
   }
-  return { label: o.label, body: [o.above, h("div", { class: "tight in ask" }, o.hint ? h("p", { class: "muted" }, o.hint) : null, h("h1", null, o.title), o.tip ? h("p", { class: "muted" }, o.tip) : null), box], dock: many ? done : o.dock };
+  return { label: o.label, body: [o.above, h("div", { class: "tight in ask" }, o.hint ? h("p", { class: "muted" }, o.hint) : null, h("h1", null, o.title), o.tip ? h("p", { class: "muted" }, o.tip) : null), box], dock: kept ? h("div", { class: "saver" }, kept.el, done) : many ? done : o.dock };
 }
 const branchTiles = wi => WORLDS[wi].branches.map((b, k) => ({ key: `br:${WORLDS[wi].key}:${k}`, t: b.t, d: b.d }));
 
@@ -2168,8 +2269,10 @@ const goes = g => g && { i: g.i, text: `Goes with ${g.pick}` };
 const NICHE = { tea: "Strawberry matcha, boba, chai", coffee: "V60, latte art, filter kaapi", food: "Pizza, momos, vada pav", books: "Love stories, Faiz, Murakami", films: "Rom-coms, Ghibli, Humsafar", music: "Coke Studio, ghazals, techno", travel: "Road trips, Kyoto, Gokarna", style: "Sneakers, linen, sarees", wheels: "Night drives, old Vespas", ghar: "Plants, Sundays, a cat", sport: "F1, pickleball, IPL", scroll: "Memes, podcasts, playlists", fit: "Pilates, run club, turf", make: "Pottery, film photos, baking", nerd: "Space, chess, maps", cook: "Slow Sundays, tiffin, baking", daily: "5am, journals, skincare", out: "Live gigs, long dinners, cafés", green: "Monstera, indies, sunflowers", dates: "Bookshops, hikes, long drives" };
 // The order kinds come in on their board, picked so that opposites sit side by side. Any left out follow in their own order.
 const LEAD = { tea: [6, 0, 7, 8, 1, 9, 2, 12], coffee: [2, 7, 0, 3, 8, 1, 10, 6], books: [6, 0, 7, 8, 1, 13], food: [7, 0, 3, 8, 1, 10, 4, 12, 9], films: [4, 0, 10, 6, 2, 1, 12, 3, 11], music: [10, 9, 0, 5, 12, 6, 13, 7, 11, 3, 1, 14, 2, 4, 8], style: [2, 0, 5, 6, 1, 11], travel: [0, 1, 7, 2, 8, 9, 3, 12], fit: [2, 0, 1, 5, 12, 10], nerd: [1, 6, 0, 10, 2, 7], sport: [7, 0, 5, 1, 6, 9], scroll: [0, 5, 9, 1, 3], ghar: [3, 8, 0, 9, 4, 6, 1], make: [2, 5, 7, 0, 1, 12], wheels: [12, 6, 0, 1, 4, 9] };
-// The rows the worlds are offered in, and with them the order.
-const ROWS = [["Eat and drink", "cook tea coffee food"], ["Every day", "daily ghar green style scroll"], ["Out and about", "out dates travel wheels"], ["Stories and songs", "films music books"], ["Making and moving", "make fit sport nerd"]].map(([t, k]) => ({ t, vs: k.split(" ").map(k => WORLDS.findIndex(w => w.key === k)) }));
+// The pages the worlds are offered on, four to a page, and with them the order.
+const ticon = d => svgEl("0 0 24 24", "ticon", d);
+const ROWS = [["Eat & drink", "cook tea coffee food", '<path d="M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1.500a2.250 2.250 0 0 1 0 4.500H17M9 3v2.500M13 3v2.500"/>'], ["Every day", "daily ghar green style", '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/>'], ["Out & about", "out dates travel wheels", '<path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>'],
+  ["Stories", "films music books scroll", '<rect x="3" y="5" width="18" height="14" rx="3.500"/><path d="M10 9.300v5.400l4.600-2.700z"/>'], ["Make & move", "make fit sport nerd", '<path d="M3 10v4M6.500 7v10M17.500 7v10M21 10v4M6.500 12h11"/>']].map(([t, k, d]) => ({ t, d, vs: k.split(" ").map(k => WORLDS.findIndex(w => w.key === k)) }));
 const SHELF = ROWS.flatMap(r => r.vs);
 
 const STEP = {
@@ -2182,7 +2285,7 @@ const STEP = {
 
   worlds(i, T, api) {
     return choose({ title: "What could you talk about for an hour?", tip: api.ref ? `Your turn. We'll tell you the moment you match ${api.ref.n}.` : null, layout: "pics worlds", min: 2, max: WORLDS.length, go: n => `Make ${n} boards`, start: T.p.w,
-      options: WORLDS.map(w => ({ key: `area:${w.key}`, t: w.key === "tea" ? "Matcha & tea" : w.name, d: NICHE[w.key] })), groups: ROWS,
+      options: WORLDS.map(w => ({ key: `area:${w.key}`, t: w.key === "tea" ? "Matcha & tea" : w.name, d: NICHE[w.key] })), groups: ROWS.map(g => ({ ...g, icon: ticon(g.d) })), tabs: "icons", nudge: "worlds",
       react: (ps, v) => { const n = ps.length, key = `area:${WORLDS[v].key}`; if (ps.includes(v)) Snd.fx("pick", WORLDS[v].key); else { Snd.fx("tap"); return api.hush(); }
         api.say(n === 1 ? REACT_WORLD[ps[0]] : n === 2 ? pairOf(ps[0], ps[1])[1]
           : [`${WORLDS[ps[2]].name} too? Great range.`, "Four. You'll never run out of conversation.", "Five. Do you sleep?", "Six. Just say all of them.", "Seven. This is a personality.", "Eight. Clear your evening."][Math.min(n, 8) - 3], key); },
@@ -2194,7 +2297,7 @@ const STEP = {
   // You two picked nothing in common, so each of you steps into one of the other's: every two people get two worlds together.
   visit(i, T, api) {
     const ws = SHELF.filter(w => api.ref.w.includes(w));
-    return choose({ label: "Your visit", tip: T.rec ? `${api.ref.n} came to yours. Return the favour.` : "Nothing in common yet. Picture abhi baaki hai.", title: `Visit one of ${api.ref.n}'s worlds.`, layout: "pics spots", max: 1, later: api.later,
+    return choose({ label: "Your visit", tip: T.rec ? `${api.ref.n} came to yours. Return the favour.` : "Nothing in common yet. Picture abhi baaki hai.", title: `Visit one of ${api.ref.n}'s worlds.`, layout: "pics spots", per: 4, max: 1, later: api.later,
       options: ws.map(w => ({ key: picOf(api.ref, w), t: WORLDS[w].name, d: leafOf(api.ref, w) })),
       save: v => { const wi = T.p.v = ws[v]; T.from = guided(api.ref, wi) ? 2 : 0; if (T.from) T.p.d[wi] = [...api.ref.d[wi].slice(0, 2), null, null, null]; },
       react: v => { buzz(); Snd.fx("pick", WORLDS[ws[v]].key); api.say(`${api.ref.n}'s ${WORLDS[ws[v]].name.toLowerCase()} it is. Shoes off at the door.`, picOf(api.ref, ws[v])); }, advance: api.advance });
@@ -2203,7 +2306,7 @@ const STEP = {
   // Up to five kinds, then as many pins from them as you like. On a visit, and at an evening, it's one of each.
   branch(wi, T, api) {
     const W = WORLDS[wi], one = T.study || wi === T.p.v, lead = LEAD[W.key] || [], order = lead.concat(W.branches.map((_, k) => k).filter(k => !lead.includes(k)));
-    const base = { title: W.q, layout: "pics kinds", first: goes(goesWith(T.p, wi)), options: branchTiles(wi), order, advance: api.advance };
+    const base = { title: W.q, layout: "pics kinds", nudge: "kinds", first: goes(goesWith(T.p, wi)), options: branchTiles(wi), order, advance: api.advance };
     if (one) return choose({ ...base, tip: wi === T.p.v ? "Not your thing? Go with your gut." : null, max: 1, later: api.later, save: v => { T.p.d[wi] = [v, null, null, null, null]; fetchAhead(W.branches[v].l.map((_, k) => `lf:${W.key}:${v}:${k}`)); }, react: v => api.reply(wi, 0, REACT[W.key][v][0]) });
     return choose({ ...base, tip: "Save up to five.", min: 1, max: 5, full: () => api.say("Five's the limit. Let one go first."), go: n => n === 1 ? "Open it" : `Open all ${n}`,
       save: vs => { T.p.d[wi] = [vs[0], null, null, null, null]; T.p.x = { ...T.p.x, [wi]: vs.slice(1).map(b => [b, null]) }; },
@@ -2230,7 +2333,15 @@ const STEP = {
   // This or that: two tall pins, one tap.
   card(wi, T, api) {
     const d = T.p.d[wi], V = DEEP[WORLDS[wi].key][d[0]].v, pics = photosOf(T.p, wi, 3).slice(1), sides = arts([0, 1].map(k => pics[k] || pics[0] || picOf(T.p, wi)), 860); let done = false;
-    const box = h("div", { class: "deck" }, [0, 1].map(k => h("button", { class: "half", type: "button", onclick: () => { if (done) return; done = true; halves[k].classList.add("on"); box.classList.add("picked"); d[3] = k; Snd.fx("whoosh"); api.reply(wi, 3, V[3 + k]); api.later(api.advance, 620); } }, sides[k], h("span", { class: "d" }, V[1 + k])))), halves = [...box.children];
+    const pick = k => { if (done) return; done = true; box.style.removeProperty("--g"); box.classList.remove("held"); halves[k].classList.add("on"); box.classList.add("picked"); d[3] = k; Snd.fx("whoosh"); api.reply(wi, 3, V[3 + k]); api.later(api.advance, 620); };
+    const halves = [0, 1].map(k => h("button", { class: "half", type: "button", onclick: () => { if (!slid) pick(k); } }, h("span", { class: "shot" }, sides[k]), h("span", { class: "d" }, V[1 + k]))), knob = h("span", { class: "knob", "aria-hidden": "true" }, chevron(), chevron());
+    const box = h("div", { class: "deck" }, halves, knob);
+    // Drag the handle towards the one you'd give up; the other one grows. Past halfway, letting go chooses it. A tap still works.
+    let x0 = null, g = 0, slid = false;
+    box.addEventListener("pointerdown", e => { if (!done) { x0 = e.clientX; slid = false; g = 0; } });
+    box.addEventListener("pointermove", e => { if (x0 === null || done) return; const dx = e.clientX - x0; if (!slid && Math.abs(dx) < 8) return; if (!slid) { slid = true; box.classList.add("held"); try { box.setPointerCapture(e.pointerId); } catch {} } g = clamp1(dx / (box.clientWidth * 0.36)); box.style.setProperty("--g", g.toFixed(3)); });
+    const drop = e => { if (x0 === null) return; x0 = null; if (!slid || done) return; setTimeout(() => { slid = false; }, 0); if (e.type === "pointerup" && Math.abs(g) > 0.5) return pick(g > 0 ? 0 : 1); box.classList.remove("held"); box.style.setProperty("--g", 0); };
+    box.addEventListener("pointerup", drop); box.addEventListener("pointercancel", drop);
     return { body: [h("div", { class: "tight in" }, h("h1", null, V[0])), box], dock: enough(wi, T, api) };
   },
   confess(wi, T, api) {
@@ -2264,7 +2375,7 @@ SCREENS.note = () => {
   const secs = (performance.now() - T.t0) / 1000;
   return h("div", { class: "screen" }, bar(null, null),
     h("div", { class: "body" }, h("div", { class: "me" }, h("p", { class: "b muted" }, "You are…"), h("h1", { class: "hero" }, titleOf(p)), h("p", null, allAbout(p) + (T.took && secs < 900 ? ` Done in ${T.took}.` : "")), name),
-      two(...[0, 1].map(k => p.w.filter((_, i) => i % 2 === k).map(wi => h("div", { class: "cover-of" }, mosaic(photosOf(p, wi, 3), "small", 400), h("span", { class: "b" }, WORLDS[wi].name), h("span", { class: "muted" }, pinCount(p, wi))))))),
+      boardsOf(p)),
     h("div", { class: "dock" }, go2));
 };
 
@@ -2341,9 +2452,9 @@ const EMOJI = { coffee: "☕", tea: "🫖", books: "📚", films: "🎬", music:
 // The pattern of a result without the answers, for a chat.
 const grid = (A, R, B) => R.order.map(wi => EMOJI[WORLDS[wi].key] + (R.visits.includes(wi) ? " " : " 🟩") + layers(A, B, wi).map(x => x.same ? "🟩" : "⬜").join("")).join("\n") || "Not one world in common.";
 // Two people, one world: what you saved as photos, and what you said on slips, side by side. Whatever's the same goes wide.
-function compare(A, B, wi, already) {
+function compare(A, B, wi) {
   const L = layers(A, B, wi), s = shared(A, B, wi), said = L.filter(x => x.k > 1), leaf = L.find(x => x.k === 1 && x.near), kind = L.find(x => x.k === 0);
-  return [s && !already ? wide(s[0], s[1]) : null, kind && !(s && s[2] === 2) ? two(pin(picOf(A, wi), leafOf(A, wi)), pin(picOf(B, wi), leafOf(B, wi)), "same-h") : null, leaf && leaf.near ? h("p", { class: "in" }, `Different pins, same reason: ${MEANS[leaf.near]}.`) : null, said.length ? h("div", { class: "in" }, core(said, B.n)) : null];
+  return [s ? wide(s[0], s[1]) : null, kind && !(s && s[2] === 2) ? two(pin(picOf(A, wi), leafOf(A, wi)), pin(picOf(B, wi), leafOf(B, wi)), "same-h") : null, leaf && leaf.near ? h("p", { class: "in" }, `Different pins, same reason: ${MEANS[leaf.near]}.`) : null, said.length ? h("div", { class: "in" }, core(said, B.n)) : null];
 }
 
 /* Halfway: one of you has visited and the other hasn't. What matched so far, but no score: half a score would only change later */
@@ -2376,19 +2487,21 @@ SCREENS.pair = () => {
   const right = (gs, p, say) => { const t = truths(p); return gs && gs.length === t.length ? say(same(gs, t), t.length) : null; };
   const guessLines = x.remote ? [right(x.mg, B, (n, of) => `You guessed ${n} of ${of} of ${B.n}'s pins.`), right(x.tg, S.me, (n, of) => `${B.n} guessed ${n} of ${of} of yours.`)].filter(Boolean) : [];
   const s = bestPin(me, B, R), rest = (p, o) => pinsOf(p).filter(k => (!s || k.pic !== s.key) && !pinned(o, k.wi).some(x => lfKey(k.wi, x) === k.pic)).slice(0, 3), also = inCommon(me, B, R, s && s.key), long = R.band.print.length > 2;
-  const cells = (ws, p, name) => ws.slice(0, 4).map(wi => pin(picOf(p, wi), `${name}: ${WORLDS[wi].name}`));
+  // The result, a page at a time: the score first, then everything it's made of.
+  const both2 = (also.length ? also.length + (s.n === 2 ? 1 : 0) : 0), part = (t, ...el) => parts.push({ t, el: h("div", { class: "part" }, el) }), parts = [];
+  part("Score", h("div", { class: "verdict" }, h("p", { class: "count" }, wing(true), h("b", null, R.total), wing()), h("p", { class: "muted" }, "of 36"), h("h1", { class: "result", style: `font-size:${long ? 10 : 14}cqw` }, ink2(long ? R.band.print : R.band.print.join(" "), offFor(R.total), "slam")), h("p", { class: "lede" }, R.band.say + (demo ? ` ${B.n} is made up.` : ""))),
+    s ? h("div", { class: "goes-wide fill" }, wide(s.key, `${s.t}, both of you`)) : h("div", { class: "sides fill" }, h("div", null, who("You"), art(picOf(me, me.w[0]), "")), h("div", null, who(B.n, true), art(picOf(B, B.w[0]), ""))), R.total >= 18 && !CALM ? petals(18, "once") : null);
+  spread(also.slice(0, 12)).forEach((L, i, all) => part(i ? `${L.length} more` : `${both2} pins`, h("h1", null, i ? `And ${L.length} more` : `${both2} pins in common`), page(L.map(x => pin(x.key, x.t)))));
+  if (rest(me, B).length || rest(B, me).length) part("Only one of you", h("h1", null, "Saved by one of you"), h("div", { class: "sides fill" }, [[who("You"), rest(me, B)], [who(B.n, true), rest(B, me)]].map(([w, L]) => h("div", null, w, L.map(k => art(k.pic, ""))))));
+  if (R.rows.length) part("Both go for", h("h1", null, "What you both go for"), core(R.rows.map(r => ({ q: cap(MEANS[r.t]), a: r.a, b: r.b })), B.n));
+  R.order.forEach(wi => part(WORLDS[wi].name, h("div", { class: "tight" }, h("h1", null, R.visits.includes(wi) ? WORLDS[wi].name : `${WORLDS[wi].name}, both of you`),
+    R.visits.includes(wi) ? h("p", { class: "muted" }, S.me.w.includes(wi) ? `Your world. ${B.n} came to visit.` : `${B.n}'s world. You came to visit.`) : null), compare(me, B, wi)));
+  if (R.onlyA.length || R.onlyB.length) part("Introduce", h("h1", null, "Yours to introduce"), h("div", { class: "sides fill" }, [[who("You"), R.onlyA, S.me], [who(B.n, true), R.onlyB, B]].map(([w, ws, p]) => h("div", null, w, ws.slice(0, 3).map(wi => pin(picOf(p, wi), WORLDS[wi].name))))));
+  part("How it adds up", h("h1", null, "How it adds up"), R.sum.map(([k, a, b]) => h("div", { class: "arealine" }, h("span", null, k), h("span", { class: "b" }, b === null ? a : `${a} of ${b}`))), guessLines.map(t => h("p", null, t)),
+    S.me.l ? h("div", { class: "tight" }, who("You"), lineNote(S.me.l, "gold")) : null, B.l ? h("div", { class: "tight" }, who(B.n, true), lineNote(B.l, "rani")) : null);
   const date = () => go("date");
   const screen = h("div", { class: "screen" }, bar(() => go("home"), `You and ${B.n}`),
-    h("div", { class: "body" },
-      h("div", { class: "verdict" }, h("p", { class: "count" }, wing(true), h("b", null, R.total), wing()), h("p", { class: "muted" }, "of 36"), h("h1", { class: "result", style: `font-size:${long ? 10 : 14}cqw` }, ink2(long ? R.band.print : R.band.print.join(" "), offFor(R.total), "slam")), h("p", { class: "lede" }, R.band.say + (demo ? ` ${B.n} is made up.` : ""))),
-      h("div", { class: "group" }, s ? h("div", { class: "goes-wide" }, wide(s.key, `${s.t}, both of you`)) : null, also.length ? [h("h1", { class: "in" }, `${also.length + (s.n === 2 ? 1 : 0)} pins in common`), h("div", { class: "row" }, also.slice(0, 12).map(x => pin(x.key, x.t)))] : null,
-        rest(me, B).length || rest(B, me).length ? two([who("You"), rest(me, B).map(k => pin(k.pic))], [who(B.n, true), rest(B, me).map(k => pin(k.pic))]) : null, R.total >= 18 && !CALM ? petals(18, "once") : null),
-      R.rows.length ? h("div", { class: "group in" }, h("h1", null, "What you both go for"), core(R.rows.map(r => ({ q: cap(MEANS[r.t]), a: r.a, b: r.b })), B.n)) : null,
-      R.order.map(wi => h("div", { class: "group" }, h("div", { class: "tight in" }, h("h1", null, R.visits.includes(wi) ? WORLDS[wi].name : `${WORLDS[wi].name}, both of you`),
-        R.visits.includes(wi) ? h("p", { class: "muted" }, S.me.w.includes(wi) ? `Your world. ${B.n} came to visit.` : `${B.n}'s world. You came to visit.`) : null), compare(me, B, wi, s && s.wi === wi))),
-      R.onlyA.length || R.onlyB.length ? h("div", { class: "group" }, h("h1", { class: "in" }, "Yours to introduce"), two(cells(R.onlyA, S.me, "You"), cells(R.onlyB, B, B.n), "same-h")) : null,
-      B.l || S.me.l ? h("div", { class: "group" }, two(S.me.l ? [who("You"), lineNote(S.me.l, "gold")] : null, B.l ? [who(B.n, true), lineNote(B.l, "rani")] : null)) : null,
-      h("div", { class: "group in" }, h("h1", null, "How it adds up"), R.sum.map(([k, a, b]) => h("div", { class: "arealine" }, h("span", null, k), h("span", { class: "b" }, b === null ? a : `${a} of ${b}`))), guessLines.map(t => h("p", null, t)))),
+    h("div", { class: "body" }, slider(parts, { tabs: "words", peek: false, nudge: "result" }).el),
     h("div", { class: "dock" }, x.remote === "in" ? [cta(`Send this to ${B.n}`, () => sendSheet(screen, { title: `Send this to ${B.n}.`, head: `${R.band.name}, ${R.total} of 36`, card: s ? `You both saved ${list(R.order.map(wi => shared(me, B, wi)).filter(Boolean).slice(0, 3).map(x => x[1]))}.` : R.band.say, pics: (s ? [s.key] : []).concat(rest(me, B).slice(0, 1).map(k => k.pic), rest(B, me).slice(0, 1).map(k => k.pic)),
           text: `Same Same says we're ${R.band.we}, ${R.total} of 36.\n\n${grid(me, R, B)}\n\nSee our boards:`, link: linkFor("r6", me, x.mg), note: `${B.n} sees the same result` + (x.mg ? ", and how many pins you guessed." : ".") })), link("See your first date", date)]
       : cta("See your first date", date)));
