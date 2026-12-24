@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Same Same</title>
-<meta name="description" content="Pick what you love, send it to your crush, and find out if you two vibe. Chai, films, biryani, road trips: two boards, one crush.">
+<meta name="description" content="A new kind of matching for dating apps, by the things you both love. Chai, films, biryani, road trips: make a board, send it to your match, and see what's the same.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://omkarray.com/same-same/">
-<meta property="og:title" content="Same Same: do you two vibe?">
-<meta property="og:description" content="Somewhere, someone is saving the same things as you. Find out if it's your crush.">
-<meta property="og:image" content="https://omkarray.com/same-same/og.png">
+<meta property="og:title" content="Same Same: matching by what you both love">
+<meta property="og:description" content="A new kind of matching for dating apps. Make a board of what you love, send it to your match, and see what's the same.">
+<meta property="og:image" content="https://omkarray.com/same-same/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -776,7 +776,7 @@ Object.assign(LIBRARY, {
     { k: "Reels & memes|Just five minutes|What's your feed full of?|sending each other reels from the same sofa|You've sent one while reading this.|laugh late", l: ["Memes, unwell ones|Sent without a word|If you send it, it's affection.|laugh late|0", "Cooking reels|Saved 212. Cooked two|The two were very good, though.|home late|1", "Dogs & babies|Strangers' dogs, by name|You know a dog in Ohio.|cosy laugh|0", "Couple reels, secretly|“Who even does this”|You. You'd do this.|romance heart|2", "Stand-up clips|Then the whole special|You retell it. You start with the ending.|laugh crowd|2", "Cleaning a rusty knife|Eleven minutes, no words|Nobody knows why. It's perfect.|slow alone|1"],
       q: ["They haven't opened it.|Send three more|Say it out loud, badly|Wait. Watch the ticks|They've seen it. They're typing."
         , "1am. You're watching…|A man building a pool with a stick|A cake that's really a shoe|My own profile|And then a wedding in Udaipur."
-        , "Send it to your crush?|With “lol us”|To the group first|Saved. For later. Forever|Send it. We dare you."], v: "Dinner. Phones?|Face down, in a pile|One reel. This one. Look|You mean it, too. Rare.|Okay, that was a good one." },
+        , "Send it to your match?|With “lol us”|To the group first|Saved. For later. Forever|Send it. We dare you."], v: "Dinner. Phones?|Face down, in a pile|One reel. This one. Look|You mean it, too. Rare.|Okay, that was a good one." },
     { k: "Making things online|Ring light, no shame|What do you make?|a photo walk that takes three hours|You'd hold the phone at a better angle.|indie big", l: ["Photos, mostly sky|No people, please|Your gallery has forty sunsets. This week.|slow green|0", "Dance reels|Take nineteen|The neighbours know the step now.|dance crowd|1", "Food pictures|Nobody eats yet|The dosa went cold. It looked incredible.|street laugh|0", "Travel vlogs|“Hello guys”|You said it to a cow once.|far big|1", "Shayari & captions|Written at 2am|It was about someone. We won't ask.|heart late|2", "Drafts only|Nobody will ever see them|You're the best secret on the internet.|alone indie|2"],
       q: ["Perfect light. They're hungry.|One. Just one more|Eat. I'll shoot you eating|I took forty. Sorry|The fortieth was the one."
         , "Someone recognised you.|Hide. Forever|Selfie. Of course|“You're taller online”|They followed you. Then your cousin."
@@ -1476,7 +1476,7 @@ SCREENS.board = () => { const { p, wi, back } = S.board;
   return h("div", { class: "screen" }, bar(() => go(back), null, true), h("div", { class: "body flush" }, mosaic(photosOf(p, wi, 3), "tall"), h("div", { class: "tight in" }, boardText(p, wi)))); };
 
 SCREENS.cover = () => h("div", { class: "screen cover" }, homeBoard(),
-  h("div", { class: "pitch" }, h("h1", { class: "brand" }, "Same Same"), h("p", null, "Somewhere, someone is saving the same things as you. Find out if it's your crush.")),
+  h("div", { class: "pitch" }, h("h1", { class: "brand" }, "Same Same"), h("p", null, "A new kind of matching for dating apps. Make a board of what you love, send it to your match, and see what's the same.")),
   h("div", { class: "dock" }, cta("Start my board", () => startTune("me")), h("div", { class: "links" }, link("Photo credits", () => go("credits")), link("Same Same evening?", () => go("studyIn")))));
 
 // Unsplash asks for nothing; most Commons photos ask that the photographer and the licence are named, and that changes are mentioned.
@@ -1497,7 +1497,7 @@ function startTune(who, study, ref, rec) {
 }
 const took = T => { const s = Math.round((performance.now() - T.t0) / 1000); return s >= 60 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} sec` : ""}` : `${s} sec`; };
 const FAN = ["coffee person", "tea person", "reader", "film person", "music person", "traveller", "foodie", "gym person", "nerd", "match person", "phone person", "homebody", "maker", "style person", "road person"];
-const HOW_DEEP = { 2: "Just a little flirt.", 3: "Oh, this is getting interesting.", 4: "One question short of a full crush." };
+const HOW_DEEP = { 2: "Just a little flirt.", 3: "Oh, this is getting interesting.", 4: "One question short of a full match." };
 
 SCREENS.tune = () => {
   const T = S.tune, ref = T.ref || (T.who === "them" ? S.me : null), G = ref && T.who !== "visit" ? guessList(ref) : [];
@@ -1769,8 +1769,8 @@ function tabs(current) {
   const t = (to, text) => h("button", { class: "tab", type: "button", "aria-current": current === to ? "page" : null, onclick: () => go(to) }, text);
   return h("nav", { class: "tabs" }, t("mine", "My board"), t("home", "Matches"));
 }
-const sendMine = screen => sendSheet(screen, { title: "Send it to your crush.", head: "Do we vibe?", card: `${S.me.n} made a board: ${names(S.me.w)}. Guess, then make yours.`, pics: S.me.w.slice(0, 3).map(w => picOf(S.me, w)),
-  text: `Do we vibe? 💘 I made a board: ${names(S.me.w)}. Guess my pins, then make yours, and see how same same we are:`, link: linkFor("v6", S.me), note: "They play on their own phone. When they send theirs back, open it here.", together: true });
+const sendMine = screen => sendSheet(screen, { title: "Send it to your match.", head: "Do we match?", card: `${S.me.n} made a board: ${names(S.me.w)}. Guess, then make yours.`, pics: S.me.w.slice(0, 3).map(w => picOf(S.me, w)),
+  text: `Do we match? 💘 I made a board: ${names(S.me.w)}. Guess my pins, then make yours, and see how same same we are:`, link: linkFor("v6", S.me), note: "They play on their own phone. When they send theirs back, open it here.", together: true });
 
 SCREENS.mine = () => {
   let armed = false;
@@ -1779,7 +1779,7 @@ SCREENS.mine = () => {
     S.me = null; S.partners = []; persist(); go("cover");
   });
   const screen = h("div", { class: "screen" }, bar(null, null),
-    h("div", { class: "body" }, h("div", { class: "me" }, h("p", { class: "b muted" }, S.me.n), h("h1", { class: "hero" }, titleOf(S.me)), h("p", null, allAbout(S.me)), cta("Send to your crush", () => sendMine(screen))),
+    h("div", { class: "body" }, h("div", { class: "me" }, h("p", { class: "b muted" }, S.me.n), h("h1", { class: "hero" }, titleOf(S.me)), h("p", null, allAbout(S.me)), cta("Send to your match", () => sendMine(screen))),
       boardsOf(S.me, "mine", S.me.l ? lineNote(S.me.l) : null), h("div", { class: "mid-link" }, reset)),
     tabs("mine"));
   return screen;
@@ -1818,7 +1818,7 @@ SCREENS.home = () => {
   const screen = h("div", { class: "screen" }, h("div", { class: "body" },
     h("div", { class: "tight in lead" }, h("h1", { class: "hero" }, mine ? `${mine.p.n} is waiting for you.` : top ? `${top.p.n} is your closest.` : real.length ? `Over to ${real[0].p.n}.` : "Now, who's your same same?"),
       mine ? h("p", null, "Visit one of their worlds and you'll both get your score.") : top ? null : h("p", null, real.length ? "Your score is ready as soon as they've visited one of your worlds." : "Send your board to the person you're thinking of. They guess a few of your pins, then make their own."),
-      mine ? cta("Pick a world to visit", () => startTune("visit", false, mine.p, S.partners[mine.i])) : real.length ? null : cta("Send to your crush", () => sendMine(screen))),
+      mine ? cta("Pick a world to visit", () => startTune("visit", false, mine.p, S.partners[mine.i])) : real.length ? null : cta("Send to your match", () => sendMine(screen))),
     real.length ? h("div", { class: "matches" }, real.map(row)) : null,
     h("div", { class: "tight" }, h("p", { class: "b muted in" }, "Three made-up people, to try it on"),
       h("div", { class: "two" }, demo.map(x => h("div", null, h("button", { class: "face", type: "button", onclick: open(x) }, art(picOf(x.p, x.p.w[0])), h("span", { class: "name" }, x.p.n), h("span", { class: "muted" }, `${x.R.band.name}, ${x.R.total}`)))))),
@@ -1950,7 +1950,7 @@ SCREENS.invite = () => {
   const clear = A.w.slice(0, 3).map(w => art(`area:${WORLDS[w].key}`)), blur = A.w.concat(A.w).slice(0, 6 - clear.length).map((w, i) => h("span", { class: "locked" }, art(i < A.w.length ? picOf(A, w) : brKey(A, w)))), c = [[], []];
   [blur[0], clear[0], clear[1], blur[1], blur[2], clear[2] || blur[3]].filter(Boolean).forEach((e, i) => { e.style.setProperty("--tall", [0.82, 1.04, 0.82, 0.66, 1.04, 1.04][i]); c[i % 2].push(e); });
   return h("div", { class: "screen" }, h("div", { class: "theirs", "aria-hidden": "true" }, two(c[0], c[1])),
-    h("div", { class: "body fit" }, h("div", { class: "tight in" }, h("h1", { class: "mid-size" }, `${A.n} wants to know if you two vibe.`),
+    h("div", { class: "body fit" }, h("div", { class: "tight in" }, h("h1", { class: "mid-size" }, `${A.n} wants to know if you two match.`),
       h("p", null, apart ? `${cap(names(A.w))}. You picked none of those, so visit one, and ${A.n} will visit one of yours.` : `${cap(names(A.w))}. Guess what's on ${A.n}'s boards, then make yours. The pins you both saved light up.`),
       h("p", { class: "muted" }, "A couple of minutes. No selfies, no sign‑up."))),
     h("div", { class: "dock" }, S.me ? cta(apart ? "Pick a world to visit" : `See the result with ${A.n}`, useMine) : cta(`See ${A.n}'s board`, start), S.me ? h("div", { class: "mid-link" }, link("Play again first", start)) : null));
