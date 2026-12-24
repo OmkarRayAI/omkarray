@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Same Same</title>
-<meta name="description" content="A new kind of matching for dating apps, by the things you both love. Chai, films, biryani, road trips: make a board, send it to your match, and see what's the same.">
+<meta name="description" content="For two people who matched on any app: make a board of what you love, send it before the first date, and see what you share. Two minutes, no sign-up.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://omkarray.com/same-same/">
-<meta property="og:title" content="Same Same: matching by what you both love">
-<meta property="og:description" content="A new kind of matching for dating apps. Make a board of what you love, send it to your match, and see what's the same.">
-<meta property="og:image" content="https://omkarray.com/same-same/og.png?v=6">
+<meta property="og:title" content="Do we match? Two minutes to find out">
+<meta property="og:description" content="A board of what they love, made for the person they matched with. Guess, make yours, and see what you share. No app, no sign-up.">
+<meta property="og:image" content="https://omkarray.com/same-same/og.png?v=7">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -253,19 +253,26 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 .scrim { position: absolute; inset: 0; z-index: 10; background: rgba(0, 0, 0, 0.5); animation: fade 0.2s both; }
 .sheet { position: absolute; z-index: 11; left: 0; right: 0; bottom: 0; max-height: calc(100% - 32px); overflow: hidden auto; padding: 20px 20px max(20px, var(--low)); background: #FFFFFF; border-radius: 28px 28px 0 0; display: flex; flex-direction: column; gap: 20px; animation: rise 0.36s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
 @keyframes rise { from { transform: translateY(100%); } }
+.way { display: flex; flex-direction: column; gap: inherit; } .duet { display: flex; gap: 8px; } .duet > * { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; }
+.ways { display: flex; padding: 4px; border-radius: 26px; background: #F2F2F2; } .ways > button { flex: 1; min-height: 44px; padding: 0 8px; border: 0; border-radius: 22px; background: none; color: var(--muted); font: inherit; font-size: 0.9375rem; font-weight: 600; text-align: center; cursor: pointer; } .ways > [aria-pressed="true"] { background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16); }
+/* What the two of you would see in the chat: yours in pink on the right, theirs still typing. */
+.chat { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; } .chat-top { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 12px; } .chat-top .again { flex: none; } .from { line-height: 1.2; display: flex; align-items: center; gap: 10px; font-size: 0.875rem; color: var(--muted); } .from .ph { width: 36px; height: 36px; border-radius: 12px; }
+.bubble { max-width: 84%; padding: 12px 16px; border-radius: 22px 22px 6px 22px; background: var(--them); color: #FFFFFF; font-weight: 500; text-wrap: pretty; } .chat > .bubble:first-of-type { font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
+.bubble.them { align-self: flex-start; display: flex; gap: 5px; padding: 14px 16px; border-radius: 22px 22px 22px 6px; background: #EEEEEE; } .bubble.them i { width: 8px; height: 8px; border-radius: 4px; background: #9A9A9A; animation: typing 1.2s infinite; } .bubble.them i:nth-child(2) { animation-delay: 0.15s; } .bubble.them i:nth-child(3) { animation-delay: 0.3s; } @keyframes typing { 30% { transform: translateY(-4px); } 60% { transform: none; } }
 .sheet-top { display: flex; align-items: center; gap: 8px; } .sheet-top h1 { flex: 1; } .round.chipped { margin-right: -12px; }
 .postcard { flex: none; width: min(280px, 76cqw); margin: 0 auto; border-radius: 20px; overflow: hidden; background: var(--soft); font-size: 0.9375rem; } .postcard .d { padding-bottom: 4px; } .postcard > div:last-child { padding: 14px 16px 18px; } .strip { display: flex; gap: 3px; } .strip > .ph { flex: 1 1 0; min-width: 0; height: 180px; }
 
 /* Short phones: photos give up height first, so the question and its answers keep their room */
-@media (max-width: 350px) { .duo { min-width: 184px; padding: 6px 18px 8px; } .duo-top { font-size: 0.875rem; } .duo-big { font-size: 1.5rem; } .hit-tile > b { font-size: 0.75rem; padding: 3px 8px; } .icons .stab { font-size: 0.6875rem; letter-spacing: -0.03em; } .stabs.icons { padding: 0 4px; } }
 @media (max-height: 740px) {
+  .chat { gap: 6px; } .bubble { padding: 9px 14px; font-size: 0.9375rem; line-height: 1.32; } .chat > .bubble:first-of-type { font-size: 1.125rem; } .bubble.them { padding: 11px 14px; } .way > .centre { font-size: 0.875rem; }
   h1 { font-size: 1.5rem; } .hero, .mid-size, .lastpin label { font-size: 1.75rem; } .photo-top h1 { font-size: 1.25rem; } .step { gap: 16px; } .photo-top .step { gap: 12px; } .body { gap: 28px; } .slider { gap: 8px; } .part { gap: 12px; } .part .core { gap: 6px; } .part .core .q { margin-top: 4px; } .part .layer:not(.same) > span, .part .layer.same { min-height: 46px; padding-top: 6px; padding-bottom: 6px; }
   .hero-pin { margin-bottom: -36px; } .hero-pin > .ph { height: 34dvh; } .hero-pin.tall > .ph { height: 46dvh; } .hero-pin + * { padding-top: 18px; } .step > .what + .ask.in { padding-top: 12px; } .mosaic.tall { height: 40dvh; }
   .said { min-height: 48px; padding: 8px 14px; } .pics.talk { gap: 8px; } .cta { min-height: 50px; } .dock { padding-top: 8px; padding-bottom: max(12px, var(--low)); } .strip > .ph { height: 104px; } .sheet { gap: 14px; }
   .pitch { padding-top: 8px; gap: 4px; } .pitch h1 { font-size: 1.25rem; } .pitch .muted { font-size: 0.875rem; } .deck { min-height: 260px; } .goes-wide .ph { height: 240px; }
 }
+@media (max-width: 350px) { .sheet { gap: 10px; padding-top: 14px; } .sheet-top h1 { font-size: 1.25rem; } .ways > button { min-height: 40px; font-size: 0.875rem; } .sheet .strip > .ph { height: 84px; } .duo { min-width: 184px; padding: 6px 18px 8px; } .duo-top { font-size: 0.875rem; } .duo-big { font-size: 1.5rem; } .hit-tile > b { font-size: 0.75rem; padding: 3px 8px; } .icons .stab { font-size: 0.6875rem; letter-spacing: -0.03em; } .stabs.icons { padding: 0 4px; } }
 @media (prefers-reduced-motion: reduce) {
-  .screen, .step, .step > *, .sheet, .sheet-of > *, .knob, .slip, .moment, .ink2.slam > span, .layer, .layer > span, .goes-wide, .save, .hit-tile { animation: fade 0.2s both !important; } .slip.cupid::before { animation: none; } .petals, .hit { display: none; }
+  .bubble.them i { animation: none; } .screen, .step, .step > *, .sheet, .sheet-of > *, .knob, .slip, .moment, .ink2.slam > span, .layer, .layer > span, .goes-wide, .save, .hit-tile { animation: fade 0.2s both !important; } .slip.cupid::before { animation: none; } .petals, .hit { display: none; }
   .sheet-of > *, .sheet-of .ph, .part > * { translate: none !important; scale: none !important; } .tray, .hit-tile, .hit-tile *, .palat, .half, .pic, .cta { transition: none !important; }
 }
 </style>
@@ -2119,7 +2126,7 @@ SCREENS.board = () => { const { p, wi, back } = S.board;
   return h("div", { class: "screen" }, bar(() => go(back), null, true), h("div", { class: "body flush" }, mosaic(photosOf(p, wi, 3), "tall", 860), h("div", { class: "tight in" }, boardText(p, wi)))); };
 
 SCREENS.cover = () => h("div", { class: "screen cover" }, h("header", { class: "mast" }, h("span", { class: "brand" }, "Same Same"), cherubs()), homeBoard(),
-  h("div", { class: "pitch" }, h("h1", null, "A new kind of matching for dating apps"), h("p", { class: "muted" }, "Save what you love and send it to your match. The more you share, the higher your vibe score.")),
+  h("div", { class: "pitch" }, h("h1", null, "You matched. But are you two same same?"), h("p", { class: "muted" }, "Make a board of what you love and send it before the first date. It works with a match from any app.")),
   h("div", { class: "dock" }, cta("Start my board", () => startTune("me")), h("div", { class: "links" }, link("Same Same evening?", () => go("studyIn")))));
 
 // The music, Burst and Unsplash don't ask for a credit; we'd like to give one.
@@ -2434,8 +2441,49 @@ function tabs(current) {
   const t = (to, icon, text) => h("button", { class: "tab", type: "button", "aria-current": current === to ? "page" : null, onclick: () => go(to) }, icon, text);
   return h("nav", { class: "tabs" }, t("mine", heart(), "My board"), t("home", svgEl("0 0 24 24", "pairs", '<rect x="3" y="3" width="12" height="12" rx="3.500"/><rect x="9" y="9" width="12" height="12" rx="3.500"/>'), "Matches"));
 }
-const sendMine = screen => sendSheet(screen, { title: "Send it to your match.", head: "Do we match?", card: `${S.me.n} made a board: ${names(S.me.w)}. Guess, then make yours.`, pics: S.me.w.slice(0, 3).map(w => picOf(S.me, w)),
-  text: `Do we match? 💘 I made a board: ${names(S.me.w)}. Guess my faves, then make yours, and see how same same we are:`, link: linkFor("v6", S.me), note: "They play on their own phone. When they send theirs back, open it here.", together: true });
+/* Sending your board. Same Same isn't a dating app: it's for the two of you after a match, before the date.
+   Dating apps can flag links, so there you send a question from your board, without one. The board goes on WhatsApp or Instagram, once you're talking there. */
+const OPENERS = {
+  coffee: ["Skipping “hey”. Filter kaapi or V60? Think carefully.", "Are you a person before your first coffee, or after?"],
+  tea: ["Matcha or adrak chai? There is a wrong answer.", "Do you dip the biscuit, or do you live in fear?"],
+  books: ["Last book that made you cancel plans?", "Do you finish bad books, or do you have self-respect?"],
+  films: ["DDLJ or Jab We Met? I need to know before this goes further.", "Subtitles on or off? This decides everything."],
+  music: ["One song you'd play to win me over. Go.", "1am: ghazals, or something you'd never admit to?"],
+  travel: ["Mountains or sea? “Both” is not an answer.", "Window seat or aisle? I'm hoping we don't want the same one."],
+  food: ["Pizza or biryani, for the rest of your life?", "Do you share your fries? Be honest."],
+  fit: ["Gym at 6am, or a strong belief in the gym?", "Sunday hike, or Sunday brunch spent talking about hiking?"],
+  nerd: ["What can you talk about for an hour without stopping? Mine's embarrassing.", "Board games: fun, or war?"],
+  sport: ["The final, or dinner with me? Careful.", "Which IPL team? This may end us."],
+  scroll: ["Voice notes: sweet, or a crime?", "Last meme you saved? No context, please."],
+  ghar: ["Sunday at home: productive, or horizontal?", "What does your house smell like on a Sunday? Mine's tadka."],
+  make: ["Last thing you made with your hands? Maggi counts.", "Can you draw? Asking for a very bad portrait of me."],
+  style: ["White sneakers or kolhapuris?", "How long do you take to get ready? Truth only."],
+  wheels: ["Long drive at night: who picks the music?", "Road trip or flight? I've already packed the snacks."],
+  cook: ["What's your one dish? Everyone has one dish.", "Do you follow the recipe, or your heart?"],
+  daily: ["Up at 6, or don't talk to me till 10?", "How many times do you snooze? Be honest."],
+  out: ["Dance floor or corner table?", "Karaoke: first to sing, or first to leave?"],
+  green: ["Do you stop for every dog, or is it just me?", "Your house plants: thriving, or a crime scene?"],
+  dates: ["First date: coffee, a walk, or something we'll laugh about later?", "Long walk or long dinner?"]
+};
+const NEXT_LINE = "Good answer. I made a board of everything I love. Want to see if you match it? Where can I send it?";
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  const a = h("textarea", { readonly: "", style: "position:fixed;opacity:0" }); a.value = t; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} a.remove(); return ok;
+}
+function sendMine(screen) {
+  // Every question from the boards you made: the first from each, then the second.
+  const all = [0, 1].flatMap(k => S.me.w.map(w => ({ w, t: OPENERS[WORLDS[w].key][k] }))); let n = 0;
+  const pic = h("span", { class: "from" }), ask = h("p", { class: "bubble" }), next = h("p", { class: "bubble" }, NEXT_LINE);
+  const show = () => { const o = all[n % all.length]; ask.textContent = o.t; pic.replaceChildren(art(`area:${WORLDS[o.w].key}`), h("span", null, `From your ${WORLDS[o.w].name.toLowerCase()} board`)); };
+  const copier = (label, done, get, cls) => { const b = cta(label, async () => { if (await copyText(get())) { b.textContent = done; Snd.fx("tap"); clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = label; }, 2600); } }, cls); return b; };
+  const first = copier("Copy the question", "Copied. Paste it in your chat", () => ask.textContent), then = copier("Copy the next line", "Copied", () => NEXT_LINE, "quiet");
+  const swap = h("button", { class: "textbtn again", type: "button", onclick: () => { n++; show(); Snd.fx("tap"); first.textContent = "Copy the question"; if (!CALM) ask.animate([{ transform: "scale(0.94)", opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(0.3, 1.5, 0.5, 1)" }); } }, "Another one");
+  show();
+  const onApp = [h("div", { class: "chat" }, h("div", { class: "chat-top" }, pic, swap), ask, h("p", { class: "bubble them", "aria-label": "They reply" }, h("i"), h("i"), h("i")), next),
+    h("p", { class: "muted centre" }, "No link on purpose: dating apps can flag them. Send your board once you're on WhatsApp."), h("div", { class: "tight" }, first, then)];
+  sendSheet(screen, { title: "Where are you two talking?", head: "Do we match?", card: `${S.me.n} made a board: ${names(S.me.w)}. Guess, then make yours.`, pics: S.me.w.slice(0, 3).map(w => picOf(S.me, w)), onApp,
+    text: `Do we match? 💘 I made a board: ${names(S.me.w)}. Guess my faves, then make yours, and see how same same we are:`, link: linkFor("v6", S.me), note: "They play on their own phone. When they send theirs back, open it here.", together: true });
+}
 
 SCREENS.mine = () => {
   let armed = false;
@@ -2488,7 +2536,7 @@ SCREENS.home = () => {
       h("span", { class: "under" }, h("span", { class: "name" }, x.p.n), x.turn ? null : rate(x.R.total)), h("span", { class: "muted" }, x.turn === "mine" ? "Your turn to visit" : x.turn ? "Waiting for their visit" : x.R.band.name)); };
   const screen = h("div", { class: "screen" }, h("div", { class: "body" },
     h("div", { class: "tight in lead" }, h("h1", { class: "hero" }, mine ? `${mine.p.n} is waiting for you.` : top ? `${top.p.n} is your closest.` : real.length ? `Over to ${real[0].p.n}.` : "Now, who's your same same?"),
-      mine ? h("p", null, "Visit one of their worlds and you'll both get your score.") : top ? null : h("p", null, real.length ? "Your score is ready as soon as they've visited one of your worlds." : "Send your board to the person you're thinking of. They guess a few of your faves, then make their own."),
+      mine ? h("p", null, "Visit one of their worlds and you'll both get your score.") : top ? null : h("p", null, real.length ? "Your score is ready as soon as they've visited one of your worlds." : "Send your board to someone you matched with. They guess a few of your faves, then make their own."),
       mine ? cta("Pick a world to visit", () => startTune("visit", false, mine.p, S.partners[mine.i])) : real.length ? null : cta("Send to your match", () => sendMine(screen))),
     real.length ? h("div", { class: "matches" }, real.map(row)) : null,
     h("div", { class: "tight" }, h("h2", null, "Three made-up people, to try it on"),
@@ -2599,14 +2647,22 @@ SCREENS.guessback = () => {
 // A card like the one they'll get, a WhatsApp button and a way to copy the link.
 function sendSheet(screen, o) {
   const close = () => { scrim.remove(); panel.remove(); }, message = `${o.text} ${o.link}`;
-  const copy = cta("Copy link", async () => { try { await navigator.clipboard.writeText(o.link); copy.textContent = "Copied"; } catch { copy.replaceWith(h("p", { class: "code" }, o.link)); } }, "quiet");
+  const copy = cta("Copy link", async () => { if (await copyText(o.link)) { copy.textContent = "Copied"; } else copy.replaceWith(h("p", { class: "code" }, o.link)); }, "quiet");
+  const share = navigator.share ? cta("Instagram, more", () => navigator.share({ text: o.text, url: o.link }).catch(() => {}), "quiet") : null;
   const scrim = h("div", { class: "scrim", onclick: close });
-  const panel = h("div", { class: "sheet", role: "dialog", "aria-label": o.title },
-    h("div", { class: "sheet-top" }, h("h1", null, o.title), h("button", { class: "round chipped", type: "button", "aria-label": "Close", onclick: close }, cross())),
-    h("div", { class: "postcard" }, h("div", { class: "strip", "aria-hidden": "true" }, arts(o.pics)), h("div", null, h("p", { class: "d" }, o.head), h("p", null, o.card))),
+  const send = h("div", { class: "way" }, h("div", { class: "postcard" }, h("div", { class: "strip", "aria-hidden": "true" }, arts(o.pics)), h("div", null, h("p", { class: "d" }, o.head), h("p", null, o.card))),
     h("p", { class: "muted centre" }, o.note),
-    h("div", { class: "tight" }, h("a", { class: "cta", href: "https://wa.me/?text=" + encodeURIComponent(message), target: "_blank", rel: "noopener" }, "Send on WhatsApp"), copy,
+    h("div", { class: "tight" }, h("a", { class: "cta", href: "https://wa.me/?text=" + encodeURIComponent(message), target: "_blank", rel: "noopener" }, "Send on WhatsApp"), h("div", { class: "duet" }, share, copy),
       o.together ? h("div", { class: "mid-link" }, link("Or play together on this phone", () => go("handoff"))) : null));
+  // Still on the dating app, or already past it: it opens where you left it.
+  let ways = null; const chat = o.onApp ? h("div", { class: "way" }, o.onApp) : null;
+  if (chat) {
+    const pick = k => { [chat, send].forEach((w, i) => { w.hidden = i !== k; }); ways.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === k))); try { localStorage.setItem("ss.way", k); } catch {} };
+    ways = h("div", { class: "ways" }, ["On the dating app", "On WhatsApp"].map((t, k) => h("button", { type: "button", onclick: () => { Snd.fx("tap"); pick(k); } }, t)));
+    let k = 0; try { k = localStorage.getItem("ss.way") === "1" ? 1 : 0; } catch {} pick(k);
+  }
+  const panel = h("div", { class: "sheet", role: "dialog", "aria-label": o.title },
+    h("div", { class: "sheet-top" }, h("h1", null, o.title), h("button", { class: "round chipped", type: "button", "aria-label": "Close", onclick: close }, cross())), ways, chat, send);
   screen.append(scrim, panel);
 }
 
@@ -2622,9 +2678,9 @@ SCREENS.invite = () => {
   const clear = A.w.slice(0, 3).map(w => art(`area:${WORLDS[w].key}`)), blur = A.w.concat(A.w).slice(0, 6 - clear.length).map((w, i) => h("span", { class: "locked" }, art(i < A.w.length ? picOf(A, w) : brKey(A, w)))), c = [[], []];
   [blur[0], clear[0], clear[1], blur[1], blur[2], clear[2] || blur[3]].filter(Boolean).forEach((e, i) => { e.style.setProperty("--tall", [0.82, 1.04, 0.82, 0.66, 1.04, 1.04][i]); c[i % 2].push(e); });
   return h("div", { class: "screen" }, h("div", { class: "theirs", "aria-hidden": "true" }, two(c[0], c[1])),
-    h("div", { class: "body fit" }, h("div", { class: "tight in" }, h("h1", { class: "mid-size" }, `${A.n} wants to know if you two match.`),
-      h("p", null, apart ? `${cap(names(A.w))}. You picked none of those, so visit one, and ${A.n} will visit one of yours.` : `${cap(names(A.w))}. Guess what's on ${A.n}'s boards, then make yours. The faves you both saved light up.`),
-      h("p", { class: "muted" }, "A couple of minutes. No selfies, no sign‑up."))),
+    h("div", { class: "body fit" }, h("div", { class: "tight in" }, h("h1", { class: "mid-size" }, `${A.n} made this for you.`),
+      h("p", null, apart ? `${cap(names(A.w))}. You picked none of those, so visit one, and ${A.n} will visit one of yours.` : `You two matched. Now see what you share: guess ${A.n}'s faves, make your own board, and get your vibe score together.`),
+      h("p", { class: "muted" }, "Two minutes. No app, no sign‑up. Nothing is sent until you send it."))),
     h("div", { class: "dock" }, S.me ? cta(apart ? "Pick a world to visit" : `See the result with ${A.n}`, useMine) : cta(`See ${A.n}'s board`, start), S.me ? h("div", { class: "mid-link" }, link("Play again first", start)) : null));
 };
 
