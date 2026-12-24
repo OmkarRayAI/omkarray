@@ -147,6 +147,16 @@
     .two-col { grid-template-columns: 1fr; }
     .three-col { grid-template-columns: 1fr; }
   }
+
+  /* Phone layout: wide tables scroll in their own box, grids stack */
+  @media (max-width: 640px) {
+    .gap-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .pipeline-content { min-width: 0; padding: 14px 12px; }
+    .gap-table td:nth-child(4):last-child { min-width: 170px; }
+    .diagram > div > div[style*='display:flex;border'] { flex-direction: column; }
+    .diagram > div > div[style*='display:flex;border'] > div { width: auto !important; border-left: none !important; border-right: none !important; }
+    .diagram > div > div[style*='display:flex;border'] > div:last-child { justify-content: flex-start !important; padding: 0 16px 16px; }
+  }
 </style>
 </head>
 <body>

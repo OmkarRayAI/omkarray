@@ -532,6 +532,20 @@
     .positioning-chart { height: 240px; }
     .pc-axis-y { left: -80px; width: 70px; }
   }
+
+  /* Phone layout: wide tables scroll in their own box, grids stack */
+  @media (max-width: 720px) {
+    .gap-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .bt-row { min-width: 620px; }
+    .build-timeline { overflow-x: auto; }
+    .gap-table td:nth-child(2), .gap-table td:nth-child(3) { min-width: 150px; }
+    .diagram div[style*='height:300px;'], .diagram div[style*='height:260px;'] { height: auto !important; }
+    .diagram > div[style*='60px 120px'] { padding-left: 72px !important; }
+    .pc-axis-y { left: -70px; width: 62px; text-align: right; }
+    .pc-axis-x { gap: 6px; }
+    .pc-axis-x span { flex: 1; min-width: 0; }
+    .pc-axis-x span:last-child { text-align: right; }
+  }
 </style>
 </head>
 <body>

@@ -397,6 +397,13 @@
     @media (prefers-reduced-motion: reduce) {
       .sr { transition: opacity 0.3s ease !important; transform: none !important; }
     }
+
+  /* Phone layout: wide tables scroll in their own box, grids stack */
+  @media (max-width: 680px) {
+    .sr.sr-right:not(.sr-visible) { transform: translateX(16px); }
+    .data-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .data-table thead th, .data-table tbody td { padding-left: 8px; padding-right: 8px; }
+  }
   </style>
 </head>
 <body>

@@ -151,6 +151,13 @@
     .three-col { grid-template-columns: 1fr; }
     .stat-grid { grid-template-columns: repeat(2, 1fr); }
   }
+
+  /* Phone layout: wide tables scroll in their own box, grids stack */
+  @media (max-width: 640px) {
+    .gap-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .diagram > div[style*='repeat(5'] { grid-template-columns: 1fr !important; }
+    .gap-table td:nth-child(4):last-child { min-width: 170px; }
+  }
 </style>
 </head>
 <body>

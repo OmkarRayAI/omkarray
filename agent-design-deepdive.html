@@ -648,6 +648,17 @@
     .flow-arrow { transform: rotate(90deg); width: auto; height: 24px; min-width: auto; }
     .pyramid-label { display: none; }
   }
+
+  /* Phone layout: wide tables scroll in their own box, grids stack */
+  @media (max-width: 640px) {
+    .gap-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .gap-table th, .gap-table td { padding-left: 8px; padding-right: 8px; }
+    .gap-table td:nth-child(4):last-child { min-width: 140px; }
+    .pipeline-content { min-width: 0; }
+    .pipeline-latency { white-space: normal; }
+    .diagram div[style*='height:320px;'] { height: auto !important; }
+    .diagram div[style*='left:280px'] { left: 55% !important; }
+  }
 </style>
 </head>
 <body>

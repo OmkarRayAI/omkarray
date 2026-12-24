@@ -606,6 +606,21 @@
     .rb-row { grid-template-columns: 1fr; gap: 4px; }
     .key-diff { grid-template-columns: 1fr; }
   }
+
+  /* Phone layout: wide tables scroll in their own box, grids stack */
+  @media (max-width: 640px) {
+    .gap-table, .bt-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ml-label { width: 100px; min-width: 100px; padding: 12px 10px; }
+    .ml-content { min-width: 0; padding: 12px; }
+    .ml-stat { white-space: normal; margin-left: 0; padding-left: 0; }
+    .diagram > div[style*='160px 1fr'] { grid-template-columns: 0 minmax(0, 1fr) !important; }
+    .gap-table td:nth-child(2), .gap-table td:nth-child(3) { min-width: 150px; }
+    .bt-table td:nth-child(2) { min-width: 220px; }
+    .bt-table td:nth-child(3) { white-space: nowrap; }
+    .bt-table td:nth-child(4) { min-width: 140px; }
+    .bt-fill, .rb-bar-fill { white-space: nowrap; }
+    .diagram div[style*='height:300px;'], .diagram div[style*='height:260px;'] { height: auto !important; }
+  }
 </style>
 </head>
 <body>

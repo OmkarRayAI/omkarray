@@ -137,6 +137,22 @@
   .convergence-section .conv-layout { animation: fadeUp .6s .3s ease both; }
   .econ-grid { animation: fadeUp .6s .4s ease both; }
   .m-new:hover { background: rgba(29,78,216,0.07); transition: background .2s; }
+
+  /* Phone layout: wide tables scroll in their own box, grids stack */
+  @media (max-width: 760px) {
+    .matrix-grid, .matrix-header { grid-template-columns: 1fr 24px 1fr; }
+    .m-layer, .m-status, .mh-cell:first-child, .mh-cell:last-child { grid-column: 1 / -1; }
+    .m-status { flex-direction: row; flex-wrap: wrap; gap: 6px 12px; }
+    .m-old, .m-new { padding: 14px 12px; min-width: 0; }
+    .mh-cell { padding: 8px 12px; min-width: 0; }
+    .mh-cell.center { padding: 8px 0; }
+    .conv-layout { grid-template-columns: minmax(0, 1fr); }
+    .conv-main { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .timeline { width: 520px; }
+    .conv-zone { left: 448px; right: auto; }
+    .econ-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .econ-num { font-size: clamp(18px, 6.5vw, 26px); }
+  }
 </style>
 </head>
 <body>

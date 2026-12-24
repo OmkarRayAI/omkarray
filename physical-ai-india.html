@@ -389,6 +389,23 @@ hr.rule { border: none; border-top: 1px solid var(--rule); margin: 36px 0; }
   left: 0;
   color: var(--faint);
 }
+
+  /* Phone layout: wide tables scroll in their own box, grids stack */
+  @media (max-width: 720px) {
+    .ex-table th, .ex-table td { padding-left: 8px; padding-right: 8px; }
+  }
+  @media (max-width: 640px) {
+    .ex-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .sp-row { grid-template-columns: 1fr; }
+    .sp-lbl { border-right: none; border-bottom: 1px solid var(--rule); }
+    .sp-note { border-left: none; border-top: 1px solid var(--rule); }
+    .two-col, .regret-grid { grid-template-columns: 1fr; }
+    .cmp-grid { grid-template-columns: 1fr !important; }
+    .ex-table td:nth-child(7) { min-width: 190px; }
+    .ex-table td:nth-child(3):last-child { min-width: 150px; width: 100%; }
+    .pyr-b { white-space: normal; flex-shrink: 1; }
+    .bar-fill { white-space: nowrap; }
+  }
 </style>
 </head>
 <body>

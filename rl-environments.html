@@ -420,6 +420,12 @@
     color: #999; display: flex; align-items: center; gap: 6px;
     font-family: 'IBM Plex Mono', monospace; font-size: 13px;
   }
+
+  /* Phone layout: wide tables scroll in their own box, grids stack */
+  @media (max-width: 680px) {
+    .sr.sr-right:not(.sr-visible) { transform: translateX(16px); }
+    .data-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  }
 </style>
 </head>
 <body>
