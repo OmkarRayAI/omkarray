@@ -546,6 +546,25 @@ html.js .lib:not(.up) .vol { transform: translateY(-46px); opacity: 0; } .vol { 
 @media (max-width: 900px) { .lists { grid-template-columns: 1fr; gap: 44px; } }
 @media (max-width: 700px) { .lib { padding: 0; --ppi: 32px; } .lib-r { padding: 0 var(--gutter); } .cap-b { padding: 0 var(--gutter); min-height: 190px; } .cap-b div { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .vol, .vs, .vc, .cap-b div { transition: none !important; } }
+
+/* home: one sentence with pictures in it */
+.sen { max-width: 1360px; margin: 0 auto; padding: clamp(64px, 8vw, 128px) var(--gutter) clamp(72px, 9vw, 140px); --s: clamp(33px, 3.55vw, 52px); font: 400 var(--s)/1.66 var(--head); letter-spacing: -.005em; }
+.sen h1, .sen p { display: inline; font: inherit; letter-spacing: inherit; margin: 0; } .sen .t { transition: opacity .3s; }
+.sg { color: var(--c); transition: opacity .3s; } .sg .nw { white-space: nowrap; }
+.sw { color: inherit; text-decoration: underline; text-decoration-thickness: .055em; text-underline-offset: .16em; text-decoration-skip-ink: auto; } .sw:hover { text-decoration-thickness: .11em; }
+.pc { display: inline-block; position: relative; vertical-align: middle; line-height: 0; margin: 0 .1em 0 .16em; white-space: nowrap; }
+.pc > img, .pc > svg, .pc > .rec { display: inline-block; height: 1.36em; width: auto; vertical-align: top; transition: transform .42s var(--ease) calc(var(--k, 0) * 38ms); } .pc > svg.dr { width: 1.64em; }
+.pc > img { border: 2px solid var(--ink); border-radius: 3px; } .pc > img.shot { height: 1.5em; width: 2.55em; object-fit: cover; object-position: left top; }
+.pc small { display: inline-block; vertical-align: top; margin: 2px 0 0 5px; font: 400 15px/1.15 var(--sans); letter-spacing: 0; color: var(--muted); }
+.rec { position: relative; width: 1.36em !important; border-radius: 50%; background: repeating-radial-gradient(circle, #211f1c 0 2px, #35322d 2px 3px); border: 2px solid var(--ink); } .rec img { position: absolute; inset: 21%; width: 58%; height: 58%; border-radius: 50%; object-fit: cover; }
+.sg:hover .pc > *:not(small), .sg:focus-within .pc > *:not(small) { transform: translateY(-.1em); } .sg .pc:hover > *:not(small), .sg .pc:focus-visible > *:not(small) { transform: translateY(-.16em) scale(1.1); transition-delay: 0s; z-index: 2; }
+.sg:hover .rec, .sg:focus-within .rec { animation: spin 5s linear infinite; } .sg:hover .ltr { transform: translateY(4px); }
+.pc:focus-visible, .sw:focus-visible { outline: 3px solid #2563a8; outline-offset: 4px; border-radius: 4px; }
+@media (hover: hover) { .sen:has(.sg:hover) :is(.t, .sg:not(:hover)) { opacity: .2; } }
+.sen:has(.sg :focus-visible) :is(.t, .sg:not(:focus-within)) { opacity: .2; }
+.tip { position: fixed; z-index: 60; left: 0; top: 0; max-width: 320px; padding: 8px 12px; border-radius: 4px; background: var(--ink); color: #fff; font: 600 16px/1.3 var(--sans); pointer-events: none; opacity: 0; transition: opacity .15s; } .tip.on { opacity: 1; }
+@media (max-width: 700px) { .sen { line-height: 1.82; } .pc { margin: 0 .06em 0 .1em; } }
+@media (prefers-reduced-motion: reduce) { .sg:hover .rec, .sg:focus-within .rec { animation: none; } .pc > * { transition: none !important; } }
 </style>
 </head>
 <body data-p="work">
@@ -593,6 +612,7 @@ html.js .lib:not(.up) .vol { transform: translateY(-46px); opacity: 0; } .vol { 
     document.querySelectorAll('.pick').forEach(function (p) { p.addEventListener('click', function () {
       document.querySelectorAll('.pick').forEach(function (x) { x.setAttribute('aria-pressed', x === p ? 'true' : 'false'); }); put(+p.dataset.i);
       if (deck.getBoundingClientRect().top < 0) deck.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
+    var want = PL.findIndex(function (d) { return d.c.indexOf('/' + location.hash.slice(1) + '.jpg') > -1; }); if (location.hash && want > 0) document.querySelector('.pick[data-i="' + want + '"]').click();
   }
   // work: product tabs, steps, loop, release run, screens
   if (document.getElementById('cfig')) {
