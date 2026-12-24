@@ -1,0 +1,29 @@
+[
+ {
+  "id": "first-steps-bilawal",
+  "title": "First steps (Bilawal, slow)",
+  "settings": {
+   "taal": "keherwa",
+   "matrasPerBeat": 1,
+   "samShift": 0
+  }
+ },
+ {
+  "id": "evening-yaman",
+  "title": "Evening (Yaman)",
+  "settings": {
+   "taal": "keherwa",
+   "matrasPerBeat": 1,
+   "samShift": 0
+  }
+ },
+ {
+  "id": "swing-bhupali",
+  "title": "The swing (Bhupali, Dadra)",
+  "settings": {
+   "taal": "dadra",
+   "matrasPerBeat": 1,
+   "samShift": 0
+  }
+ }
+]
