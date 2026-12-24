@@ -155,6 +155,26 @@ h1 em{font-style:italic;color:var(--torch);}
 .three-cols{animation-delay:.05s;}.tensor-grid{animation-delay:.10s;}
 .compgraph-wrap{animation-delay:.15s;}.pipeline{animation-delay:.20s;}
 .gpu-grid{animation-delay:.25s;}.ddp-diagram{animation-delay:.30s;}.ref-grid{animation-delay:.35s;}
+/* Phone layout */
+@media (max-width: 680px) {
+  .tensor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .three-cols, .compgraph-wrap, .ref-grid, .gpu-grid { grid-template-columns: minmax(0, 1fr); }
+  .tensor-code, .device-code, .device-tip, .loop-step, .ddp-cmd, .footer { overflow-wrap: anywhere; }
+  .dtype-table { display: block; overflow-x: auto; }
+  .compgraph-panel, .ddp-diagram { padding: 18px 14px; }
+  .fwd-node, .bwd-node { flex-wrap: wrap; row-gap: 4px; }
+  .fwd-code, .bwd-code { flex: 1 0 100%; text-align: left; padding-left: 52px; }
+  .bwd-code { padding-left: 60px; }
+  .pipe-step { grid-template-columns: 44px minmax(0, 1fr); }
+  .pipe-info { min-width: 0; padding: 14px; }
+  .pipe-code { grid-column: 1 / -1; }
+  .loop-step { flex-wrap: wrap; } .loop-step-why { flex: 1 0 100%; padding-left: 28px; }
+  .gpu-arrow { flex-direction: row; } .gpu-arrow span { transform: rotate(90deg); } .gpu-arrow small { writing-mode: horizontal-tb; }
+  .ddp-row { flex-direction: column; gap: 6px; } .ddp-label-col { width: auto; } .ddp-gpus { width: 100%; } .ddp-gpu { min-width: 0; padding: 10px 6px; }
+  .ddp-sync-bar { height: auto; padding: 6px; text-align: center; }
+  .ref-item { flex-wrap: wrap; gap: 0 8px; } .ref-code { flex-shrink: 1; }
+  .footer { gap: 16px; }
+}
 </style>
 </head>
 <body>
@@ -534,5 +554,18 @@ h1 em{font-style:italic;color:var(--torch);}
 </div>
 
 </div>
+<!-- byline:start -->
+<style>
+#omkar-by, #omkar-by * { all: revert; box-sizing: border-box; }
+#omkar-by { position: relative; z-index: 1; clear: both; width: 100%; margin: 72px 0 0; padding: 56px 24px 64px; background: #f3e9d6; border-top: 2.5px solid #161615; color: #161615; font: 400 18px/1.5 "Nunito Sans", system-ui, -apple-system, sans-serif; text-align: left; }
+#omkar-by div { max-width: 760px; margin: 0 auto; }
+#omkar-by p { margin: 0; } #omkar-by .n { font: 400 44px/1.05 "Rozha One", "Playfair Display", Georgia, serif; margin: 4px 0 8px; }
+#omkar-by .l { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; }
+#omkar-by a { color: #161615; font-weight: 700; text-decoration: none; border-bottom: 2.5px solid #c0392b; } #omkar-by a:hover { background: #f6dc6a; }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&display=swap" rel="stylesheet">
+<section id="omkar-by" aria-label="Who made these notes"><div><p>Notes by</p><p class="n">Omkar Ray</p><p>AI product manager at ixigo. These are my study notes on Sebastian Raschka&#8217;s PyTorch in One Hour. If you spot a mistake, write to me.</p>
+<p class="l"><a href="mailto:omkardray.mml@gmail.com">omkardray.mml@gmail.com</a><a href="https://www.linkedin.com/in/omkarray/" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/OmkarRay9" target="_blank" rel="noopener">X</a><a href="https://github.com/OmkarRayAI" target="_blank" rel="noopener">GitHub</a><a href="https://omkarray.substack.com/" target="_blank" rel="noopener">Substack</a><a href="/writing.html">More of my writing</a></p></div></section>
+<!-- byline:end -->
 </body>
 </html>
