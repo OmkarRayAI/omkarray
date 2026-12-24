@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Agentic Engineering Guide</title>
-<meta name="description" content="33 chapters on AI agent infrastructure. Context engineering, security, orchestration, production ops.">
+<meta name="description" content="Based on the book by Siddhant Khare. 33 chapters on AI agent infrastructure. Context engineering, security, orchestration, production ops.">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 /* ── DESIGN SYSTEM: Dieter Rams · Howard Marks ── */
@@ -350,6 +350,11 @@ details.chapter[open] .fill-bar{animation:fill-bar .8s cubic-bezier(.4,0,.2,1) f
   display:flex;justify-content:space-between;letter-spacing:.06em;
 }
 @media(max-width:600px){.page-footer{margin:0 20px;}}
+/* ── CREDIT ── */
+.credit{margin-top:28px;font-size:17px;line-height:1.6;color:var(--ink);max-width:640px;}
+.credit a,.page-footer a{color:inherit;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px;}
+.credit strong{font-weight:600;}
+@media(max-width:600px){.page-footer{flex-wrap:wrap;gap:8px 24px;}}
 </style>
 </head>
 <body>
@@ -365,6 +370,7 @@ details.chapter[open] .fill-bar{animation:fill-bar .8s cubic-bezier(.4,0,.2,1) f
     <span>Diagrams &amp; Animations</span>
     <span>No Jargon</span>
   </div>
+  <p class="credit"><strong>Based on <a href="https://agents.siddhantkhare.com/" target="_blank" rel="noopener">The Agentic Engineering Guide</a> by Siddhant Khare.</strong> The ideas and the chapter structure are his. This version shortens and rewords his book and adds diagrams. His book is shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, and so is this page.</p>
 </div>
 
 <div class="page-body">
@@ -2981,8 +2987,8 @@ const { name, confidence } = await llm.parse(schema, prompt);
 </div><!-- end page-body -->
 
 <footer class="page-footer">
-  <span>The Agentic Engineering Guide</span>
-  <span>AI / ML &thinsp;&mdash;&thinsp; 33 Chapters</span>
+  <span>Based on <a href="https://agents.siddhantkhare.com/" target="_blank" rel="noopener">The Agentic Engineering Guide</a> by Siddhant Khare</span>
+  <span><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></span>
 </footer>
 
 <script>
