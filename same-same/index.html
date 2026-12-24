@@ -1984,9 +1984,9 @@ const Snd = (() => {
     if (!two.length || busy || document.hidden || !on) return;
     if (now === want) { const p = two[cur]; if (p.el.paused) p.el.play().then(() => fade(p, MUSIC.vol, 0.8)).catch(() => {}); return; }
     const name = want, old = two[cur], nx = cur === 0 ? 1 : 0, p = two[nx]; busy = true;
-    p.woken = true; p.el.src = `${MUSIC.at}${name}.m4a`;
+    p.woken = true; p.job = (p.job || 0) + 1; p.el.src = `${MUSIC.at}${name}.m4a`;
     const late = new Promise((_, no) => setTimeout(no, 9000));
-    Promise.race([p.el.play(), late]).then(() => { cur = nx; now = name; fade(p, MUSIC.vol, old ? 0.9 : 1.4); if (old) { fade(old, 0, 0.9); setTimeout(() => { if (two[cur] !== old) old.el.pause(); }, 950); } if (!on || document.hidden) p.el.pause(); }, () => { p.el.pause(); if (want === name) want = now || want; })
+    Promise.race([p.el.play(), late]).then(() => { cur = nx; now = name; fade(p, MUSIC.vol, old ? 0.9 : 1.4); if (old) { fade(old, 0, 0.9); const job = old.job; setTimeout(() => { if (old.job === job) old.el.pause(); }, 950); /* unless it has already been given the next piece */ } if (!on || document.hidden) p.el.pause(); }, () => { p.el.pause(); if (want === name) want = now || want; })
       .finally(() => { busy = false; if (now && want !== now) play(); });
   }
   function scene(name) { if (name === want) return; want = name; if (live()) play(); }
