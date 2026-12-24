@@ -716,7 +716,11 @@ html.js .studio .b-in { animation: none; } #bot:hover .b-in { transform: none; }
 .studio :is(#tree, #guitar) > image { pointer-events: none; }
 .studio .lab { animation: lab 1.8s linear infinite paused; } .studio a.on .lab { animation-play-state: running; } @keyframes lab { to { transform: rotate(360deg); } }
 .send { display: block; } :root:not([data-season]) .send :is(.btn-gift, p) { display: none; } .send .row2 { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; } #snd { padding: 14px 22px; font-size: 18px; min-width: 9.6em; justify-content: center; text-align: center; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .studio .lab { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .studio .lab, .deck.started .disc { animation: none !important; } }
+/* playlists: the record turns only while there is music, and every song is a button */
+.deck.started .disc { animation: spin 2.6s linear infinite paused; } .deck.started.playing .disc { animation-play-state: running; } #pl-f:not(:empty) { margin-top: 18px; min-height: 152px; } #pl-go { min-width: 8.4em; justify-content: center; text-align: center; }
+.trk li { display: block; padding: 0; } .trk button { display: flex; justify-content: space-between; gap: 18px; width: 100%; padding: 7px 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; } .trk button b { text-decoration: underline dotted #777 1px; text-underline-offset: 5px; } .trk button:is(:hover, .cur) b { text-decoration: underline solid var(--ink) 1px; } .trk button.cur b::after { content: " \2016"; text-decoration: none; display: inline-block; margin-left: 8px; } .trk button.cur[aria-pressed="true"] b::after { content: " \266A"; }
+.pl-m, .pl-s { font: 400 17px/1.5 var(--book); color: var(--muted); margin: 10px 0 0; } .pl-m:empty { display: none; } .pl-s { margin-top: 22px; } .pl-s a { color: var(--ink); text-decoration: underline dotted #777 1px; text-underline-offset: 5px; } .pl-s a:hover { text-decoration-style: solid; }
 </style>
 </head>
 <body data-p="books">
@@ -731,13 +735,30 @@ html.js .studio .b-in { animation: none; } #bot:hover .b-in { transform: none; }
   // playlists: put a record on
   var deck = document.getElementById('deck');
   if (deck) {
-    var PL = JSON.parse(document.getElementById('pl-data').textContent), cur = 0, on = false, id = function (x) { return document.getElementById(x); };
-    var play = function () { on = true; deck.classList.add('playing'); id('pl-go').hidden = true;
-      id('pl-f').innerHTML = '<iframe allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" src="https://open.spotify.com/embed/playlist/' + PL[cur].id + '?utm_source=generator" height="152" title="Spotify player"></iframe>'; };
-    var put = function (i) { cur = i; var d = PL[i]; id('pl-t').textContent = d.t; id('pl-n').textContent = d.n; id('lab-i').setAttribute('href', d.c);
-      id('pl-l').innerHTML = ''; d.tr.forEach(function (t) { var li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = t[0]; s.textContent = t[1]; li.appendChild(b); li.appendChild(s); id('pl-l').appendChild(li); });
-      deck.classList.remove('swap'); void deck.offsetWidth; deck.classList.add('swap'); if (on) play(); };
-    id('pl-go').addEventListener('click', play);
+    var PL = JSON.parse(document.getElementById('pl-data').textContent), cur = 0, id = function (x) { return document.getElementById(x); }, go = id('pl-go'), msg = id('pl-m');
+    var pc = null, making = false, want_ = null, now = null, state = 'idle', wait = null, tail = null, ended = 0, heard = false;
+    // the button, the record and the song names all follow what Spotify says is happening, not what was clicked
+    var show = function (s) { state = s; deck.classList.toggle('playing', s === 'playing'); if (s !== 'idle') deck.classList.add('started'); go.textContent = s === 'playing' ? 'Pause' : s === 'loading' ? 'Starting\u2026' : s === 'paused' ? 'Play' : 'Play it here';
+      id('pl-l').querySelectorAll('button').forEach(function (b) { var me = b.dataset.u === now; b.classList.toggle('cur', me && s !== 'idle'); b.setAttribute('aria-pressed', me && s === 'playing' ? 'true' : 'false'); }); };
+    var plain = function (u) { var q = u.split(':'); id('pl-f').innerHTML = '<iframe allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" src="https://open.spotify.com/embed/' + q[1] + '/' + q[2] + '" height="152" title="Spotify player"></iframe>'; msg.textContent = 'Press play in the player above.'; show('idle'); go.hidden = true; };
+    var late = function () { clearTimeout(wait); wait = setTimeout(function () { if (state !== 'loading') return; if (!pc) { making = 'failed'; plain(want_); } else { msg.textContent = 'Your browser wants one more tap. Press play in the player above.'; show('paused'); } }, 9000); };
+    var update = function (ev) { var d = ev.data || {}, u = d.playingURI || '';
+      if (u.indexOf('spotify:track:') === 0 && now !== u && want_.indexOf(':playlist:') > 0) now = u;
+      var over = heard && d.duration > 0 && d.position >= d.duration - 250; clearTimeout(tail);
+      if (over) { // Spotify says nothing more when a song ends: go to the next one, or stop the record
+        if (Date.now() - ended < 1500) { if (want_.indexOf(':playlist:') > 0) tail = setTimeout(show, 5000, 'idle'); return; } ended = Date.now(); var t = PL[cur].tr, k = t.findIndex(function (x) { return 'spotify:track:' + x[2] === want_; });
+        if (want_.indexOf(':playlist:') > 0) tail = setTimeout(show, 5000, 'idle'); else if (k > -1 && k < t.length - 1) start('spotify:track:' + t[k + 1][2]); else show('idle'); return; }
+      if (!d.isPaused && !d.isBuffering && d.position > 0) { heard = true; clearTimeout(wait); msg.textContent = ''; show('playing'); }
+      else if (d.isPaused && heard && state === 'playing') show('paused'); };
+    var start = function (u) { want_ = u; now = u; heard = false; msg.textContent = ''; if (making === 'failed') { plain(u); return; } show('loading'); late();
+      if (pc) { pc.loadUri(u); pc.play(); return; } if (making) return; making = true;
+      window.onSpotifyIframeApiReady = function (API) { var box = document.createElement('div'); id('pl-f').textContent = ''; id('pl-f').appendChild(box); API.createController(box, { uri: want_, width: '100%', height: 152 }, function (c) { var first = want_; c.addListener('playback_update', update); c.addListener('ready', function () { if (pc) return; pc = c; if (want_ !== first) c.loadUri(want_); c.play(); }); }); };
+      var s = document.createElement('script'); s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true; s.onerror = function () { making = 'failed'; clearTimeout(wait); plain(want_); }; document.body.appendChild(s); };
+    var put = function (i) { cur = i; var d = PL[i]; id('pl-t').textContent = d.t; id('pl-n').textContent = d.n; id('lab-i').setAttribute('href', d.c); id('pl-o').href = 'https://open.spotify.com/' + d.id;
+      id('pl-l').innerHTML = ''; d.tr.forEach(function (t) { var li = document.createElement('li'), bt = document.createElement('button'), b = document.createElement('b'), s = document.createElement('span'); bt.type = 'button'; bt.dataset.u = 'spotify:track:' + t[2]; b.textContent = t[0]; s.textContent = t[1]; bt.appendChild(b); bt.appendChild(s); li.appendChild(bt); id('pl-l').appendChild(li); });
+      deck.classList.remove('swap'); void deck.offsetWidth; deck.classList.add('swap'); if (state !== 'idle' || making === 'failed') start('spotify:' + d.id.replace('/', ':')); };
+    go.addEventListener('click', function () { if (pc && state === 'playing') { pc.pause(); return; } if (pc && state === 'paused') { pc.resume(); return; } if (state === 'idle') start('spotify:' + PL[cur].id.replace('/', ':')); });
+    id('pl-l').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; if (pc && b.dataset.u === now && state === 'playing') pc.pause(); else if (pc && b.dataset.u === now && state === 'paused') pc.resume(); else start(b.dataset.u); });
     document.querySelectorAll('.pick').forEach(function (p) { p.addEventListener('click', function () {
       document.querySelectorAll('.pick').forEach(function (x) { x.setAttribute('aria-pressed', x === p ? 'true' : 'false'); }); put(+p.dataset.i);
       if (deck.getBoundingClientRect().top < 0) deck.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
