@@ -212,15 +212,18 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 .lastpin { display: flex; flex-direction: column; gap: 24px; } .lastpin label { font-size: 2rem; line-height: 1.12; letter-spacing: -0.03em; }
 .me { display: flex; flex-direction: column; gap: 8px; } .me .cta, .me .field { margin-top: 12px; }
 
-/* ---------- The homepage: what you love and what they love, sliding past each other until the same photo stops in both ---------- */
+/* ---------- The homepage: everyone's tastes race past, and the ones you two share fly together ---------- */
 .mast { flex: none; display: flex; align-items: center; gap: 6px; height: calc(max(12px, var(--top)) + 48px); padding: max(12px, var(--top)) 72px 0 20px; } .brand { font-size: 1.625rem; font-weight: 800; letter-spacing: -0.05em; color: var(--them); }
-.boards { position: relative; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: space-evenly; --card: min(44cqw, calc((100cqh - 470px) / 2)); }
-.lane { display: flex; flex-direction: column; gap: 10px; transition: opacity 0.4s; } .met > .lane { opacity: 0.3; } .lane .who { padding: 0 20px; }
-.track { display: flex; gap: 12px; width: max-content; will-change: transform; position: relative; } .track .pin { width: var(--card); min-width: 108px; } .track .cap { white-space: nowrap; overflow: hidden; } .track .cap .b { overflow: hidden; text-overflow: ellipsis; }
-.boards > .both { position: absolute; z-index: 2; left: 24px; right: 24px; border-radius: 24px; overflow: hidden; clip-path: inset(0 var(--in, 30%) round 20px); opacity: 0; transition: clip-path 0.4s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.15s 0.34s; }
-.met > .both { opacity: 1; clip-path: inset(0 0 round 24px); transition: clip-path 0.7s 0.1s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.16s; }
-.both > .ph { position: absolute; inset: 0; width: 100%; height: 100%; transform: scale(1.1); transition: transform 4.5s ease-out; } .met > .both > .ph { transform: none; } .both .save { width: 32px; height: 32px; right: 16px; top: 16px; }
-.both .tag { left: 16px; bottom: 16px; opacity: 0; transform: scale(0.7); transform-origin: 0 100%; transition: opacity 0.1s; } .met .tag { opacity: 1; transform: none; transition: transform 0.4s 0.5s var(--pop), opacity 0.2s 0.5s; }
+.rush { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.wall { position: absolute; inset: 0 -14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; transition: opacity 0.45s; } .still > .wall { opacity: 0.32; } .done > .wall { opacity: 0; }
+.col { will-change: transform; align-self: start; min-width: 0; } .tile { position: relative; padding-bottom: 8px; } .tile .ph { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 14px; } .tile:nth-child(3n + 2) .ph { aspect-ratio: 1; } .tile:nth-child(5n + 3) .ph { aspect-ratio: 3 / 4; }
+.tile > span { position: absolute; left: 6px; bottom: 14px; padding: 2px 8px; border-radius: 10px; background: #FFFFFF; font-size: 0.75rem; font-weight: 600; line-height: 1.4; }
+.col:first-child .tile > span { left: 20px; }
+.duo { position: absolute; z-index: 4; left: 50%; top: 50%; translate: -50% -50%; min-width: 212px; padding: 8px 24px 10px; border-radius: 40px; background: #FFFFFF; text-align: center; white-space: nowrap; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
+.duo-top { font-size: 0.9375rem; color: var(--muted); } .duo-big { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; } .still .duo-big { color: var(--them); } .duo.beat { animation: beat 0.24s var(--out); } @keyframes beat { 40% { scale: 1.07; } }
+.hit-tile { position: absolute; z-index: 2; border-radius: 14px; overflow: hidden; background: var(--wait) center / cover; animation: struck 0.34s var(--pop) both; transition: left 0.75s var(--out), top 0.75s var(--out), width 0.75s var(--out), height 0.75s var(--out), opacity 0.35s, scale 0.35s; } @keyframes struck { from { scale: 0.86; } 60% { scale: 1.1; } }
+.hit-tile > .ph { position: absolute; inset: 0; width: 100%; height: 100%; background: none; border-radius: 0; } .hit-tile > .save { right: 6px; top: 6px; } .hit-tile.home > .save { opacity: 0; transition: opacity 0.2s; } .hit-tile.home { border-radius: 18px; } .hit-tile.gone { opacity: 0; scale: 0.9; transition-delay: 0s !important; }
+.hit-tile > b { position: absolute; left: 6px; max-width: calc(100% - 12px); padding: 4px 9px; border-radius: 12px; background: #FFFFFF; font-size: 0.8125rem; font-weight: 600; line-height: 1.25; opacity: 0; } .hit-tile.up > b { top: 6px; } .hit-tile.down > b { bottom: 6px; } .hit-tile.home > b { opacity: 1; transition: opacity 0.3s 0.6s; }
 .pitch { padding: 16px 20px 4px; display: flex; flex-direction: column; gap: 6px; } .cover .dock { padding-bottom: max(8px, var(--low)); }
 .links { display: flex; justify-content: center; gap: 28px; }
 
@@ -254,16 +257,16 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 .postcard { flex: none; width: min(280px, 76cqw); margin: 0 auto; border-radius: 20px; overflow: hidden; background: var(--soft); font-size: 0.9375rem; } .postcard .d { padding-bottom: 4px; } .postcard > div:last-child { padding: 14px 16px 18px; } .strip { display: flex; gap: 3px; } .strip > .ph { flex: 1 1 0; min-width: 0; height: 180px; }
 
 /* Short phones: photos give up height first, so the question and its answers keep their room */
-@media (max-width: 350px) { .icons .stab { font-size: 0.6875rem; letter-spacing: -0.03em; } .stabs.icons { padding: 0 4px; } }
+@media (max-width: 350px) { .duo { min-width: 184px; padding: 6px 18px 8px; } .duo-top { font-size: 0.875rem; } .duo-big { font-size: 1.5rem; } .hit-tile > b { font-size: 0.75rem; padding: 3px 8px; } .icons .stab { font-size: 0.6875rem; letter-spacing: -0.03em; } .stabs.icons { padding: 0 4px; } }
 @media (max-height: 740px) {
   h1 { font-size: 1.5rem; } .hero, .mid-size, .lastpin label { font-size: 1.75rem; } .photo-top h1 { font-size: 1.25rem; } .step { gap: 16px; } .photo-top .step { gap: 12px; } .body { gap: 28px; } .slider { gap: 8px; } .part { gap: 12px; } .part .core { gap: 6px; } .part .core .q { margin-top: 4px; } .part .layer:not(.same) > span, .part .layer.same { min-height: 46px; padding-top: 6px; padding-bottom: 6px; }
   .hero-pin { margin-bottom: -36px; } .hero-pin > .ph { height: 34dvh; } .hero-pin.tall > .ph { height: 46dvh; } .hero-pin + * { padding-top: 18px; } .step > .what + .ask.in { padding-top: 12px; } .mosaic.tall { height: 40dvh; }
   .said { min-height: 48px; padding: 8px 14px; } .pics.talk { gap: 8px; } .cta { min-height: 50px; } .dock { padding-top: 8px; padding-bottom: max(12px, var(--low)); } .strip > .ph { height: 104px; } .sheet { gap: 14px; }
-  .pitch { padding-top: 8px; gap: 4px; } .pitch h1 { font-size: 1.25rem; } .pitch .muted { font-size: 0.875rem; } .boards { --card: min(40cqw, calc((100cqh - 415px) / 2)); } .lane { gap: 6px; } .deck { min-height: 260px; } .goes-wide .ph { height: 240px; }
+  .pitch { padding-top: 8px; gap: 4px; } .pitch h1 { font-size: 1.25rem; } .pitch .muted { font-size: 0.875rem; } .deck { min-height: 260px; } .goes-wide .ph { height: 240px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .screen, .step, .step > *, .sheet, .sheet-of > *, .knob, .slip, .moment, .ink2.slam > span, .layer, .layer > span, .goes-wide, .save { animation: fade 0.2s both !important; } .slip.cupid::before { animation: none; } .petals, .hit { display: none; }
-  .sheet-of > *, .sheet-of .ph, .part > * { translate: none !important; scale: none !important; } .tray, .both, .both *, .palat, .half, .pic, .cta { transition: none !important; }
+  .screen, .step, .step > *, .sheet, .sheet-of > *, .knob, .slip, .moment, .ink2.slam > span, .layer, .layer > span, .goes-wide, .save, .hit-tile { animation: fade 0.2s both !important; } .slip.cupid::before { animation: none; } .petals, .hit { display: none; }
+  .sheet-of > *, .sheet-of .ph, .part > * { translate: none !important; scale: none !important; } .tray, .hit-tile, .hit-tile *, .palat, .half, .pic, .cta { transition: none !important; }
 }
 </style>
 </head>
@@ -1553,7 +1556,7 @@ function askAt(d, wi, k) {
   return k === 0 ? [W.q, W.branches.map(b => b.t)] : k === 1 ? [W.branches[d[0]].q, W.branches[d[0]].l.map(x => x[0])]
     : k === 2 ? D.l[qOf(wi, d)] : k === 3 ? [D.v[0], D.v.slice(1, 3)] : CONFESS[W.key];
 }
-const depthOf = (p, wi) => p.d[wi].filter(v => v !== null).length, pinCount = (p, wi) => { const n = pinned(p, wi).length || 1; return `${n} pin${n > 1 ? "s" : ""}`; };
+const depthOf = (p, wi) => p.d[wi].filter(v => v !== null).length, pinCount = (p, wi) => { const n = pinned(p, wi).length || 1; return `${n} fave${n > 1 ? "s" : ""}`; };
 const answersOf = (p, wi) => [list(pinned(p, wi).map(x => lfName(wi, x)))].concat(p.d[wi].map((v, k) => k < 2 || v === null ? null : askAt(p.d[wi], wi, k)[1][v]).filter(x => x !== null)).filter(Boolean);
 
 /* ---------- Scoring (pure) ---------- */
@@ -1631,7 +1634,7 @@ function score(A, B, mg, tg) {
   // The rest for what your picks mean, so Bollywood on one side and old Hindi songs on the other still count.
   let got = 5 * own.length / few + 5 * alike(A, B) + (visits.length ? 7 : 14) * sw.reduce((n, wi) => n + close(wi), 0) / Math.max(2, sw.length), max = 24;
   const sum = [["Worlds you share", own.length, few], ["Answers that match", sw.reduce((n, wi) => n + P[wi].pts - P[wi].own, 0), sw.reduce((n, wi) => n + P[wi].max - P[wi].own, 0)]], near = sw.reduce((n, wi) => n + P[wi].near, 0), pinsBoth = own.reduce((n, wi) => n + bothPins(A, B, wi).length, 0);
-  if (pinsBoth) sum.splice(1, 0, ["Pins you both saved", pinsBoth, null]);
+  if (pinsBoth) sum.splice(1, 0, ["Faves you both saved", pinsBoth, null]);
   if (near) sum.push(["Different picks, same reason", near, null]);
   if (mg && tg) {
     const tb = truths(B), ta = truths(A), g = same(mg, tb) + same(tg, ta);
@@ -1717,7 +1720,7 @@ const THANKS = [["Aby Zachariah","https://unsplash.com/photos/rRnnyVD224U"],["Ad
 // A few moments that aren't an answer: passing the phone, the back turned to you, the first date, the visit.
 const MOMENTS = { TWO: "scroll:0:3", PALAT: "travel:12:2", L6: "area:dates", L20: "ghar:0:0" };
 const shotOf = key => { const [a, b, c] = (MOMENTS[key] || key).replace(/^lf:/, "").split(":"), W = SHOTS[a === "area" || a === "br" ? b : a]; return a === "area" ? W[0] : a === "br" ? W[+c + 1].split(" ")[0] : W[+b + 1].split(" ")[+c + 1]; };
-const photo = (key, w) => { const s = shotOf(key), n = w > 500 ? 900 : 480; return s[0] === "~" ? `https://images.unsplash.com/photo-${s.slice(1)}?w=${n}&q=70&auto=format&fit=crop` : `https://burst.shopifycdn.com/photos/${s}.jpg?width=${n}&format=pjpg&exif=0&iptc=0`; };
+const photo = (key, w) => { const s = shotOf(key), n = w > 500 ? 900 : w < 300 ? 280 : 480; return s[0] === "~" ? `https://images.unsplash.com/photo-${s.slice(1)}?w=${n}&q=70&auto=format&fit=crop` : `https://burst.shopifycdn.com/photos/${s}.jpg?width=${n}&format=pjpg&exif=0&iptc=0`; };
 const okFace = f => /^[0-9ab][0-3]$/.test(f || ""); // older links carry a portrait; nobody draws it any more
 const art = (key, cls, w) => h("img", { class: "ph " + (cls || "art"), "data-area": areaOf(key), alt: "", loading: "lazy", decoding: "async", draggable: "false", src: photo(key, w) });
 const arts = (keys, w) => keys.map(k => art(k, "", w));
@@ -1740,35 +1743,72 @@ const petals = (n, cls) => h("div", { class: "petals " + (cls || ""), "aria-hidd
 // A match in the middle of the game: an arrow across the screen, and petals.
 function cupidHit() { if (CALM) return; const b = h("div", { class: "hit", "aria-hidden": "true" }, svgEl("0 0 200 28", "arrow", '<path d="M18 14H176" stroke="#EFB022" stroke-width="4" stroke-linecap="round"/><path d="M196 14L172 3L178 14L172 25Z" fill="#B51E2E"/><path d="M4 3L20 3L30 14L20 25L4 25L14 14Z" fill="#C4175C"/>'), petals(16, "once")); stage.append(b); setTimeout(() => b.remove(), 3600); }
 
-/* ---------- The homepage: two rows ----------
-   What you love, and what they love, sliding past each other. Every so often the same photo stops in the middle of both. */
-const PIN = (k, cap) => ({ k, cap });
-const LEFT = [PIN("travel:0:2", "A proper trek"), "*0", PIN("ghar:3:0", "A dog, obviously"), PIN("make:7:0", "Sourdough"), "*1", PIN("green:5:1", "Sunflowers"), PIN("music:0:0", "Old songs on vinyl"), "*2", PIN("cook:2:1", "A cake for no reason"), PIN("travel:5:4", "A cabin, no plans"), "*3", PIN("style:2:0", "Sneakers"), PIN("br:food:3", "Sushi, always"), "*4", PIN("br:books:0", "One more chapter"), PIN("ghar:1:0", "Diwali at home"), "*5"];
-const RIGHT = [PIN("br:ghar:3", "A cat, who allows it"), "*3", PIN("br:wheels:0", "Long rides"), PIN("br:cook:1", "Slow Sunday cooking"), "*0", PIN("fit:2:0", "Sunrise yoga"), PIN("br:films:0", "Bollywood, loudly"), "*5", PIN("travel:2:2", "Cherry blossoms"), PIN("br:tea:0", "Cutting chai"), "*2", PIN("br:make:2", "Pottery on Saturdays"), PIN("nerd:1:0", "Space, all of it"), "*1", PIN("wheels:2:5", "A small yellow scooter"), PIN("br:style:5", "Plain white linen"), "*4"];
-const SHARED = [["food:3:2", "Pizza"], ["coffee:7:0", "Latte art"], ["dates:0:1", "Walks by the sea"], ["br:music:0", "Dholak nights"], ["books:1:3", "Love stories"], ["tea:6:0", "Matcha"]];
+/* ---------- The homepage: everyone's tastes, on fast-forward ----------
+   A wall of what lots of people love races past. It brakes, the ones the two of you share light up one by one, and they fly together into a board.
+   Then the next two people. The names are made up. */
+const WALL = [["coffee:7:0", "Latte art"], ["travel:0:2", "Trekking"], ["br:books:0", "Reading"], ["ghar:3:0", "Dogs"],
+  ["food:3:2", "Pizza"], ["br:music:0", "Dholak nights"], ["br:make:2", "Pottery"], ["dates:0:1", "Sea walks"],
+  ["tea:6:0", "Matcha"], ["br:sport:0", "Cricket"], ["green:5:1", "Sunflowers"], ["br:wheels:0", "Long rides"],
+  ["br:films:14", "The cinema"], ["make:7:0", "Sourdough"], ["travel:2:2", "Cherry blossoms"], ["br:tea:0", "Cutting chai"],
+  ["fit:2:0", "Sunrise yoga"], ["music:0:0", "Old vinyl"], ["br:food:4", "Dessert"], ["br:ghar:3", "Cats"],
+  ["br:coffee:2", "Pour over"], ["br:out:1", "Live music"], ["style:2:0", "Sneakers"], ["books:1:3", "Love stories"],
+  ["travel:5:4", "Cabins"], ["br:cook:1", "Slow cooking"], ["nerd:1:0", "Space"], ["br:food:3", "Sushi"],
+  ["cook:2:1", "Baking cakes"], ["br:travel:1", "Beaches"], ["br:nerd:2", "Board games"], ["wheels:2:5", "Scooters"],
+  ["ghar:1:0", "Diwali"], ["br:make:5", "Photography"], ["br:food:1", "Biryani"], ["br:out:8", "Sunsets"],
+  ["br:style:5", "White linen"], ["br:fit:1", "Morning runs"], ["br:green:2", "House plants"], ["br:films:0", "Bollywood"]];
+const CROWD = ["Meera", "Kabir", "Zoya", "Arjun", "Ananya", "Rohan", "Tara", "Vikram", "Naina", "Dev", "Ira", "Farhan", "Kavya", "Aditya", "Sana", "Nikhil", "Rhea", "Ishaan", "Priya", "Sameer", "Leela", "Karan", "Diya", "Neel"];
 function homeBoard() {
-  // Three rounds of each row, so there is always more on both sides. Only the middle one takes part.
-  const make = (list, title, them) => { const track = h("div", { class: "track" }, [0, 1, 2].map(r => list.map(x => { const s = x[0] === "*" ? SHARED[+x[1]] : null; return h("div", { class: "pin" + (s ? " twinpin" : ""), "data-s": s && r === 1 ? x[1] : null }, h("span", { class: "shot" }, art(s ? s[0] : x.k), save(true)), h("span", { class: "cap" }, h("span", { class: "b" }, s ? s[1] : x.cap))); })));
-    track.querySelectorAll("img").forEach(i => i.removeAttribute("loading")); return h("div", { class: "lane" }, who(title, them), track); };
-  const L = make(LEFT, "What you love"), R = make(RIGHT, "What they love", true), pic = art(SHARED[0][0], "", 900), say = h("span", null, "Both of you"), hit = h("div", { class: "both" }, pic, save(true), h("p", { class: "tag" }, mark(), say));
-  const box = h("div", { class: "boards", "aria-hidden": "true" }, L, R, hit), tracks = [L.lastChild, R.lastChild];
-  fetchAhead(SHARED.slice(0, 1).map(s => s[0]), 900); setTimeout(() => fetchAhead(SHARED.map(s => s[0]), 900), 1500); setTimeout(() => fetchAhead(WORLDS.map(w => `area:${w.key}`)), 2500);
-  let n = -1;
-  function place(track, k, dur) {
-    const p = track.querySelector(`[data-s="${k}"]`);
-    track.style.transition = dur ? `transform ${dur}ms cubic-bezier(0.45, 0, 0.15, 1)` : "none"; track.style.transform = `translateX(${Math.round(box.clientWidth / 2 - p.offsetLeft - p.offsetWidth / 2)}px)`; return p.firstChild;
+  let met = Math.floor(Math.random() * CROWD.length);
+  const COLS = 4, NAP = ms => new Promise(r => setTimeout(r, ms)), list = c => WALL.map((x, i) => [x, i]).filter(x => x[1] % COLS === c);
+  const tile = ([[k, cap], i]) => h("div", { class: "tile", "data-k": k, "data-cap": cap }, art(k, "", 240), h("span", null, CROWD[(i * 7) % CROWD.length]));
+  // Every column twice over, so it can go round for ever.
+  const cols = Array.from({ length: COLS }, (_, c) => ({ el: h("div", { class: "col" }, [0, 1].map(() => list(c).map(tile))), dir: c % 2 ? 1 : -1, pace: [1, 0.82, 1.14, 0.92][c], at: c * 170, tall: 1 }));
+  cols.forEach(c => c.el.querySelectorAll("img").forEach(i => i.removeAttribute("loading")));
+  const top = h("p", { class: "duo-top" }, "You and"), big = h("p", { class: "duo-big" }, CROWD[0]), duo = h("div", { class: "duo" }, top, big), wall = h("div", { class: "wall" }, cols.map(c => c.el));
+  const box = h("div", { class: "rush", "aria-hidden": "true" }, wall, duo), on = () => box.isConnected;
+  const put = c => { c.at = ((c.at % c.tall) + c.tall) % c.tall; c.el.style.transform = `translate3d(0,${-c.at}px,0)`; };
+  const size = () => cols.forEach(c => { c.tall = c.el.scrollHeight / 2 || 1; put(c); });
+  // The race: quick off the mark, flat out, then a long brake. The names spin with it.
+  const race = ms => new Promise(done => {
+    const t0 = performance.now(), brake = 1500; let last = t0, flip = 0, n = met = (met + 1 + Math.floor(Math.random() * 3)) % CROWD.length;
+    requestAnimationFrame(function step(now) {
+      if (!on()) return; const t = now - t0, dt = Math.max(0, Math.min(48, now - last)); last = now;
+      const v = t < 450 ? Math.max(0, t / 450) : t < ms - brake ? 1 : Math.pow(Math.max(0, (ms - t) / brake), 1.7);
+      cols.forEach(c => { c.at -= c.dir * c.pace * v * 1.15 * dt; put(c); });
+      if (now - flip > 70 + (1 - v) * 260 && v > 0.03) { flip = now; big.textContent = CROWD[n = (n + 5) % CROWD.length]; }
+      t < ms ? requestAnimationFrame(step) : done(big.textContent = CROWD[met]);
+    });
+  });
+  // Which ones you share: spread over the columns, clear of the names in the middle.
+  function shared(n) {
+    const H = box.clientHeight, W = box.getBoundingClientRect(), want = n === 5 ? [1, 2, 1, 1] : [1, 2, 2, 1];
+    return cols.flatMap((c, i) => [...c.el.children].map(el => { const r = el.firstChild.getBoundingClientRect(); return { el, x: r.left - W.left, y: r.top - W.top, w: r.width, h: r.height }; }).filter(r => r.y > -r.h * 0.3 && r.y + r.h * 0.7 < H)
+      .sort((a, b) => (Math.abs(b.y + b.h / 2 - H / 2) - Math.abs(a.y + a.h / 2 - H / 2)) * (i % 3 ? 1 : -1)).slice(0, want[i])).sort((a, b) => a.x - b.x || a.y - b.y);
   }
-  function next(first) {
-    if (!box.isConnected) return;
-    box.classList.remove("met"); n = (n + 1) % SHARED.length;
-    const d = first ? 0 : 2600, a = place(tracks[0], n, d), b = place(tracks[1], n, d);
-    setTimeout(() => { if (!box.isConnected) return; const at = e => { let y = 0; for (let x = e; x && x !== box; x = x.offsetParent) y += x.offsetTop; return y; }; const top = at(a); hit.style.top = top + "px"; hit.style.height = at(b) + b.offsetHeight - top + "px"; hit.style.setProperty("--in", `calc(50% - ${a.offsetWidth / 2 + 24}px)`); pic.src = photo(SHARED[n][0], 900); hit.dataset.n = n; say.textContent = `${SHARED[n][1]}. Both of you`;
-      box.classList.add("met"); }, first ? 1100 : d + 350);
-    if (!CALM) setTimeout(next, d + 4400);
+  // Their places on the board: two rows of three, or a wide one and four.
+  function places(n) {
+    const g = 8, pad = 20, W = box.clientWidth - pad * 2, H = box.clientHeight - 8, w = (W - g * 2) / 3, hh = (H - g) / 2, at = (c, r, s) => ({ x: pad + c * (w + g), y: 4 + r * (hh + g), w: w * s + g * (s - 1), h: hh, up: !r });
+    return n === 5 ? [at(0, 0, 1), at(0, 1, 2), at(1, 0, 1), at(2, 0, 1), at(2, 1, 1)] : [at(0, 0, 1), at(0, 1, 1), at(1, 0, 1), at(1, 1, 1), at(2, 0, 1), at(2, 1, 1)];
   }
-  // Places are measured, so wait for the lettering (but not for long).
-  const go1 = once(() => requestAnimationFrame(() => next(true)), 0); document.fonts.ready.then(go1); setTimeout(go1, 1500);
-  return box;
+  const lay = (el, r) => Object.assign(el.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+  const hitOf = k => { const pic = art(k.dataset.k, "", 480); pic.removeAttribute("loading"); return h("div", { class: "hit-tile", style: `background-image:url("${photo(k.dataset.k, 240)}")` }, pic, save(true), h("b", null, k.dataset.cap)); };
+  const count = (name, n) => { top.textContent = `You and ${name}`; big.textContent = `${n} the same`; };
+  async function play() {
+    await document.fonts.ready; if (!on()) return; size();
+    if (CALM) { const P = places(6), L = [4, 0, 8, 7, 23, 10].map(i => [...wall.querySelectorAll(".tile")].find(t => t.dataset.k === WALL[i][0])); L.forEach((t, i) => { const e = hitOf(t); lay(e, P[i]); e.classList.add("home", P[i].up ? "up" : "down"); box.insertBefore(e, duo); }); box.classList.add("still", "done"); box.dataset.round = 1; count("Meera", 6); return; }
+    for (let round = 0; on(); round++) {
+      const n = round % 3 === 1 ? 5 : 6; size(); box.classList.remove("still", "done"); top.textContent = "You and";
+      const name = await race(round ? 3600 : 4200); if (!on()) return;
+      const S = shared(n), hits = S.map(r => hitOf(r.el)); await NAP(420); box.classList.add("still");
+      for (let i = 0; i < S.length && on(); i++) { lay(hits[i], S[i]); box.insertBefore(hits[i], duo); S[i].el.style.opacity = 0; count(name, i + 1); duo.classList.remove("beat"); void duo.offsetWidth; duo.classList.add("beat"); await NAP(250); }
+      await NAP(260); if (!on()) return;
+      const P = places(S.length); hits.forEach((e, i) => { e.style.transitionDelay = i * 35 + "ms"; e.classList.add("home", P[i].up ? "up" : "down"); lay(e, P[i]); }); box.classList.add("done"); box.dataset.round = round + 1;
+      if (round < 2) Snd.fx("same");
+      if (!round) setTimeout(() => fetchAhead(WORLDS.map(w => `area:${w.key}`)), 900);
+      await NAP(4200); hits.forEach(e => e.classList.add("gone")); S.forEach(r => { r.el.style.opacity = ""; }); setTimeout(() => hits.forEach(e => e.remove()), 420);
+    }
+  }
+  requestAnimationFrame(play); return box;
 }
 
 /* ---------- Boards of answers ---------- */
@@ -1836,11 +1876,13 @@ function tray(show) {
     drop(v) { const b = M.get(v); if (b) { M.delete(v); b.remove(); tidy(); } } };
 }
 /* ---------- Sound ----------
-   One background tune, an audio file next to this page, looping from the first tap to the result. To change the music, replace the file and its length.
+   Every board has its own music, in tunes/, and it changes as you move from one to the next. The homepage and the result have romantic ones.
    The small sounds on taps and matches are generated here. Browsers only allow sound after a first tap. */
 
-// len: seconds in one loop. lead: seconds of repeated music before it, so the join can't be heard.
-const TUNE = { src: "tune.m4a", vol: 0.38, page: "https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/still-dreams/" };
+const MUSIC = { at: "tunes/", vol: 0.7, page: "https://freemusicarchive.org/music/holiznacc0/" };
+// Kinds that sound different from the rest of their board: matcha isn't chai, and pizza isn't biryani.
+const OWN_MUSIC = { "tea:6": "matcha", "food:7": "pizza", "travel:1": "beach", "music:5": "rock", "music:7": "jazz", "music:6": "dance", "fit:8": "dance", "out:2": "dance" };
+const musicOf = (wi, kind) => OWN_MUSIC[`${WORLDS[wi].key}:${kind}`] || WORLDS[wi].key;
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 function makeSound(ac) {
   const sr = ac.sampleRate, plucks = new Map();
@@ -1924,45 +1966,52 @@ function makeSound(ac) {
 
 // The player.
 const Snd = (() => {
-  let E = null, el = null, vol = null, going = false, on = true;
+  // Two players take turns, so one piece can fade out while the next fades in.
+  let E = null, two = [], cur = -1, now = null, want = "home", busy = false, on = true;
+  const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
   try { on = localStorage.getItem("ss.song") !== "off"; } catch {}
   const live = () => E && on && E.ac.state === "running";
   // Music from the start, on every screen. Some browsers trust the page with sound straight away; the others need one tap, anywhere.
   document.addEventListener("DOMContentLoaded", () => { if (!on) return; make(); if (E && E.ac.state === "running") play(); else if (E) E.ac.addEventListener("statechange", () => { if (live()) play(); paint(); }); paint(); });
-  // The recording plays whole and untouched: it goes past the game's own effects, with only its loudness set.
+  // The recordings go past the game's own effects, with only their loudness set.
   function make() {
     const AC = window.AudioContext || window.webkitAudioContext; if (E || !AC) return; try { E = makeSound(new AC()); } catch { return; }
-    el = new Audio(); el.loop = true; el.preload = "auto"; el.src = TUNE.src;
-    vol = E.ac.createGain(); vol.gain.value = 0; E.ac.createMediaElementSource(el).connect(vol); vol.connect(E.ac.destination);
+    two = [0, 1].map(() => { const el = new Audio(), g = E.ac.createGain(); el.loop = true; el.preload = "auto"; g.gain.value = 0; E.ac.createMediaElementSource(el).connect(g); g.connect(E.ac.destination); return { el, g, woken: false }; });
   }
-  const fade = (v, d) => { const g = vol.gain, t = E.ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + d); };
-  // If the song doesn't arrive, the game carries on with its small sounds only.
+  const fade = (p, v, d) => { const g = p.g.gain, t = E.ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + d); };
+  // Move to the music this screen wants. Until it has loaded, or if it never does, the last piece carries on.
   function play() {
-    if (!el || going) return; going = true;
-    const p = el.play(); fade(TUNE.vol, 1.2); if (p) p.catch(() => { going = false; });
+    if (!two.length || busy || document.hidden || !on) return;
+    if (now === want) { const p = two[cur]; if (p.el.paused) p.el.play().then(() => fade(p, MUSIC.vol, 0.8)).catch(() => {}); return; }
+    const name = want, old = two[cur], nx = cur === 0 ? 1 : 0, p = two[nx]; busy = true;
+    p.woken = true; p.el.src = `${MUSIC.at}${name}.m4a`;
+    const late = new Promise((_, no) => setTimeout(no, 9000));
+    Promise.race([p.el.play(), late]).then(() => { cur = nx; now = name; fade(p, MUSIC.vol, old ? 0.9 : 1.4); if (old) { fade(old, 0, 0.9); setTimeout(() => { if (two[cur] !== old) old.el.pause(); }, 950); } if (!on || document.hidden) p.el.pause(); }, () => { p.el.pause(); if (want === name) want = now || want; })
+      .finally(() => { busy = false; if (now && want !== now) play(); });
   }
-  const hush = d => { going = false; fade(0, d); };
-  // Called on every tap: the first one is what lets the browser make sound at all.
+  function scene(name) { if (name === want) return; want = name; if (live()) play(); }
+  const hush = d => { two.forEach(p => fade(p, 0, d)); };
+  // Called on every tap: the first one is what lets the browser make sound at all, and on iPhones each player needs its own.
   function wake() {
     if (!on || document.hidden) return;
     setTimeout(paint, 250);
     make(); if (!E) return;
     if (E.ac.state !== "running") E.ac.resume().then(paint).catch(() => {});
-    play();
+    play(); const idle = two.find(p => !p.woken); if (idle) { idle.woken = true; idle.el.src = SILENT; idle.el.play().then(() => { if (idle.el.src === SILENT) idle.el.pause(); }).catch(() => {}); }
   }
   function paint() { document.querySelectorAll(".snd").forEach(b => { const w = on && !live(); b.setAttribute("aria-pressed", String(on)); b.classList.toggle("off", !on); b.classList.toggle("wait", w); }); }
   ["click", "touchend", "keydown"].forEach(e => addEventListener(e, wake, { capture: true, passive: true }));
-  document.addEventListener("visibilitychange", () => { if (!E) return; if (document.hidden) { el.pause(); going = false; E.ac.suspend(); } else if (on) { E.ac.resume(); play(); } });
+  document.addEventListener("visibilitychange", () => { if (!E) return; if (document.hidden) { two.forEach(p => p.el.pause()); E.ac.suspend(); } else if (on) { E.ac.resume(); play(); } });
   return {
     fx(name, x) { if (live()) try { E.F[name](E.fxBus, E.ac.currentTime + 0.01, x); } catch {} },
     button() {
       const b = document.createElement("button"); b.type = "button"; b.className = "snd"; b.setAttribute("aria-label", "Sound"); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="cone" d="M3 9.500h3.500L12 5v14l-5.500-4.500H3z"/><path class="wv" d="M15.500 9.500a4 4 0 0 1 0 5"/><path class="wv" d="M18.300 7a8 8 0 0 1 0 10"/><path class="no" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><b>Tap for sound</b>';
       b.addEventListener("click", e => { e.stopPropagation();
-        if (on && b.classList.contains("wait")) { wake(); } else { on = !on; try { localStorage.setItem("ss.song", on ? "on" : "off"); } catch {} if (on) wake(); else if (E) { hush(0.6); setTimeout(() => { if (!on) { el.pause(); E.ac.suspend(); } }, 850); } }
+        if (on && b.classList.contains("wait")) { wake(); } else { on = !on; try { localStorage.setItem("ss.song", on ? "on" : "off"); } catch {} if (on) wake(); else if (E) { hush(0.6); setTimeout(() => { if (!on) { two.forEach(p => p.el.pause()); E.ac.suspend(); } }, 850); } }
         paint(); });
       setTimeout(paint, 0); return b;
     },
-    get state() { return { on, live: live(), playing: going && !el.paused, vol: vol && +vol.gain.value.toFixed(2) }; }
+    scene, get state() { const p = two[cur]; return { on, live: live(), want, now, playing: !!p && !p.el.paused, at: p ? +p.el.currentTime.toFixed(1) : 0, vol: p ? +p.g.gain.value.toFixed(2) : 0 }; }
   };
 })();
 
@@ -2027,6 +2076,7 @@ const SCREENS = {};
 function go(screen) { S.screen = screen; render(); }
 function render() {
   const el = (SCREENS[S.screen] || SCREENS.cover)();
+  if (S.screen !== "tune") Snd.scene({ pair: "match", date: "dates", board: S.board ? musicOf(S.board.wi, (S.board.p.d[S.board.wi] || [])[0]) : "home" }[S.screen] || "home");
   if (S.screen !== "tune" && !el.querySelector(".snd")) el.prepend(Snd.button());
   stage.replaceChildren(el);
 }
@@ -2070,14 +2120,14 @@ SCREENS.board = () => { const { p, wi, back } = S.board;
 
 SCREENS.cover = () => h("div", { class: "screen cover" }, h("header", { class: "mast" }, h("span", { class: "brand" }, "Same Same"), cherubs()), homeBoard(),
   h("div", { class: "pitch" }, h("h1", null, "A new kind of matching for dating apps"), h("p", { class: "muted" }, "Save what you love and send it to your match. The more you share, the higher your vibe score.")),
-  h("div", { class: "dock" }, cta("Start my board", () => startTune("me")), h("div", { class: "links" }, link("Credits", () => go("credits")), link("Same Same evening?", () => go("studyIn")))));
+  h("div", { class: "dock" }, cta("Start my board", () => startTune("me")), h("div", { class: "links" }, link("Same Same evening?", () => go("studyIn")))));
 
-// The song and the Unsplash photos ask that their makers are named; Burst doesn't, and we'd like to.
+// The music, Burst and Unsplash don't ask for a credit; we'd like to give one.
 SCREENS.credits = () => {
   const out = (text, href) => h("a", { class: "u", href, target: "_blank", rel: "noopener" }, text);
   const part = (t, d) => h("div", { class: "tight" }, h("h1", null, t), h("p", { class: "muted" }, d));
   return h("div", { class: "screen" }, bar(() => go("cover")), h("div", { class: "body" },
-    part("Music", [out("Still Dreams", TUNE.page), " by Ketsa, ", out("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"), ". Converted to a smaller file."]),
+    part("Music", ["Everything is by ", out("HoliznaCC0", MUSIC.page), ", who gives it away with ", out("no rights reserved", "https://creativecommons.org/publicdomain/zero/1.0/"), ". Cut to a minute each."]),
     part("Photos", ["Most are from ", out("Burst", "https://www.shopify.com/stock-photos"), ", by Shopify's photographers. The rest are from ", out("Unsplash", "https://unsplash.com"), ", by ", THANKS.map(([n, u], i) => [i ? ", " : "", out(n, u)]), "."])));
 };
 
@@ -2156,7 +2206,7 @@ SCREENS.tune = () => {
     // A finished board. peek: you're only looking back at it.
     surface(wi, peek) {
       const W = WORLDS[wi], A = ref && ref.w.includes(wi) ? ref : null, n = peek ? null : after();
-      const on = peek ? `Back to ${WORLDS[T.cur[1]].name.toLowerCase()}` : !n ? T.rec ? "Now, you two" : `Now it's ${ref.n}'s turn` : n[0] === "line" ? "One pin left" : n[0] === "visit" ? `Visit one of ${ref.n}'s worlds` : `Next board: ${WORLDS[n[1]].name}`;
+      const on = peek ? `Back to ${WORLDS[T.cur[1]].name.toLowerCase()}` : !n ? T.rec ? "Now, you two" : `Now it's ${ref.n}'s turn` : n[0] === "line" ? "One thing left" : n[0] === "visit" ? `Visit one of ${ref.n}'s worlds` : `Next board: ${WORLDS[n[1]].name}`;
       const L = A ? layers(T.p, A, wi) : [], hits = L.filter(x => x.same).length;
       let what;
       if (L.length) {
@@ -2199,6 +2249,7 @@ SCREENS.tune = () => {
     if (!T.cur) T.cur = steps()[0];
     const [kind, i] = T.cur, k = deepIn(T.cur), view = STEP[kind](i, T, api);
     T.step = steps().findIndex(s => id(s) === id(T.cur));
+    Snd.scene(k >= 0 ? musicOf(i, (T.p.d[i] || [])[0]) : "home");
     head.className = "bar" + (view.over ? " over" : "");
     mid.replaceChildren(view.over ? "" : k >= 0 ? chips(i) : h("p", { class: "where" }, view.label || ""));
     screen.classList.toggle("photo-top", !!view.over);
@@ -2286,7 +2337,7 @@ const STEP = {
   worlds(i, T, api) {
     return choose({ title: "What could you talk about for an hour?", tip: api.ref ? `Your turn. We'll tell you the moment you match ${api.ref.n}.` : null, layout: "pics worlds", min: 2, max: WORLDS.length, go: n => `Make ${n} boards`, start: T.p.w,
       options: WORLDS.map(w => ({ key: `area:${w.key}`, t: w.key === "tea" ? "Matcha & tea" : w.name, d: NICHE[w.key] })), groups: ROWS.map(g => ({ ...g, icon: ticon(g.d) })), tabs: "icons", nudge: "worlds",
-      react: (ps, v) => { const n = ps.length, key = `area:${WORLDS[v].key}`; if (ps.includes(v)) Snd.fx("pick", WORLDS[v].key); else { Snd.fx("tap"); return api.hush(); }
+      react: (ps, v) => { const n = ps.length, key = `area:${WORLDS[v].key}`; Snd.scene(ps.length ? WORLDS[ps.includes(v) ? v : ps[ps.length - 1]].key : "home"); if (ps.includes(v)) Snd.fx("pick", WORLDS[v].key); else { Snd.fx("tap"); return api.hush(); }
         api.say(n === 1 ? REACT_WORLD[ps[0]] : n === 2 ? pairOf(ps[0], ps[1])[1]
           : [`${WORLDS[ps[2]].name} too? Great range.`, "Four. You'll never run out of conversation.", "Five. Do you sleep?", "Six. Just say all of them.", "Seven. This is a personality.", "Eight. Clear your evening."][Math.min(n, 8) - 3], key); },
       save: v => { T.p.w = v.slice().sort((a, b) => a - b); T.p.d = WORLDS.map(() => null); T.p.x = {}; T.cut = {}; T.done = new Set([...T.done].filter(s => s.startsWith("guess")));
@@ -2310,18 +2361,18 @@ const STEP = {
     if (one) return choose({ ...base, tip: wi === T.p.v ? "Not your thing? Go with your gut." : null, max: 1, later: api.later, save: v => { T.p.d[wi] = [v, null, null, null, null]; fetchAhead(W.branches[v].l.map((_, k) => `lf:${W.key}:${v}:${k}`)); }, react: v => api.reply(wi, 0, REACT[W.key][v][0]) });
     return choose({ ...base, tip: "Save up to five.", min: 1, max: 5, full: () => api.say("Five's the limit. Let one go first."), go: n => n === 1 ? "Open it" : `Open all ${n}`,
       save: vs => { T.p.d[wi] = [vs[0], null, null, null, null]; T.p.x = { ...T.p.x, [wi]: vs.slice(1).map(b => [b, null]) }; },
-      react: (ps, v) => { if (!ps.includes(v)) { Snd.fx("tap"); return api.hush(); } fetchAhead(W.branches[v].l.map((_, k) => `lf:${W.key}:${v}:${k}`)); api.saved(wi, [v, null], REACT[W.key][v][0]); } });
+      react: (ps, v) => { if (!ps.includes(v)) { Snd.fx("tap"); return api.hush(); } Snd.scene(musicOf(wi, v)); fetchAhead(W.branches[v].l.map((_, k) => `lf:${W.key}:${v}:${k}`)); api.saved(wi, [v, null], REACT[W.key][v][0]); } });
   },
   leaf(wi, T, api) {
     const W = WORLDS[wi], one = T.study || wi === T.p.v, ks = kindsOf(T.p, wi), all = ks.flatMap(b => W.branches[b].l.map((_, k) => [b, k])), at = v => all[v], g1 = ks.length === 1 ? goes(goesWith(T.p, wi, ks[0])) : null;
     const base = { title: ks.length === 1 ? W.branches[ks[0]].q : "Now, which ones?", layout: "pics leaves", first: g1, options: all.map(x => ({ key: lfKey(wi, x), t: lfName(wi, x), d: W.branches[x[0]].l[x[1]][1] })), advance: api.advance, leaving: (el, v) => api.open(el, picOf(T.p, wi)) };
     if (one) return choose({ ...base, max: 1, later: api.later, wait: 520, save: v => { T.p.d[wi][1] = at(v)[1]; fetchAhead([picOf(T.p, wi)], 860); }, react: v => api.reply(wi, 1, REACT[W.key][ks[0]][v + 1]) });
-    return choose({ ...base, tip: "Save as many as you like.", min: 1, max: 12, full: () => api.say("Twelve pins. That's a full board."), go: n => n === 1 ? "Save 1 pin" : `Save ${n} pins`,
+    return choose({ ...base, tip: "Save as many as you like.", min: 1, max: 12, full: () => api.say("Twelve faves. That's a full board."), go: n => n === 1 ? "Save 1 fave" : `Save ${n} faves`,
       groups: ks.length > 1 ? ks.map(b => ({ t: W.branches[b].t, vs: all.map((x, v) => v).filter(v => all[v][0] === b) })) : null,
       // The questions are about your first pin, or about one you share with whoever sent you this.
       save: vs => { const L = vs.map(at), A = api.ref && api.ref.w.includes(wi) ? api.ref.d[wi] : null, top = (A && (L.find(x => eq(x, A)) || L.find(x => x[0] === A[0]))) || L[0];
         T.p.d[wi] = [top[0], top[1], null, null, null]; T.p.x = { ...T.p.x, [wi]: L.filter(x => x !== top).concat(ks.filter(b => !L.some(x => x[0] === b)).map(b => [b, null])) }; fetchAhead([picOf(T.p, wi)], 860); },
-      react: (ps, v) => { if (!ps.includes(v)) { Snd.fx("tap"); return api.hush(); } api.saved(wi, at(v), REACT[W.key][at(v)[0]][at(v)[1] + 1]); } });
+      react: (ps, v) => { if (!ps.includes(v)) { Snd.fx("tap"); return api.hush(); } Snd.scene(musicOf(wi, at(v)[0])); api.saved(wi, at(v), REACT[W.key][at(v)[0]][at(v)[1] + 1]); } });
   },
   // The pin, opened: its photo, what it is, and the question that goes with it.
   deep(wi, T, api) {
@@ -2354,7 +2405,7 @@ const STEP = {
     input.addEventListener("input", () => { T.p.l = input.value; });
     const finish = once(() => { T.p.l = input.value.trim(); api.advance(); }, 0);
     input.addEventListener("keydown", e => { if (e.key === "Enter") finish(); });
-    return { label: "Your last pin", body: [h("div", { class: "lastpin" }, h("label", { for: "line" }, LINE_Q), input), h("p", { class: "muted in" }, T.study ? "Finish the sentence, and you're done." : "Whoever you match with will see it.")], dock: cta(T.study ? "Finish" : "Pin it", finish) };
+    return { label: "One last thing", body: [h("div", { class: "lastpin" }, h("label", { for: "line" }, LINE_Q), input), h("p", { class: "muted in" }, T.study ? "Finish the sentence, and you're done." : "Whoever you match with will see it.")], dock: cta(T.study ? "Finish" : "Add it", finish) };
   }
 };
 
@@ -2384,7 +2435,7 @@ function tabs(current) {
   return h("nav", { class: "tabs" }, t("mine", heart(), "My board"), t("home", svgEl("0 0 24 24", "pairs", '<rect x="3" y="3" width="12" height="12" rx="3.500"/><rect x="9" y="9" width="12" height="12" rx="3.500"/>'), "Matches"));
 }
 const sendMine = screen => sendSheet(screen, { title: "Send it to your match.", head: "Do we match?", card: `${S.me.n} made a board: ${names(S.me.w)}. Guess, then make yours.`, pics: S.me.w.slice(0, 3).map(w => picOf(S.me, w)),
-  text: `Do we match? 💘 I made a board: ${names(S.me.w)}. Guess my pins, then make yours, and see how same same we are:`, link: linkFor("v6", S.me), note: "They play on their own phone. When they send theirs back, open it here.", together: true });
+  text: `Do we match? 💘 I made a board: ${names(S.me.w)}. Guess my faves, then make yours, and see how same same we are:`, link: linkFor("v6", S.me), note: "They play on their own phone. When they send theirs back, open it here.", together: true });
 
 SCREENS.mine = () => {
   let armed = false;
@@ -2437,7 +2488,7 @@ SCREENS.home = () => {
       h("span", { class: "under" }, h("span", { class: "name" }, x.p.n), x.turn ? null : rate(x.R.total)), h("span", { class: "muted" }, x.turn === "mine" ? "Your turn to visit" : x.turn ? "Waiting for their visit" : x.R.band.name)); };
   const screen = h("div", { class: "screen" }, h("div", { class: "body" },
     h("div", { class: "tight in lead" }, h("h1", { class: "hero" }, mine ? `${mine.p.n} is waiting for you.` : top ? `${top.p.n} is your closest.` : real.length ? `Over to ${real[0].p.n}.` : "Now, who's your same same?"),
-      mine ? h("p", null, "Visit one of their worlds and you'll both get your score.") : top ? null : h("p", null, real.length ? "Your score is ready as soon as they've visited one of your worlds." : "Send your board to the person you're thinking of. They guess a few of your pins, then make their own."),
+      mine ? h("p", null, "Visit one of their worlds and you'll both get your score.") : top ? null : h("p", null, real.length ? "Your score is ready as soon as they've visited one of your worlds." : "Send your board to the person you're thinking of. They guess a few of your faves, then make their own."),
       mine ? cta("Pick a world to visit", () => startTune("visit", false, mine.p, S.partners[mine.i])) : real.length ? null : cta("Send to your match", () => sendMine(screen))),
     real.length ? h("div", { class: "matches" }, real.map(row)) : null,
     h("div", { class: "tight" }, h("h2", null, "Three made-up people, to try it on"),
@@ -2454,7 +2505,7 @@ const grid = (A, R, B) => R.order.map(wi => EMOJI[WORLDS[wi].key] + (R.visits.in
 // Two people, one world: what you saved as photos, and what you said on slips, side by side. Whatever's the same goes wide.
 function compare(A, B, wi) {
   const L = layers(A, B, wi), s = shared(A, B, wi), said = L.filter(x => x.k > 1), leaf = L.find(x => x.k === 1 && x.near), kind = L.find(x => x.k === 0);
-  return [s ? wide(s[0], s[1]) : null, kind && !(s && s[2] === 2) ? two(pin(picOf(A, wi), leafOf(A, wi)), pin(picOf(B, wi), leafOf(B, wi)), "same-h") : null, leaf && leaf.near ? h("p", { class: "in" }, `Different pins, same reason: ${MEANS[leaf.near]}.`) : null, said.length ? h("div", { class: "in" }, core(said, B.n)) : null];
+  return [s ? wide(s[0], s[1]) : null, kind && !(s && s[2] === 2) ? two(pin(picOf(A, wi), leafOf(A, wi)), pin(picOf(B, wi), leafOf(B, wi)), "same-h") : null, leaf && leaf.near ? h("p", { class: "in" }, `Different faves, same reason: ${MEANS[leaf.near]}.`) : null, said.length ? h("div", { class: "in" }, core(said, B.n)) : null];
 }
 
 /* Halfway: one of you has visited and the other hasn't. What matched so far, but no score: half a score would only change later */
@@ -2485,13 +2536,13 @@ SCREENS.pair = () => {
   if (!seen.has(x.p)) return h("div", { class: "screen" }, palat(() => { seen.add(x.p); go("pair"); }));
   // Over a link, each phone only knows its own guesses, so they're told apart from the score.
   const right = (gs, p, say) => { const t = truths(p); return gs && gs.length === t.length ? say(same(gs, t), t.length) : null; };
-  const guessLines = x.remote ? [right(x.mg, B, (n, of) => `You guessed ${n} of ${of} of ${B.n}'s pins.`), right(x.tg, S.me, (n, of) => `${B.n} guessed ${n} of ${of} of yours.`)].filter(Boolean) : [];
+  const guessLines = x.remote ? [right(x.mg, B, (n, of) => `You guessed ${n} of ${of} of ${B.n}'s faves.`), right(x.tg, S.me, (n, of) => `${B.n} guessed ${n} of ${of} of yours.`)].filter(Boolean) : [];
   const s = bestPin(me, B, R), rest = (p, o) => pinsOf(p).filter(k => (!s || k.pic !== s.key) && !pinned(o, k.wi).some(x => lfKey(k.wi, x) === k.pic)).slice(0, 3), also = inCommon(me, B, R, s && s.key), long = R.band.print.length > 2;
   // The result, a page at a time: the score first, then everything it's made of.
   const both2 = (also.length ? also.length + (s.n === 2 ? 1 : 0) : 0), part = (t, ...el) => parts.push({ t, el: h("div", { class: "part" }, el) }), parts = [];
   part("Score", h("div", { class: "verdict" }, h("p", { class: "count" }, wing(true), h("b", null, R.total), wing()), h("p", { class: "muted" }, "of 36"), h("h1", { class: "result", style: `font-size:${long ? 10 : 14}cqw` }, ink2(long ? R.band.print : R.band.print.join(" "), offFor(R.total), "slam")), h("p", { class: "lede" }, R.band.say + (demo ? ` ${B.n} is made up.` : ""))),
     s ? h("div", { class: "goes-wide fill" }, wide(s.key, `${s.t}, both of you`)) : h("div", { class: "sides fill" }, h("div", null, who("You"), art(picOf(me, me.w[0]), "")), h("div", null, who(B.n, true), art(picOf(B, B.w[0]), ""))), R.total >= 18 && !CALM ? petals(18, "once") : null);
-  spread(also.slice(0, 12)).forEach((L, i, all) => part(i ? `${L.length} more` : `${both2} pins`, h("h1", null, i ? `And ${L.length} more` : `${both2} pins in common`), page(L.map(x => pin(x.key, x.t)))));
+  spread(also.slice(0, 12)).forEach((L, i, all) => part(i ? `${L.length} more` : `${both2} faves`, h("h1", null, i ? `And ${L.length} more` : `${both2} faves in common`), page(L.map(x => pin(x.key, x.t)))));
   if (rest(me, B).length || rest(B, me).length) part("Only one of you", h("h1", null, "Saved by one of you"), h("div", { class: "sides fill" }, [[who("You"), rest(me, B)], [who(B.n, true), rest(B, me)]].map(([w, L]) => h("div", null, w, L.map(k => art(k.pic, ""))))));
   if (R.rows.length) part("Both go for", h("h1", null, "What you both go for"), core(R.rows.map(r => ({ q: cap(MEANS[r.t]), a: r.a, b: r.b })), B.n));
   R.order.forEach(wi => part(WORLDS[wi].name, h("div", { class: "tight" }, h("h1", null, R.visits.includes(wi) ? WORLDS[wi].name : `${WORLDS[wi].name}, both of you`),
@@ -2503,7 +2554,7 @@ SCREENS.pair = () => {
   const screen = h("div", { class: "screen" }, bar(() => go("home"), `You and ${B.n}`),
     h("div", { class: "body" }, slider(parts, { tabs: "words", peek: false, nudge: "result" }).el),
     h("div", { class: "dock" }, x.remote === "in" ? [cta(`Send this to ${B.n}`, () => sendSheet(screen, { title: `Send this to ${B.n}.`, head: `${R.band.name}, ${R.total} of 36`, card: s ? `You both saved ${list(R.order.map(wi => shared(me, B, wi)).filter(Boolean).slice(0, 3).map(x => x[1]))}.` : R.band.say, pics: (s ? [s.key] : []).concat(rest(me, B).slice(0, 1).map(k => k.pic), rest(B, me).slice(0, 1).map(k => k.pic)),
-          text: `Same Same says we're ${R.band.we}, ${R.total} of 36.\n\n${grid(me, R, B)}\n\nSee our boards:`, link: linkFor("r6", me, x.mg), note: `${B.n} sees the same result` + (x.mg ? ", and how many pins you guessed." : ".") })), link("See your first date", date)]
+          text: `Same Same says we're ${R.band.we}, ${R.total} of 36.\n\n${grid(me, R, B)}\n\nSee our boards:`, link: linkFor("r6", me, x.mg), note: `${B.n} sees the same result` + (x.mg ? ", and how many faves you guessed." : ".") })), link("See your first date", date)]
       : cta("See your first date", date)));
   return screen;
 };
@@ -2523,9 +2574,9 @@ SCREENS.date = () => {
 /* Playing with a real person on this phone */
 
 const passing = (onback, title, text, button) => h("div", { class: "screen" }, bar(onback, null, true), h("div", { class: "body flush" }, h("div", { class: "hero-pin tall" }, art("TWO", "", 860)), h("div", { class: "tight in" }, h("h1", { class: "hero" }, title), h("p", null, text))), h("div", { class: "dock" }, button));
-SCREENS.handoff = () => passing(() => go("mine"), "Hand the phone over.", `You guess a few of ${S.me.n}'s pins first. Then you save your own, and find out the moment you two match.`, cta("I'm the other one. Play", () => startTune("them")));
+SCREENS.handoff = () => passing(() => go("mine"), "Hand the phone over.", `You guess a few of ${S.me.n}'s faves first. Then you save your own, and find out the moment you two match.`, cta("I'm the other one. Play", () => startTune("them")));
 SCREENS.handback = () => { const B = S.partners[0].p;
-  return passing(null, `Hand it back to ${S.me.n}.`, `${B.n} guessed some of your pins. Now guess theirs. No asking.` + (turnOf(S.partners[0]) ? " Then visit one of their worlds." : ""), cta(`Guess ${B.n}`, () => { S.gb = { step: 0, mg: [] }; go("guessback"); })); };
+  return passing(null, `Hand it back to ${S.me.n}.`, `${B.n} guessed some of your faves. Now guess theirs. No asking.` + (turnOf(S.partners[0]) ? " Then visit one of their worlds." : ""), cta(`Guess ${B.n}`, () => { S.gb = { step: 0, mg: [] }; go("guessback"); })); };
 
 SCREENS.guessback = () => {
   const B = S.partners[0].p, G = guessList(B), host = h("div", { class: "body" }), where = h("p", { class: "where" }), spot = h("div", { class: "spot", "aria-live": "polite" });
@@ -2572,7 +2623,7 @@ SCREENS.invite = () => {
   [blur[0], clear[0], clear[1], blur[1], blur[2], clear[2] || blur[3]].filter(Boolean).forEach((e, i) => { e.style.setProperty("--tall", [0.82, 1.04, 0.82, 0.66, 1.04, 1.04][i]); c[i % 2].push(e); });
   return h("div", { class: "screen" }, h("div", { class: "theirs", "aria-hidden": "true" }, two(c[0], c[1])),
     h("div", { class: "body fit" }, h("div", { class: "tight in" }, h("h1", { class: "mid-size" }, `${A.n} wants to know if you two match.`),
-      h("p", null, apart ? `${cap(names(A.w))}. You picked none of those, so visit one, and ${A.n} will visit one of yours.` : `${cap(names(A.w))}. Guess what's on ${A.n}'s boards, then make yours. The pins you both saved light up.`),
+      h("p", null, apart ? `${cap(names(A.w))}. You picked none of those, so visit one, and ${A.n} will visit one of yours.` : `${cap(names(A.w))}. Guess what's on ${A.n}'s boards, then make yours. The faves you both saved light up.`),
       h("p", { class: "muted" }, "A couple of minutes. No selfies, no sign‑up."))),
     h("div", { class: "dock" }, S.me ? cta(apart ? "Pick a world to visit" : `See the result with ${A.n}`, useMine) : cta(`See ${A.n}'s board`, start), S.me ? h("div", { class: "mid-link" }, link("Play again first", start)) : null));
 };
@@ -2895,6 +2946,7 @@ function readLink(hash) {
 
 function openLink(hash) {
   const clean = String(hash || "").replace(/^#/, "");
+  if (clean === "credits") { go("credits"); return true; } // off the homepage for now; still at this address
   if (!/^[vr][1-7]-/.test(clean)) return false;
   S.oldLink = /^[vr][1-5]-/.test(clean);
   const L = readLink(clean);
