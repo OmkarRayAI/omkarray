@@ -1,0 +1,26 @@
+The models Riyaz runs in your browser to prepare a song. Your song is never uploaded.
+
+singer.onnx, singer-small.onnx
+  The vocal models UVR-MDX-NET-Voc_FT and UVR_MDXNET_9482, by the developers of Ultimate Vocal Remover (UVR): Anjok07,
+  aufr33 and contributors. UVR asks apps that use its models to credit it, gladly done here. Riyaz isn't made or endorsed by UVR.
+  https://github.com/Anjok07/ultimatevocalremovergui
+  The network design is MDX-Net, by KUIELab and Woosung Choi. https://github.com/kuielab/mdx-net (MIT License)
+beats.onnx
+  Beat This! (small), Copyright (c) 2024 Institute of Computational Perception, JKU Linz, Austria.
+  https://github.com/CPJKU/beat_this (MIT License)
+pitch.onnx
+  SwiftF0, Copyright (c) 2025-2026 Lars Nieradzik.
+  https://github.com/lars76/swift-f0 (MIT License)
+They run on ONNX Runtime Web, Copyright (c) Microsoft Corporation (MIT License).
+
+MIT License
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
