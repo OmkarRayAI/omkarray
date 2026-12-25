@@ -1521,8 +1521,9 @@ function goesWith(p, wi, b) {
   const n = meansOf(p, before), B = WORLDS[wi].branches, sets = b === undefined ? B.map(x => x.k) : B[b].m;
   const pts = sets.map(s => s.reduce((k, t) => k + (VAGUE.includes(t) ? 0 : n[t] || 0), 0)), top = Math.max(...pts), i = pts.indexOf(top);
   if (top < 0.9 || (b === undefined && pts.filter(x => x === top).length > 1)) return null;
-  const why = sets[i].reduce((a, t) => (VAGUE.includes(a) || (!VAGUE.includes(t) && (n[t] || 0) > (n[a] || 0))) ? t : a), src = before.slice().reverse().find(w => { const d = p.d[w], X = WORLDS[w].branches[d[0]]; return X.m[d[1]].includes(why) || X.k.includes(why); });
-  return { i, why, pick: leafOf(p, src) };
+  const why = sets[i].reduce((a, t) => (VAGUE.includes(a) || (!VAGUE.includes(t) && (n[t] || 0) > (n[a] || 0))) ? t : a), // Any of the faves you saved can be the reason, not only the first on its board.
+    src = before.slice().reverse().flatMap(w => pinned(p, w).map(x => [w, x])).find(([w, [k, l]]) => { const X = WORLDS[w].branches[k]; return X.m[l].includes(why) || X.k.includes(why); });
+  return src ? { i, why, pick: lfName(src[0], src[1]) } : null;
 }
 
 /* ---------- People and their answers ----------
