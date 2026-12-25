@@ -1730,7 +1730,7 @@ const DIVE = ["branch", "leaf", "deep", "card", "confess"];
 const visitSteps = (p, cut, from) => [["visit", 0]].concat(p.v === null ? [] : DIVE.slice(from || 0, (cut && cut[p.v]) || LEVELS).map(k => [k, p.v]));
 function stepsFor(p, guesses, cut, from, study) {
   const L = Array.from({ length: guesses }, (_, i) => ["guess", i]);
-  L.push(["worlds", 0]);
+  if (!study) L.push(["worlds", 0]); // at an evening the boards are already chosen
   p.w.forEach(wi => DIVE.slice(0, (cut && cut[wi]) || LEVELS).forEach(k => L.push([k, wi])));
   if (p.v !== undefined) L.push(...visitSteps(p, cut, from));
   L.push(["line", 0]);
@@ -2188,7 +2188,7 @@ SCREENS.credits = () => {
 
 // rec: a match already on this phone, when it's your turn to visit back.
 function startTune(who, study, ref, rec) {
-  S.tune = { who, study: !!study, step: 0, cur: null, done: new Set(), hist: [], p: who === "visit" ? { ...S.me, d: S.me.d.slice(), v: null } : blank(study ? S.study.code : ""), tg: [], cut: {}, draft: {}, ref: ref || null, rec: rec || null, t0: performance.now() };
+  S.tune = { who, study: !!study, step: 0, cur: null, done: new Set(), hist: [], p: who === "visit" ? { ...S.me, d: S.me.d.slice(), v: null } : study ? { ...blank(S.study.code), w: EVENING.slice(), x: {} } : blank(""), tg: [], cut: {}, draft: {}, ref: ref || null, rec: rec || null, t0: performance.now() };
   go("tune");
 }
 // A reload, or the phone closing the page while you're on WhatsApp, brings you back to the question you were on.
@@ -2945,7 +2945,11 @@ const whyWords = (x, B) => ({ answer: `Answer ${B.n}'s why`, ask: !x.remote && !
    Strangers can't save to a shared database, so nothing is stored online. Each phone ends with an answer code
    that the person sends to the host on WhatsApp; the host pastes every code into the host screen, which scores
    every pair that met. Codes on the cards look like 1-W3: evening 1, side W, seat 3. W and M meet each other;
-   A meets everyone in the same evening. */
+   A meets everyone in the same evening.
+   Everyone at an evening makes the same boards (EVENING), so a pair's score comes from what they chose on them,
+   not from whether they happened to pick the same boards. */
+
+const EVENING = ["food", "music", "films", "travel", "dates"].map(k => WORLDS.findIndex(w => w.key === k)).sort((a, b) => a - b);
 
 const PROFILE = [
   { q: "Do you drink?", o: ["Yes", "Sometimes", "No"] },
@@ -3061,6 +3065,8 @@ const pct = v => (v === null ? "–" : `${Math.round(v * 100)}%`);
 function hostReport(codeText, rateText) {
   const { people, notes } = decodeAll(codeText), R = parseRatings(rateText);
   notes.push(...R.notes);
+  const odd = people.filter(x => x.p.w.join() !== EVENING.join()).map(x => x.code);
+  if (odd.length) notes.push(`${list(odd.slice(0, 6))}${odd.length > 6 ? ` and ${odd.length - 6} more` : ""} made other boards than tonight's ${EVENING.length}, so ${odd.length > 1 ? "their scores" : "that score"} can't be compared with the rest. Ask them to reload the page and play again.`);
   if (!people.length) return [h("p", null, "No answer codes found. Paste the messages as people sent them; each code starts with SS5.")];
   const pairs = [];
   people.forEach((a, i) => people.slice(i + 1).forEach(b => {
@@ -3127,7 +3133,8 @@ SCREENS.studyIn = () => {
     h("div", { class: "body" },
       h("div", { class: "tight push" },
         h("h1", null, "Here for a Same Same evening?"),
-        h("p", { class: "muted" }, "Type the code on your card. Your answers go only to the host, under this code, never your name.")),
+        h("p", { class: "muted" }, "Type the code on your card. Your answers go only to the host, under this code, never your name."),
+        h("p", { class: "muted" }, `Everyone makes the same ${EVENING.length} boards tonight: ${names(EVENING)}.`)),
       h("div", { class: "tight" }, h("label", { for: "code" }, "Your code"), input),
       h("button", { class: "textbtn", type: "button", onclick: () => go("studyHost") }, "I'm the host")),
     h("div", { class: "dock" }, start));
