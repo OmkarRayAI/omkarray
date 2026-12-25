@@ -264,8 +264,19 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 .sheet-top { display: flex; align-items: center; gap: 8px; } .sheet-top h1 { flex: 1; } .round.chipped { margin-right: -12px; }
 .postcard { flex: none; width: min(280px, 76cqw); margin: 0 auto; border-radius: 20px; overflow: hidden; background: var(--soft); font-size: 0.9375rem; } .postcard .d { padding-bottom: 4px; } .postcard > div:last-child { padding: 14px 16px 18px; } .strip { display: flex; gap: 3px; } .strip > .ph { flex: 1 1 0; min-width: 0; height: 180px; }
 
+/* On the date, the photo gives way so the whole message shows */
+.mosaic.tall.date { flex: 0 1 auto; min-height: 110px; } .mosaic.date + .tight { flex: none; }
+
+/* One why each: answering, then the two answers shut and opened together */
+.why .save { display: none; } .why textarea { min-height: 0; resize: none; display: block; font-size: 1.0625rem; } .why textarea:focus { padding: 11px; }
+.starts { display: flex; flex-wrap: wrap; gap: 6px; } .starts[hidden] { display: none; } .starts > button { flex: 0 1 auto; min-height: 44px; padding: 0 10px; border-radius: 22px; background: #F2F2F2; font-size: 0.875rem; font-weight: 600; text-align: center; white-space: nowrap; }
+.whys { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 28px; } .whycard { flex: 0 1 auto; display: grid; grid-template-columns: 34cqw minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.whycard > .ph { width: 100%; height: 100%; min-height: 176px; max-height: 260px; border-radius: 20px; } .whycard > div { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; } .whycard .q { color: var(--muted); font-size: 0.9375rem; } .whycard .q .b { color: var(--ink); } .whycard .a { font-size: 1.125rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; } .aloud .whycard .q { color: var(--ink); font-size: 1.125rem; }
+.whycard .a, .whycard > .ph { transition: filter 0.9s var(--out), opacity 0.9s var(--out), transform 0.9s var(--out); } .shut .a { filter: blur(9px); opacity: 0.55; user-select: none; -webkit-user-select: none; } .shut .whycard > .ph { filter: blur(3px) saturate(0.8); transform: scale(0.97); }
+
 /* Short phones: photos give up height first, so the question and its answers keep their room */
 @media (max-height: 740px) {
+  .whys { gap: 22px; } .whycard { grid-template-columns: 56px minmax(0, 1fr); gap: 2px 12px; align-items: center; } .whycard > .ph { width: 56px; height: 68px; min-height: 0; border-radius: 14px; grid-row: 1 / 3; } .whycard > div { display: contents; } .whycard .who { align-self: end; } .whycard .q { font-size: 0.875rem; line-height: 1.3; align-self: start; } .whycard .a { grid-column: 1 / 3; margin-top: 8px; font-size: 1.0625rem; } .aloud .whycard .q { font-size: 1rem; }
   .chat { gap: 6px; } .bubble { padding: 9px 14px; font-size: 0.9375rem; line-height: 1.32; } .chat > .bubble:first-of-type { font-size: 1.125rem; } .bubble.them { padding: 11px 14px; } .way > .centre { font-size: 0.875rem; }
   h1 { font-size: 1.5rem; } .hero, .mid-size, .lastpin label { font-size: 1.75rem; } .photo-top h1 { font-size: 1.25rem; } .step { gap: 16px; } .photo-top .step { gap: 12px; } .body { gap: 28px; } .slider { gap: 8px; } .part { gap: 12px; } .part .core { gap: 6px; } .part .core .q { margin-top: 4px; } .part .layer:not(.same) > span, .part .layer.same { min-height: 46px; padding-top: 6px; padding-bottom: 6px; }
   .hero-pin { margin-bottom: -36px; } .hero-pin > .ph { height: calc(34dvh - 56px); } .hero-pin.tall > .ph { height: 46dvh; } .hero-pin + * { padding-top: 18px; } .step > .what + .ask.in { padding-top: 12px; } .mosaic.tall { height: 40dvh; }
@@ -2105,7 +2116,7 @@ const SCREENS = {};
 function go(screen) { S.screen = screen; if (!S.tune) dropTune(); render(); }
 function render() {
   const el = (SCREENS[S.screen] || SCREENS.cover)();
-  if (S.screen !== "tune") Snd.scene({ pair: "match", date: "dates", board: S.board ? musicOf(S.board.wi, (S.board.p.d[S.board.wi] || [])[0]) : "home" }[S.screen] || "home");
+  if (S.screen !== "tune") Snd.scene({ pair: "match", why: "match", date: "dates", board: S.board ? musicOf(S.board.wi, (S.board.p.d[S.board.wi] || [])[0]) : "home" }[S.screen] || "home");
   if (S.screen !== "tune" && !el.querySelector(".snd")) el.prepend(Snd.button());
   stage.replaceChildren(el);
 }
@@ -2577,15 +2588,16 @@ function bestPin(A, B, R) { const L = R.order.map(wi => { const s = shared(A, B,
 const rate = n => h("span", { class: "rate" }, heart(), h("span", null, String(n)), h("span", { class: "vh" }, " of 36"));
 
 SCREENS.home = () => {
-  const all = everyone(), real = all.filter(x => x.kind === "real"), top = real.find(x => !x.turn), mine = real[0] && real[0].turn === "mine" ? real[0] : null, demo = all.filter(x => x.kind === "demo");
+  const all = everyone(), real = all.filter(x => x.kind === "real"), top = real.find(x => !x.turn), mine = real[0] && real[0].turn === "mine" ? real[0] : null, asks = mine ? null : real.find(x => !x.turn && whyNew(S.partners[x.i])), demo = all.filter(x => x.kind === "demo");
   const open = x => () => { S.view = { kind: x.kind, i: x.i }; go("pair"); };
+  const whyNews = x => { const y = S.partners[x.i], w = !x.turn && y.remote && y.why ? whyStep(y) : ""; return w === "answer" ? "Asked you why" : w === "open" && !y.why.opened ? "Both whys are ready" : w === "wait" ? "Waiting for their why" : ""; };
   const row = x => { const s = x.R && bestPin(x.me, x.p, x.R);
     return h("button", { class: "match", type: "button", onclick: open(x) }, s ? wide(s.key, `${s.t}, both of you`) : h("span", { class: "pair" }, arts([picOf(S.me, S.me.w[0]), picOf(x.p, x.p.w[0])])),
-      h("span", { class: "under" }, h("span", { class: "name" }, x.p.n), x.turn ? null : rate(x.R.total)), h("span", { class: "muted" }, x.turn === "mine" ? "Your turn to visit" : x.turn ? "Waiting for their visit" : x.R.band.name)); };
+      h("span", { class: "under" }, h("span", { class: "name" }, x.p.n), x.turn ? null : rate(x.R.total)), h("span", { class: "muted" }, x.turn === "mine" ? "Your turn to visit" : x.turn ? "Waiting for their visit" : whyNews(x) || x.R.band.name)); };
   const screen = h("div", { class: "screen" }, h("div", { class: "body" },
-    h("div", { class: "tight in lead" }, h("h1", { class: "hero" }, mine ? `${mine.p.n} is waiting for you.` : top ? `${top.p.n} is your closest.` : real.length ? `Over to ${real[0].p.n}.` : "Now, who's your same same?"),
+    h("div", { class: "tight in lead" }, h("h1", { class: "hero" }, mine ? `${mine.p.n} is waiting for you.` : asks ? whyStep(S.partners[asks.i]) === "answer" ? `${asks.p.n} asked you why.` : `You and ${asks.p.n}, both answered.` : top ? `${top.p.n} is your closest.` : real.length ? `Over to ${real[0].p.n}.` : "Now, who's your same same?"),
       mine ? h("p", null, "Visit one of their worlds and you'll both get your score.") : top ? null : h("p", null, real.length ? "Your score is ready as soon as they've visited one of your worlds." : "Send your board to someone you matched with. They guess a few of your faves, then make their own."),
-      mine ? cta("Pick a world to visit", () => startTune("visit", false, mine.p, S.partners[mine.i])) : real.length ? null : cta("Send to your match", () => sendMine(screen))),
+      mine ? cta("Pick a world to visit", () => startTune("visit", false, mine.p, S.partners[mine.i])) : asks ? cta(whyWords(S.partners[asks.i], asks.p), () => { S.view = { kind: "real", i: asks.i }; go("why"); }) : real.length ? null : cta("Send to your match", () => sendMine(screen))),
     real.length ? h("div", { class: "matches" }, real.map(row)) : null,
     h("div", { class: "tight" }, h("h2", null, "Three made-up people, to try it on"),
       h("div", { class: "row" }, demo.map(x => h("div", null, h("button", { class: "face", type: "button", onclick: open(x) }, art(picOf(x.p, x.p.w[0])), h("span", { class: "under" }, h("span", { class: "b" }, x.p.n), rate(x.R.total)), h("span", { class: "muted" }, x.R.band.name)))))),
@@ -2623,7 +2635,7 @@ function halfway(x, turn) {
 
 const seen = new WeakSet();
 // Everything a result needs, for the person you're looking at.
-function looking() { const demo = S.view.kind === "demo", x = demo ? { p: DEMO[S.view.i] } : S.partners[S.view.i], turn = demo ? null : turnOf(x); if (turn) return { x, turn }; const me = withVisit(S.me, x); return { demo, x, B: x.p, me, R: x.remote ? score(me, x.p) : score(me, x.p, x.mg, x.tg) }; }
+function looking() { const demo = S.view.kind === "demo", x = demo ? demoX[S.view.i] : S.partners[S.view.i], turn = demo ? null : turnOf(x); if (turn) return { x, turn, B: x.p }; const me = withVisit(S.me, x); return { demo, x, B: x.p, me, R: x.remote ? score(me, x.p) : score(me, x.p, x.mg, x.tg) }; }
 
 SCREENS.pair = () => {
   const { demo, x, turn, B, me, R } = looking();
@@ -2646,19 +2658,21 @@ SCREENS.pair = () => {
   if (R.onlyA.length || R.onlyB.length) part("Introduce", h("h1", null, "Yours to introduce"), h("div", { class: "sides fill" }, [[who("You"), R.onlyA, S.me], [who(B.n, true), R.onlyB, B]].map(([w, ws, p]) => h("div", null, w, ws.slice(0, 3).map(wi => pin(picOf(p, wi), WORLDS[wi].name))))));
   part("How it adds up", h("h1", null, "How it adds up"), R.sum.map(([k, a, b]) => h("div", { class: "arealine" }, h("span", null, k), h("span", { class: "b" }, b === null ? a : `${a} of ${b}`))), guessLines.map(t => h("p", null, t)),
     S.me.l ? h("div", { class: "tight" }, who("You"), lineNote(S.me.l, "gold")) : null, B.l ? h("div", { class: "tight" }, who(B.n, true), lineNote(B.l, "rani")) : null);
-  const date = () => go("date");
+  const date = () => go("date"), why = () => go("why"), known = whyStep(x) === "open" && x.why.opened, whyLink = t => link(t, why);
   const screen = h("div", { class: "screen" }, bar(() => go("home"), `You and ${B.n}`),
     h("div", { class: "body" }, slider(parts, { tabs: "words", peek: false, nudge: "result" }).el),
-    h("div", { class: "dock" }, x.remote === "in" ? [cta(`Send this to ${B.n}`, () => sendSheet(screen, { title: `Send this to ${B.n}.`, head: `${R.band.name}, ${R.total} of 36`, card: s ? `You both saved ${list(R.order.map(wi => shared(me, B, wi)).filter(Boolean).slice(0, 3).map(x => x[1]))}.` : R.band.say, pics: (s ? [s.key] : []).concat(rest(me, B).slice(0, 1).map(k => k.pic), rest(B, me).slice(0, 1).map(k => k.pic)),
-          text: `Same Same says we're ${R.band.we}, ${R.total} of 36.\n\n${grid(me, R, B)}\n\nSee our boards:`, link: linkFor("r6", me, x.mg), note: `${B.n} sees the same result` + (x.mg ? ", and how many faves you guessed." : ".") })), link("See your first date", date)]
-      : cta("See your first date", date)));
+    h("div", { class: "dock" }, x.remote === "in" && !x.why ? [cta(`Send this to ${B.n}`, () => sendSheet(screen, { title: `Send this to ${B.n}.`, head: `${R.band.name}, ${R.total} of 36`, card: s ? `You both saved ${list(R.order.map(wi => shared(me, B, wi)).filter(Boolean).slice(0, 3).map(x => x[1]))}.` : R.band.say, pics: (s ? [s.key] : []).concat(rest(me, B).slice(0, 1).map(k => k.pic), rest(B, me).slice(0, 1).map(k => k.pic)),
+          text: `Same Same says we're ${R.band.we}, ${R.total} of 36.\n\n${grid(me, R, B)}\n\nSee our boards:`, link: linkFor("r6", me, x.mg), note: `${B.n} sees the same result` + (x.mg ? ", and how many faves you guessed." : ".") })), h("div", { class: "links" }, whyLink(whyWords(x, B)), link("Your first date", date))]
+      : known ? [cta("See your first date", date), whyLink(whyWords(x, B))] : [cta(whyWords(x, B), why), link("See your first date", date)]));
   return screen;
 };
 
 SCREENS.date = () => {
-  const { demo, B, R } = looking();
-  const ask = `Same Same says we're ${R.band.we}, ${R.total} of 36. ` + (R.date ? `It suggests ${small(R.date)} Saturday?` : R.visits.length ? `We picked nothing in common, but we got through ${names(R.visits)} together. Saturday?`
+  const { demo, x, B, R } = looking();
+  let ask = `Same Same says we're ${R.band.we}, ${R.total} of 36. ` + (R.date ? `It suggests ${small(R.date)} Saturday?` : R.visits.length ? `We picked nothing in common, but we got through ${names(R.visits)} together. Saturday?`
     : R.shared.length ? `We both like ${small(R.shared[0]).replace(", both of you", "")}. Saturday?` : "We agree on nothing. Saturday anyway?");
+  // Once the whys are open, there's a story to finish.
+  if (x.why && x.why.opened && x.why.ask && x.why.ask.a) ask += ` I want the long version of “${faveName(x.why.ask.f)}”.`;
   // Two people who like the same thing differently take turns: that's the title, and the plan goes under it.
   const turns = R.date ? null : R.dateAlt.match(/^(.*?)Take turns: (.*)$/);
   const copy = link("Copy it instead", async () => { try { await navigator.clipboard.writeText(ask); copy.textContent = "Copied"; } catch { copy.textContent = "Press and hold the message to copy"; } });
@@ -2737,6 +2751,178 @@ SCREENS.badlink = () => h("div", { class: "screen" }, h("div", { class: "body" }
     h("p", null, S.oldLink ? "The questions have changed since it was sent. Ask for a new link." : "Part of it went missing on the way. Ask for it again, and copy the whole message."))),
   h("div", { class: "dock" }, cta("OK", () => go(S.me ? "home" : "cover"))));
 
+
+/* ---------- One why each ----------
+   After the score, each of you picks one of the other's faves and asks why. You answer in your own words, and both answers stay shut until both are written.
+   It doesn't change the score. Kept with the match as x.why: { ask: { f, q, a }, asked: { f, q, a } }. ask is yours, about their fave; asked is theirs, about yours. f is [board, kind, thing]. */
+const WHYS = {
+  coffee: ["Why this one, every time?", "Who's in the story behind it?", "What does it do for you that sleep doesn't?"],
+  tea: ["Why this one, and not the other ten?", "Who does it take you back to?", "What do you think about over it?"],
+  books: ["Why did this one stay with you?", "What were you going through when you found it?", "Who would you want to share it with?"],
+  films: ["Why do you keep going back to it?", "Which part gets you, and why that part?", "Who does it make you think of?"],
+  music: ["Why does this one get to you?", "What was going on when you found it?", "Who are you thinking of when it plays?"],
+  travel: ["Why does this one call to you?", "What are you like on days like that?", "What were you getting away from?"],
+  food: ["Why this, over everything else?", "Who fed it to you first?", "What does it fix on a bad day?"],
+  fit: ["Why do you keep at it?", "What does it quieten in your head?", "What would you miss if you stopped?"],
+  nerd: ["Why does this one light you up?", "When did you first fall for it?", "Who do you get to talk to about it?"],
+  sport: ["Why do you care this much?", "Who got you into it?", "What does it do to you on a big night?"],
+  scroll: ["Why does this one get you?", "What are you really looking for there?", "Who do you tell about it first?"],
+  ghar: ["Why does this one matter to you?", "What would home be without it?", "Who does it make you miss?"],
+  make: ["Why this, of all things?", "What does it give you that work doesn't?", "Who would you want to show it to?"],
+  style: ["Why does this feel like you?", "Who did you get it from?", "How does it make you feel, honestly?"],
+  wheels: ["Why does this one stay with you?", "Where do you go when you've nowhere to be?", "Who's in the other seat?"],
+  cook: ["Why this, of everything in a kitchen?", "Who were you feeding the first time?", "What are you saying when you feed someone?"],
+  daily: ["Why do you hold on to this one?", "What happens on the days you miss it?", "What was going on when it started?"],
+  out: ["Why is this your kind of plan?", "What are you like on a night like that?", "Which time are you thinking of?"],
+  green: ["Why does this one get to you?", "Who did you learn to care from?", "What does it know about you?"],
+  dates: ["Why is this the one you'd pick?", "What would it tell me about you?", "Has anyone ever done this for you?"]
+};
+const Q_MAX = 70, A_MAX = 140;
+// What people type, tidied: one line, no control characters, no half an emoji where it was cut.
+const plain = (t, n) => { const tidy = s => s.replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069\s]+/g, " ").trim(), whole = s => [...s].filter(c => c.length > 1 || c < "\ud800" || c > "\udfff").join(""); return tidy(whole(tidy(whole(String(t || ""))).slice(0, n))); };
+const faveKey = ([wi, b, k]) => lfKey(wi, [b, k]), faveName = ([wi, b, k]) => k === null ? WORLDS[wi].branches[b].t : lfName(wi, [b, k]);
+const faveOk = f => Array.isArray(f) && !!WORLDS[f[0]] && !!WORLDS[f[0]].branches[f[1]] && (f[2] === null || !!WORLDS[f[0]].branches[f[1]].l[f[2]]);
+const favesOf = p => { const L = pinsOf(without(p)).map(k => { const [b, l] = k.pic.split(":").slice(2).map(Number); return [k.wi, b, l]; }); return L.length ? L : p.w.map(wi => [wi, p.d[wi][0], p.d[wi][1]]); };
+
+// Whose move it is: "answer" theirs, "ask" yours, "wait" for them, or "open". On one phone you both ask, and then you talk.
+function whyStep(x) {
+  const y = x.why || {}, here = !x.remote && !x.demo;
+  if (here) return !y.ask ? "ask" : !y.asked ? "askback" : "aloud";
+  return y.asked && !y.asked.a ? "answer" : !y.ask ? "ask" : y.ask.a && y.asked && y.asked.a ? "open" : "wait";
+}
+const whyNew = x => { const s = whyStep(x); return s === "answer" || (s === "open" && !x.why.opened); };
+
+/* Inside a link: y, then my question to you, y, then yours to me. Each is the fave, the question, x, and the answer if there is one.
+   Letters take one byte each, in English and in one Indian script; anything else takes three. */
+function packText(t) {
+  const u = [...Array(t.length)].map((_, i) => t.charCodeAt(i)), first = u.find(c => c >= 0x900 && c < 0xE00), win = first ? (first - 0x900) >> 7 : 0, base = 0x900 + win * 128;
+  return [win].concat(u.flatMap(c => c >= 32 && c < 127 ? [c] : c >= base && c < base + 128 ? [128 + c - base] : [1, c >> 8, c & 255])).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function unpackText(hx) {
+  if (!/^([0-9a-f]{2})+$/.test(hx)) return null;
+  const b = hx.match(/../g).map(v => parseInt(v, 16)), base = 0x900 + b[0] * 128; let t = ""; if (b[0] > 9) return null;
+  for (let i = 1; i < b.length; i++) { if (b[i] === 1) { if (i + 2 >= b.length) return null; t += String.fromCharCode(b[i + 1] << 8 | b[i + 2]); i += 2; } else if (b[i] >= 128) t += String.fromCharCode(base + b[i] - 128); else if (b[i] >= 32 && b[i] < 127) t += String.fromCharCode(b[i]); else return null; }
+  return t;
+}
+const packWhy = y => "y" + [y.ask, y.asked].map(w => w ? b36(w.f[0]) + b36(w.f[1]) + (w.f[2] === null ? "z" : b36(w.f[2])) + packText(w.q) + "x" + (w.a ? packText(w.a) : "") : "").join("y");
+function unpackWhy(s) {
+  const L = s.slice(1).split("y"); if (s[0] !== "y" || L.length !== 2) return null;
+  const out = L.map(t => { if (!t) return null; const m = t.match(/^([0-9a-j])([0-9a-z])([0-9a-z])([0-9a-f]+)x([0-9a-f]*)$/); if (!m) return undefined;
+    const f = [parseInt(m[1], 36), parseInt(m[2], 36), m[3] === "z" ? null : parseInt(m[3], 36)], q = plain(unpackText(m[4]), Q_MAX), a = m[5] ? plain(unpackText(m[5]), A_MAX) : ""; return faveOk(f) && q && (!m[5] || a) ? { f, q, ...(a ? { a } : {}) } : undefined; });
+  return out.includes(undefined) || !(out[0] || out[1]) ? null : { ask: out[0], asked: out[1] };
+}
+// Their link, opened here. What they asked is asked of you, and what you asked may have come back answered. Your own answers are never overwritten.
+function mergeWhy(x, w) {
+  const y = x.why = x.why || {}, alike = (a, b) => a && b && String(a.f) === String(b.f) && a.q === b.q;
+  if (w.ask && !(y.asked && y.asked.a)) y.asked = { ...w.ask };
+  if (w.asked && (!y.ask || (!y.ask.a && (w.asked.a || alike(y.ask, w.asked))))) y.ask = { ...w.asked };
+  if (w.ask && w.ask.a && y.asked && y.asked.a && alike(y.asked, w.ask)) y.got = true; // they have your answer
+}
+
+// The made-up three play along: what they'd say about their own faves, one for each of the ready-made questions.
+const DEMO_WHY = [
+  { "0:2:0": ["Four minutes when nobody can ask me anything.", "Nobody. I was alone in a new city, and it became company.", "Gives me ten minutes that are only mine."],
+    "2:0:1": ["Everyone in them is lonely, and still makes dinner.", "A breakup. It didn't help, it just sat with me.", "My sister. She still hasn't returned it."],
+    "5:0:0": ["No signal, so nobody could find me. I loved that.", "Quieter. I sing in the car, apparently.", "A job I'd already left in my head."],
+    "6:1:1": ["The aloo. People laugh, and then they try it.", "My baba, from a box on his lap in the train.", "Everything, for about forty minutes."] },
+  { "0:0:0": ["You stand next to a stranger, and nobody pretends.", "My grandfather. He had his at six, so I did too.", "Makes me nice before nine. People have noticed."],
+    "3:0:3": ["Five hundred people shouting the same line.", "The interval fight. He finally says it out loud.", "My cousins, all nine of us in one row."],
+    "4:3:1": ["It's how my family says sorry. We just dance.", "First year of hostel. I missed home very loudly.", "My mother, driving, windows down."],
+    "6:1:0": ["It takes all day. Someone has to love you a bit.", "My neighbour, every Eid. She sends two boxes.", "Losing. Mostly cricket, sometimes me."] },
+  { "1:1:0": ["It's the only thing I do slowly.", "My nani. She kept the good cups for no reason.", "Whether I should call people back."],
+    "2:3:0": ["Two lines say what takes me a whole evening.", "Twenty-six, and pretending I was fine.", "Someone who stopped at the first sher."],
+    "3:2:1": ["Nobody's in a hurry to explain the sadness.", "The bus stop, in the rain. She just waits.", "Myself at nine, on the floor, very serious."],
+    "5:1:1": ["I read forty pages and nobody asked what's next.", "Someone who eats lunch at four and is fine.", "A wedding season. Not mine."] }
+];
+const demoX = DEMO.map((p, i) => ({ p, demo: true, i }));
+
+/* The screens */
+const photoTop = (key, over, body, dock, back) => h("div", { class: "screen photo-top why" }, bar(back, null, true), h("div", { class: "body flush" }, h("div", { class: "step" }, h("div", { class: "hero-pin" }, art(key, "", 860)), over, body)), dock ? h("div", { class: "dock" }, dock) : null);
+const faveLine = (f, right, sub) => h("div", { class: "what in" }, h("div", null, h("p", { class: "name" }, faveName(f)), h("p", { class: "muted" }, sub || WORLDS[f[0]].name)), right ? h("span", { class: "saved" }, heart(), right) : null);
+
+SCREENS.why = () => {
+  const { x, turn, B, me } = looking(); if (turn) return SCREENS.pair();
+  const s = whyStep(x), D = S.whyDraft && S.whyDraft.x === x ? S.whyDraft : S.whyDraft = { x };
+  if (s === "ask") return askWhy(x, me, B, D, "ask");
+  if (s === "askback") return askWhy(x, B, me, D, "asked");
+  return s === "answer" ? answerWhy(x, B, D) : s === "wait" ? waitWhy(x, me, B) : bothWhys(x, me, B, s === "aloud");
+};
+function keepWhy(x) { S.whyDraft = null; if (!x.demo) persist(); go("why"); }
+
+// Pick one of P's faves, then one of three questions, or your own. slot: whose question it is.
+function askWhy(x, from, P, D, slot) {
+  const here = !x.remote && !x.demo, back = () => { if (D.own) D.own = false; else if (D.f) D.f = null; else { S.whyDraft = null; return go("pair"); } go("why"); };
+  if (!D.f) {
+    const L = x.demo ? Object.keys(DEMO_WHY[x.i]).map(k => k.split(":").map(Number)) : favesOf(P).slice(0, 12), said = x.why && x.why.asked && x.why.asked.a;
+    const view = choose({ title: here ? `${from.n}, ask ${P.n} why.` : said ? `Now ask ${P.n} one back.` : `Ask ${P.n} why.`, tip: said && !here ? `Pick a fave. ${P.n}'s answer and yours open together.` : `Pick a fave of ${P.n}'s you're curious about.`, layout: "pics leaves", max: 1, options: L.map(f => ({ key: faveKey(f), t: faveName(f), d: WORLDS[f[0]].name })), save: v => { Snd.fx("tap"); D.f = L[v]; fetchAhead([faveKey(D.f)], 860); }, advance: () => go("why") });
+    return h("div", { class: "screen sliding why" }, bar(back, here ? null : `You and ${P.n}`), h("div", { class: "body" }, h("div", { class: "step" }, view.body)));
+  }
+  const f = D.f, W = WORLDS[f[0]];
+  const ask = q => { const y = x.why = x.why || {}; y[slot] = { f, q };
+    if (x.demo) { const n = WHYS[W.key].indexOf(q), mine = favesOf(S.me)[0]; y.ask.a = DEMO_WHY[x.i][f.join(":")][n]; y.asked = { f: mine, q: WHYS[WORLDS[mine[0]].key][0] }; }
+    else if (!here) S.whySend = true;
+    Snd.fx("whoosh"); keepWhy(x); };
+  const line = faveLine(f, `${P.n}'s`);
+  if (D.own) {
+    const input = h("input", { id: "whyq", maxlength: String(Q_MAX), autocomplete: "off", enterkeyhint: "done", placeholder: "Why…", "aria-label": `Your question for ${P.n}`, value: D.q || "" }), send = cta("Ask this", () => { const q = plain(input.value, Q_MAX); if (q.length > 2) ask(q); });
+    const look = () => { D.q = input.value; send.disabled = plain(input.value, Q_MAX).length < 3; }; input.addEventListener("input", look); input.addEventListener("keydown", e => { if (e.key === "Enter") send.click(); }); look();
+    return photoTop(faveKey(f), line, [h("div", { class: "tight in ask" }, h("h1", null, "What do you want to know?")), h("div", { class: "in" }, input)], send, back);
+  }
+  const view = choose({ title: here ? "Ask it like you mean it." : `What do you want to know?`, layout: "pics talk", max: 1, options: WHYS[W.key].concat(x.demo ? [] : ["Ask it my way"]), save: v => { D.v = v; }, advance: () => { if (D.v === 3) { D.own = true; go("why"); } else ask(WHYS[W.key][D.v]); } });
+  return photoTop(faveKey(f), line, view.body, null, back);
+}
+
+// Their question about your fave. Your words, then it's shut.
+function answerWhy(x, B, D) {
+  const { f, q } = x.why.asked, theirs = !!(x.why.ask && x.why.ask.a);
+  const box = h("textarea", { id: "whya", maxlength: String(A_MAX), rows: "3", placeholder: "In your own words", "aria-label": q }); box.value = D.a || "";
+  const shut = cta("Seal my answer", once2(() => { const a = plain(box.value, A_MAX); if (a.length < 2) return false; x.why.asked.a = a; x.why.sent = false; S.whySend = !!x.why.ask && !x.why.ask.a; Snd.fx("same"); buzz(); keepWhy(x); return true; }));
+  const look = () => { D.a = box.value; shut.disabled = plain(box.value, A_MAX).length < 2; starts.hidden = !!box.value.trim(); if (box.isConnected) { box.style.height = "auto"; box.style.height = box.scrollHeight + 4 + "px"; } };
+  // Three ways in, for when the empty box is the hard part.
+  const starts = h("div", { class: "starts" }, ["It started when…", "It reminds me of…", "Honestly…"].map(t => h("button", { type: "button", onclick: () => { box.value = t.slice(0, -1) + " "; look(); box.focus(); box.setSelectionRange(box.value.length, box.value.length); } }, t)));
+  box.addEventListener("input", look); look();
+  return photoTop(faveKey(f), faveLine(f, "Yours", `${B.n} is curious about this one`), [h("div", { class: "tight in ask" }, h("h1", null, q)), h("div", { class: "in tight" }, box, starts, h("p", { class: "muted" }, theirs ? `${B.n}'s answer is here too. It opens with yours.` : `It stays shut until ${B.n} has answered yours.`))], shut, () => go("pair"));
+}
+const once2 = fn => { let done = false; return () => { if (!done) done = fn(); }; };
+
+// Your question, and maybe your answer, on their way.
+function whySheet(screen, x, me, B) {
+  const y = x.why, mine = y.asked && y.asked.a, all = mine && y.ask && y.ask.a, name = faveName(y.ask ? y.ask.f : y.asked.f);
+  y.sent = true; if (!x.demo) persist();
+  sendSheet(screen, all ? { title: `Send yours to ${B.n}.`, head: "Both whys are in", card: `I told you about ${faveName(y.asked.f)}. Open it, and yours opens with it.`, pics: [faveKey(y.ask.f), faveKey(y.asked.f)], text: `Both our whys are in. Yours about ${name}, mine about ${faveName(y.asked.f)}. Open them here:`, note: `They open together on ${B.n}'s phone too.`, link: linkFor("w6", me, x.mg, y) }
+    : { title: `Send it to ${B.n}.`, head: `${name}?`, card: y.ask.q, pics: [faveKey(y.ask.f)], text: mine ? `I answered your why about ${faveName(y.asked.f)}. It opens when you've answered mine. ${name}: ${y.ask.q}` : `One why each, before we meet. Yours is ${name}: ${y.ask.q}\n\nAnswer it here, then ask me one:`, note: mine ? "Your answer stays shut until theirs is written." : `${B.n} answers, then asks you one back. Open that link here.`, link: linkFor("w6", me, x.mg, y) });
+}
+function waitWhy(x, me, B) {
+  const y = x.why, mine = y.asked && y.asked.a, screen = photoTop(faveKey(y.ask.f), faveLine(y.ask.f, `${B.n}'s`), [h("div", { class: "tight in ask" }, h("h1", null, y.ask.q), h("p", null, mine ? `You've both asked, and yours is sealed. Both answers open when ${B.n} has written theirs.` : `When ${B.n} has answered, it's your turn to be asked. Then both answers open together.`))],
+    [cta(y.sent && !S.whySend ? "Send it again" : `Send it to ${B.n}`, () => whySheet(screen, x, me, B)), link("Back to your score", () => go("pair"))], () => go("pair"));
+  if (S.whySend) { S.whySend = false; whySheet(screen, x, me, B); }
+  return screen;
+}
+
+// Both, side by side. Shut until you open them, and then at the same moment.
+function bothWhys(x, me, B, aloud) {
+  const y = x.why, shut = !aloud && !y.opened;
+  const card = (w, name, them, i) => h("div", { class: "whycard", style: `--i:${i}` }, art(faveKey(w.f), "", 480), h("div", null, h("p", { class: "who" + (them ? " them" : "") }, name), h("p", { class: "q" }, h("span", { class: "b" }, faveName(w.f) + ". "), w.q), aloud ? null : h("p", { class: "a" }, w.a)));
+  const box = h("div", { class: "whys" + (shut ? " shut" : "") + (aloud ? " aloud" : "") }, card(y.ask, aloud ? `${B.n}, tell ${me.n}` : B.n, true, 0), card(y.asked, aloud ? `${me.n}, tell ${B.n}` : "You", false, 1));
+  if (shut) box.querySelectorAll(".a").forEach(e => { e.setAttribute("aria-hidden", "true"); });
+  const title = h("h1", null, aloud ? "Now put the phone down." : shut ? "Both are written. Ready?" : "Now you know why."), sub = h("p", { class: "muted" }, aloud ? "One why each. Take your time." : shut ? "They open at the same moment." : "Keep the long version for the date.");
+  const after = () => x.demo || y.got || aloud ? [cta("See your first date", () => go("date")), link("Back to your score", () => go("pair"))] : [cta(`Send yours to ${B.n}`, () => whySheet(screen, x, me, B)), link("See your first date", () => go("date"))];
+  const dock = h("div", { class: "dock" }, shut ? cta("Open both", once(() => {
+    y.opened = true; if (!x.demo) persist(); box.classList.remove("shut"); box.classList.add("opening"); box.querySelectorAll(".a").forEach(e => e.removeAttribute("aria-hidden")); Snd.fx("reveal", 0); buzzSame();
+    title.textContent = "Now you know why."; sub.textContent = "Keep the long version for the date."; if (!CALM) box.append(petals(14, "once")); dock.replaceChildren(...after());
+  }, 0)) : after());
+  const screen = h("div", { class: "screen" }, bar(() => go("pair"), `You and ${B.n}`), h("div", { class: "body" }, h("div", { class: "tight" }, title, sub), box), dock);
+  return screen;
+}
+
+// It opened somewhere your board isn't, like inside Instagram. The question still shows, and the link can be taken along.
+SCREENS.whyelse = () => {
+  const { p, why } = S.whyElse, w = why.ask || why.asked, l = APP_URL + location.hash, copy = cta("Copy the link", async () => { copy.textContent = await copyText(l) ? "Copied. Paste it in your browser" : "Copy it from the address bar"; });
+  return photoTop(faveKey(w.f), faveLine(w.f), [h("div", { class: "tight in ask" }, h("h1", null, why.ask ? `${p.n} asked: ${w.q}` : `${p.n} sent you an answer.`), h("p", null, "Your board isn't in this browser. Open the link in the one where you made it, like Chrome or Safari."))], [copy, link("Or make a new board", () => { S.invite = { p: without(p) }; go("invite"); })], () => go("cover"));
+};
+
+// The button for it, wherever the match shows.
+const whyWords = (x, B) => ({ answer: `Answer ${B.n}'s why`, ask: !x.remote && !x.demo ? "Ask each other why" : x.why && x.why.asked ? `Now ask ${B.n} why` : `Ask ${B.n} why`, askback: "Ask each other why", wait: "Your why is waiting", open: x.why && x.why.opened ? "Read your whys" : "Open both whys", aloud: "Your two whys" })[whyStep(x)];
 
 /* ---------- Study evenings ----------
    Strangers can't save to a shared database, so nothing is stored online. Each phone ends with an answer code
@@ -2998,7 +3184,7 @@ SCREENS.studyHost = () => {
 
 /* ---------- Links: your answers travel inside the link ----------
    Nothing is stored online. A link carries one person's answers after the #, which browsers never send to the server,
-   as letters, digits and hyphens: v6 is an invite, r6 is the answer sent back with your guesses. v7 and r7 are the same with extra pins at the end.
+   as letters, digits and hyphens: v6 is an invite, r6 is the answer sent back with your guesses. v7 and r7 are the same with extra pins at the end. w6 and w7 are r6 and r7 with a why in them (see whys.js).
    The answers: which worlds (3, or 4), the one you visited (1, z for none), then five per world, z where someone came back up.
    After them, their portrait: two characters from older versions, zz now. */
 
@@ -3028,36 +3214,39 @@ function uncodeX(t, w) {
   for (const wi of w) { const n = parseInt(t[i++], 36); if (!(n >= 0)) return null; if (n) x[wi] = Array.from({ length: n }, () => { const v = [parseInt(t[i], 36), t[i + 1] === "z" ? null : parseInt(t[i + 1], 36)]; i += 2; return v; }); }
   return i === t.length ? x : null;
 }
-function linkFor(kind, p, guesses) {
-  const more = codeX(p), body = [more ? kind[0] + "7" : kind, code5(p), okFace(p.f) ? p.f : "zz", ...(kind[0] === "r" ? [(guesses || []).map(b36).join("").padEnd(4, "z")] : []), hexOf(p.n.slice(0, 24)), hexOf((p.l || "").slice(0, 80)), ...(more ? [more] : [])].join("-");
+function linkFor(kind, p, guesses, why) {
+  const more = codeX(p), body = [more ? kind[0] + "7" : kind, code5(p), okFace(p.f) ? p.f : "zz", ...(kind[0] !== "v" ? [(guesses || []).map(b36).join("").padEnd(4, "z")] : []), hexOf(p.n.slice(0, 24)), hexOf((p.l || "").slice(0, 80)), ...(more ? [more] : []), ...(why ? [packWhy(why)] : [])].join("-");
   return `${APP_URL}#${body}-${sumCheck(body)}`;
 }
-const LINK_RE = /^([vr][67])-([0-9a-z]{14,105})-(zz|[0-9ab][0-3])-(?:([0-9a-z]{4})-)?([0-9a-f]{2,192})-(x|[0-9a-f]{2,640})(?:-(e[0-9a-z]{2,600}))?-(\d{4})$/;
+const LINK_RE = /^([vrw][67])-([0-9a-z]{14,105})-(zz|[0-9ab][0-3])-(?:([0-9a-z]{4})-)?([0-9a-f]{2,192})-(x|[0-9a-f]{2,640})(?:-(e[0-9a-z]{2,600}))?(?:-(y[0-9a-z]{0,5400}))?-(\d{4})$/;
 function readLink(hash) {
   const m = String(hash || "").replace(/^#/, "").match(LINK_RE);
-  if (!m || (m[1][0] === "r") !== !!m[4]) return null;
+  if (!m || (m[1][0] !== "v") !== !!m[4] || (m[1][0] === "w") !== !!m[8]) return null;
   const body = m[0].slice(0, -5);
-  if (sumCheck(body) !== m[8] || (m[1][1] === "7") !== !!m[7]) return null;
+  if (sumCheck(body) !== m[9] || (m[1][1] === "7") !== !!m[7]) return null;
   const n = textOf(m[5]), l = textOf(m[6]);
   if (!n || l === null) return null;
   const p = uncode5(m[2], n.trim().slice(0, 24), l.slice(0, 80));
   if (!p) return null;
   if (m[7]) { p.x = uncodeX(m[7], p.w); if (!p.x || !complete(p)) return null; }
   if (okFace(m[3])) p.f = m[3];
-  const gs = m[1][0] === "r" && /^[0-9a-z]{4}$/.test(m[4]) && /^[0-9a-f]{2,4}z*$/.test(m[4]) ? [...m[4].replace(/z/g, "")].map(c => parseInt(c, 36)) : null;
-  return { kind: m[1][0], p, guesses: gs };
+  const why = m[8] ? unpackWhy(m[8]) : null; if (m[8] && !why) return null;
+  const gs = m[1][0] !== "v" && /^[0-9a-z]{4}$/.test(m[4]) && /^[0-9a-f]{2,4}z*$/.test(m[4]) ? [...m[4].replace(/z/g, "")].map(c => parseInt(c, 36)) : null;
+  return { kind: m[1][0], p, guesses: gs, ...(why ? { why } : {}) };
 }
 
 function openLink(hash) {
   const clean = String(hash || "").replace(/^#/, "");
   if (clean === "credits") { go("credits"); return true; } // off the homepage for now; still at this address
-  if (!/^[vr][1-7]-/.test(clean)) return false;
+  if (!/^([vr][1-7]|w[67])-/.test(clean)) return false;
   S.oldLink = /^[vr][1-5]-/.test(clean);
   const L = readLink(clean);
   if (!L) { go("badlink"); return true; }
   // The same person, whatever they visited: their answers and their name.
   const id = p => code5(without(p)) + p.n, x = S.me && S.partners.find(x => x.remote && id(x.p) === id(L.p));
-  if (L.kind === "r" && S.me) {
+  if (L.kind === "w" && !S.me) { S.whyElse = L; go("whyelse"); return true; }
+  if (L.kind !== "v" && S.me) {
+    const early = !x || turnOf(x); // no score seen yet: that comes first
     const rec = x || { p: L.p, mg: null, tg: L.guesses, remote: "back" };
     if (!x) S.partners.unshift(rec);
     else {
@@ -3065,7 +3254,8 @@ function openLink(hash) {
       if (L.p.v !== undefined) x.p = L.p; else if (L.p.f) x.p.f = L.p.f;
       if (L.guesses) x.tg = L.guesses;
     }
-    persist(); S.view = { kind: "real", i: S.partners.indexOf(rec) }; go("pair"); return true;
+    if (L.why) mergeWhy(rec, L.why);
+    persist(); S.view = { kind: "real", i: S.partners.indexOf(rec) }; go(L.why && !early && !turnOf(rec) ? "why" : "pair"); return true;
   }
   // Their first link again, while one of you still has a visit to make: carry on from there.
   if (x && turnOf(x)) { S.view = { kind: "real", i: S.partners.indexOf(x) }; go("pair"); return true; }
