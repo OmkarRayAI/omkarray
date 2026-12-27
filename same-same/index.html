@@ -298,6 +298,15 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
   .bubble.them i { animation: none; } .screen, .step, .step > *, .sheet, .sheet-of > *, .knob, .slip, .moment, .ink2.slam > span, .layer, .layer > span, .goes-wide, .save, .hit-tile { animation: fade 0.2s both !important; } .slip.cupid::before { animation: none; } .petals, .hit { display: none; }
   .sheet-of > *, .sheet-of .ph, .part > * { translate: none !important; scale: none !important; } .tray, .hit-tile, .hit-tile *, .palat, .half, .pic, .cta { transition: none !important; }
 }
+
+/* Something of theirs to try: a photo with a place for it, and a heart once it's yours */
+.slot { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; } .slot > .pin { flex: 1; min-height: 0; }
+.slot.open { position: relative; } .slot.open > .mosaic { flex: 1; min-height: 0; width: 100%; } .slot.idle .ph { filter: blur(9px); transform: scale(1.12); } .slot.idle { overflow: hidden; border-radius: 20px; }
+.say { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: calc(100% - 16px); padding: 9px 16px; border-radius: 22px; background: #FFFFFF; font-size: 0.9375rem; font-weight: 600; text-align: center; } .idle .say { font-weight: 500; }
+.sides .slot > .pin { max-height: none; } .tries { flex: 1; min-height: 0; } @supports (grid-template-rows: subgrid) { .tries { grid-template-rows: auto minmax(90px, 420px) auto; align-content: center; row-gap: 10px; } .tries > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; } } .tries .shot { position: relative; flex: 1 1 0; min-height: 90px; max-height: 420px; display: block; } .tries .shot > .ph { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 20px; } .tries .cap { display: block; min-height: 5.5em; line-height: 1.35; } .tries .cap .b { font-size: 1.0625rem; } .tries .cap .muted { font-size: 0.9375rem; }
+.kept { position: absolute; right: 10px; top: 10px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #FFFFFF; } .kept .heart { width: 20px; fill: var(--them); animation: beat 0.5s 0.2s var(--out) both; }
+
+.links { flex-wrap: wrap; column-gap: 28px; row-gap: 0; }
 </style>
 </head>
 <body>
@@ -2132,7 +2141,7 @@ const SCREENS = {};
 function go(screen) { S.screen = screen; if (!S.tune) dropTune(); render(); }
 function render() {
   const el = (SCREENS[S.screen] || SCREENS.cover)();
-  if (S.screen !== "tune") Snd.scene({ pair: "match", why: "match", date: "dates", board: S.board ? musicOf(S.board.wi, (S.board.p.d[S.board.wi] || [])[0]) : "home" }[S.screen] || "home");
+  if (S.screen !== "tune") Snd.scene({ pair: "match", why: "match", try: "match", date: "dates", board: S.board ? musicOf(S.board.wi, (S.board.p.d[S.board.wi] || [])[0]) : "home" }[S.screen] || "home");
   if (S.screen !== "tune" && !el.querySelector(".snd")) el.prepend(Snd.button());
   stage.replaceChildren(el);
 }
@@ -2170,7 +2179,7 @@ const nextGuess = (G, i) => fetchAhead((G[i] ? G[i].opts() : []).map(x => x.key)
 const savedOf = (p, wi) => pinned(p, wi).slice(0, 3).map(x => lfKey(wi, x));
 const boardCover = (p, wi, onclick) => h(onclick ? "button" : "div", { class: "cover-of pic", type: onclick ? "button" : null, onclick }, h("span", { class: "shot" }, mosaic(savedOf(p, wi), "small", 480)), h("span", { class: "cap" }, h("span", { class: "b" }, WORLDS[wi].name), h("span", { class: "muted" }, pinCount(p, wi))));
 const lineNote = (l, cls) => h("p", { class: "note " + (cls || "red") }, `We'll get along if you ${stop(l.replace(/^…\s*/, ""))}`);
-const boardsOf = (p, back, extra) => slider(chunk(p.w.map(wi => boardCover(p, wi, back ? () => { S.board = { p, wi, back }; go("board"); } : null)).concat(extra || []), 2).map(L => ({ el: page(L) })), { nudge: "boards" }).el;
+const boardsOf = (p, back, extra, first) => slider(chunk((first || []).concat(p.w.map(wi => boardCover(p, wi, back ? () => { S.board = { p, wi, back }; go("board"); } : null))).concat(extra || []), 2).map(L => ({ el: page(L) })), { nudge: "boards" }).el;
 // What a board says about you, once you've been all the way down it.
 const boardText = (p, wi) => [h("p", { class: "b muted" }, `${WORLDS[wi].name}, ${pinCount(p, wi)}`), h("h1", { class: "hero" }, HOW_DEEP[depthOf(p, wi)] || `Head over heels. Proper ${FAN[wi]}.`), h("p", null, answersOf(p, wi).map(stop).join(" "))];
 const allAbout = p => `You're all about ${list(topMeans(meansOf(p), 3).map(t => MEANS[t]))}.`;
@@ -2601,7 +2610,7 @@ SCREENS.mine = () => {
   });
   const screen = h("div", { class: "screen" }, bar(null, null),
     h("div", { class: "body" }, h("div", { class: "me" }, h("p", { class: "b muted" }, S.me.n), h("h1", { class: "hero" }, titleOf(S.me)), h("p", null, allAbout(S.me)), cta("Send to your match", () => sendMine(screen))),
-      boardsOf(S.me, "mine", S.me.l ? lineNote(S.me.l) : null), h("div", { class: "mid-link" }, reset)),
+      boardsOf(S.me, "mine", S.me.l ? lineNote(S.me.l) : null, tryTiles(false).concat(tryTiles(true))), h("div", { class: "mid-link" }, reset)),
     tabs("mine"));
   return screen;
 };
@@ -2637,16 +2646,16 @@ function bestPin(A, B, R) { const L = R.order.map(wi => { const s = shared(A, B,
 const rate = n => h("span", { class: "rate" }, heart(), h("span", null, String(n)), h("span", { class: "vh" }, " of 36"));
 
 SCREENS.home = () => {
-  const all = everyone(), real = all.filter(x => x.kind === "real"), top = real.find(x => !x.turn), mine = real[0] && real[0].turn === "mine" ? real[0] : null, asks = mine ? null : real.find(x => !x.turn && whyNew(S.partners[x.i])), demo = all.filter(x => x.kind === "demo");
+  const all = everyone(), real = all.filter(x => x.kind === "real"), top = real.find(x => !x.turn), mine = real[0] && real[0].turn === "mine" ? real[0] : null, asks = mine ? null : real.find(x => !x.turn && whyNew(S.partners[x.i])), tries = mine || asks ? null : real.find(x => !x.turn && tryNew(S.partners[x.i])), demo = all.filter(x => x.kind === "demo");
   const open = x => () => { S.view = { kind: x.kind, i: x.i }; go("pair"); };
-  const whyNews = x => { const y = S.partners[x.i], w = !x.turn && y.remote && y.why ? whyStep(y) : ""; return w === "answer" ? "Asked you why" : w === "open" && !y.why.opened ? "Both whys are ready" : w === "wait" ? "Waiting for their why" : ""; };
+  const whyNews = x => { const y = S.partners[x.i], w = !x.turn && y.remote && y.why ? whyStep(y) : ""; return w === "answer" ? "Asked you why" : w === "open" && !y.why.opened ? "Both whys are ready" : w === "wait" ? "Waiting for their why" : x.turn || !y.try ? "" : tryNew(y) ? y.try.howTheirs !== undefined ? "Tried one of yours" : "Trying one of yours" : y.try.mine && y.try.how === undefined ? `You're trying “${faveName(y.try.mine)}”` : ""; };
   const row = x => { const s = x.R && bestPin(x.me, x.p, x.R);
     return h("button", { class: "match", type: "button", onclick: open(x) }, s ? wide(s.key, `${s.t}, both of you`) : h("span", { class: "pair" }, arts([picOf(S.me, S.me.w[0]), picOf(x.p, x.p.w[0])])),
       h("span", { class: "under" }, h("span", { class: "name" }, x.p.n), x.turn ? null : rate(x.R.total)), h("span", { class: "muted" }, x.turn === "mine" ? "Your turn to visit" : x.turn ? "Waiting for their visit" : whyNews(x) || x.R.band.name)); };
   const screen = h("div", { class: "screen" }, h("div", { class: "body" },
-    h("div", { class: "tight in lead" }, h("h1", { class: "hero" }, mine ? `${mine.p.n} is waiting for you.` : asks ? whyStep(S.partners[asks.i]) === "answer" ? `${asks.p.n} asked you why.` : `You and ${asks.p.n}, both answered.` : top ? `${top.p.n} is your closest.` : real.length ? `Over to ${real[0].p.n}.` : "Now, who's your same same?"),
+    h("div", { class: "tight in lead" }, h("h1", { class: "hero" }, mine ? `${mine.p.n} is waiting for you.` : asks ? whyStep(S.partners[asks.i]) === "answer" ? `${asks.p.n} asked you why.` : `You and ${asks.p.n}, both answered.` : tries ? `${tries.p.n} ${S.partners[tries.i].try.howTheirs !== undefined ? "tried" : "is trying"} one of yours.` : top ? `${top.p.n} is your closest.` : real.length ? `Over to ${real[0].p.n}.` : "Now, who's your same same?"),
       mine ? h("p", null, "Visit one of their worlds and you'll both get your score.") : top ? null : h("p", null, real.length ? "Your score is ready as soon as they've visited one of your worlds." : "Send your board to someone you matched with. They guess a few of your faves, then make their own."),
-      mine ? cta("Pick a world to visit", () => startTune("visit", false, mine.p, S.partners[mine.i])) : asks ? cta(whyWords(S.partners[asks.i], asks.p), () => { S.view = { kind: "real", i: asks.i }; go("why"); }) : real.length ? null : cta("Send to your match", () => sendMine(screen))),
+      mine ? cta("Pick a world to visit", () => startTune("visit", false, mine.p, S.partners[mine.i])) : asks ? cta(whyWords(S.partners[asks.i], asks.p), () => { S.view = { kind: "real", i: asks.i }; go("why"); }) : tries ? cta(S.partners[tries.i].try.mine ? "See how it went" : tryWords(S.partners[tries.i], tries.p), () => { S.view = { kind: "real", i: tries.i }; go("try"); }) : real.length ? null : cta("Send to your match", () => sendMine(screen))),
     real.length ? h("div", { class: "matches" }, real.map(row)) : null,
     h("div", { class: "tight" }, h("h2", null, "Three made-up people, to try it on"),
       h("div", { class: "row" }, demo.map(x => h("div", null, h("button", { class: "face", type: "button", onclick: open(x) }, art(picOf(x.p, x.p.w[0])), h("span", { class: "under" }, h("span", { class: "b" }, x.p.n), rate(x.R.total)), h("span", { class: "muted" }, x.R.band.name)))))),
@@ -2701,6 +2710,7 @@ SCREENS.pair = () => {
   const both2 = (also.length ? also.length + (s.n === 2 ? 1 : 0) : 0), part = (t, ...el) => parts.push({ t, el: h("div", { class: "part" }, el) }), parts = [];
   part("Score", h("div", { class: "verdict" }, h("p", { class: "count" }, wing(true), h("b", null, R.total), wing()), h("p", { class: "muted" }, "of 36"), h("h1", { class: "result", style: `font-size:${long ? 10 : 14}cqw` }, ink2(long ? R.band.print : R.band.print.join(" "), offFor(R.total), "slam")), h("p", { class: "lede" }, R.band.say + (demo ? ` ${B.n} is made up.` : "")), guessLine ? h("p", { class: "b guessline" }, guessLine) : null),
     s ? h("div", { class: "goes-wide fill" }, wide(s.key, `${s.t}, both of you`)) : h("div", { class: "sides fill" }, h("div", null, who("You"), art(picOf(me, me.w[0]), "")), h("div", null, who(B.n, true), art(picOf(B, B.w[0]), ""))), R.total >= 18 && !CALM ? petals(18, "once") : null);
+  part("To try", ...tryPart(x, me, B));
   if (ofB) part("Your guesses", h("h1", null, `You got ${ofB.n} of ${ofB.of}`), h("div", null, h("div", { class: "legend" }, who("Your guess"), who(B.n, true)), core(guessRows(x.mg, B, true), B.n)));
   if (ofMe) part(`${B.n}'s guesses`, h("h1", null, `${B.n} got ${ofMe.n} of ${ofMe.of}`), h("div", null, h("div", { class: "legend" }, who("You"), who(`${B.n}'s guess`, true)), core(guessRows(x.tg, S.me, false), B.n)));
   spread(also.slice(0, 12)).forEach((L, i, all) => part(i ? `${L.length} more` : `${both2} faves`, h("h1", null, i ? `And ${L.length} more` : `${both2} faves in common`), page(L.map(x => pin(x.key, x.t)))));
@@ -2712,11 +2722,15 @@ SCREENS.pair = () => {
   part("How it adds up", h("h1", null, "How it adds up"), R.sum.map(([k, a, b]) => h("div", { class: "arealine" }, h("span", null, k), h("span", { class: "b" }, b === null ? a : `${a} of ${b}`))),
     S.me.l ? h("div", { class: "tight" }, who("You"), lineNote(S.me.l, "gold")) : null, B.l ? h("div", { class: "tight" }, who(B.n, true), lineNote(B.l, "rani")) : null);
   const date = () => go("date"), why = () => go("why"), known = whyStep(x) === "open" && x.why.opened, whyLink = t => link(t, why);
+  // Before it's sent, one more tap: something of theirs to try. It travels in the same message.
+  const y = x.try || {}, toPick = /^pick/.test(tryStep(x)), send = () => { if (y.mine) { y.sent = true; persist(); } sendSheet(screen, { title: `Send this to ${B.n}.`, head: `${R.band.name}, ${R.total} of 36`, card: y.mine ? `I'm trying your “${faveName(y.mine)}”. Now pick one of mine.` : s ? `You both saved ${list(R.order.map(wi => shared(me, B, wi)).filter(Boolean).slice(0, 3).map(x => x[1]))}.` : R.band.say, pics: y.mine ? [faveKey(y.mine)].concat(toTry(B, me).L.slice(0, 2).map(faveKey)) : (s ? [s.key] : []).concat(rest(me, B).slice(0, 1).map(k => k.pic), rest(B, me).slice(0, 1).map(k => k.pic)),
+          text: `Same Same says we're ${R.band.we}, ${R.total} of 36.\n\n${grid(me, R, B)}${ofB && ofB.n ? `\n\nI guessed ${ofB.n} of your ${ofB.of} faves.` : ""}\n\n${y.mine ? `I'm trying your “${faveName(y.mine)}”. Pick one of mine:` : "See our boards:"}`, link: linkFor("r6", me, x.mg, null, y), note: `${B.n} sees the same result` + (x.mg ? ", and how many faves you guessed." : ".") }); };
   const screen = h("div", { class: "screen" }, bar(() => go("home"), `You and ${B.n}`),
     h("div", { class: "body" }, slider(parts, { tabs: "words", peek: false, nudge: "result" }).el),
-    h("div", { class: "dock" }, x.remote === "in" && !x.why ? [cta(`Send this to ${B.n}`, () => sendSheet(screen, { title: `Send this to ${B.n}.`, head: `${R.band.name}, ${R.total} of 36`, card: s ? `You both saved ${list(R.order.map(wi => shared(me, B, wi)).filter(Boolean).slice(0, 3).map(x => x[1]))}.` : R.band.say, pics: (s ? [s.key] : []).concat(rest(me, B).slice(0, 1).map(k => k.pic), rest(B, me).slice(0, 1).map(k => k.pic)),
-          text: `Same Same says we're ${R.band.we}, ${R.total} of 36.\n\n${grid(me, R, B)}${ofB && ofB.n ? `\n\nI guessed ${ofB.n} of your ${ofB.of} faves.` : ""}\n\nSee our boards:`, link: linkFor("r6", me, x.mg), note: `${B.n} sees the same result` + (x.mg ? ", and how many faves you guessed." : ".") })), h("div", { class: "links" }, whyLink(whyWords(x, B)), link("Your first date", date))]
+    h("div", { class: "dock" }, x.remote === "in" && !x.why ? [cta(`Send this to ${B.n}`, () => { if (y.mine || y.skip) return send(); S.trySend = x; go("try"); }), h("div", { class: "links" }, whyLink(whyWords(x, B)), link("Your first date", date))]
+      : toPick ? [whyNew(x) ? cta(whyWords(x, B), why) : cta(tryWords(x, B), () => go("try")), h("div", { class: "links" }, whyNew(x) ? link(tryWords(x, B), () => go("try")) : whyLink(whyWords(x, B)), link("Your first date", date))]
       : known ? [cta("See your first date", date), whyLink(whyWords(x, B))] : [cta(whyWords(x, B), why), link("See your first date", date)]));
+  if (S.sendNow) { S.sendNow = false; send(); }
   return screen;
 };
 
@@ -2725,7 +2739,9 @@ SCREENS.date = () => {
   let ask = `Same Same says we're ${R.band.we}, ${R.total} of 36. ` + (R.date ? `It suggests ${small(R.date)} Saturday?` : R.visits.length ? `We picked nothing in common, but we got through ${names(R.visits)} together. Saturday?`
     : R.shared.length ? `We both like ${small(R.shared[0]).replace(", both of you", "")}. Saturday?` : "We agree on nothing. Saturday anyway?");
   // Once the whys are open, there's a story to finish.
+  const y = x.try || {};
   if (x.why && x.why.opened && x.why.ask && x.why.ask.a) ask += ` I want the long version of “${faveName(x.why.ask.f)}”.`;
+  else if (y.mine && y.how === undefined) ask += ` I'm trying your “${faveName(y.mine)}”${y.theirs ? `, you try my “${faveName(y.theirs)}”` : ""}.`;
   // Two people who like the same thing differently take turns: that's the title, and the plan goes under it.
   const turns = R.date ? null : R.dateAlt.match(/^(.*?)Take turns: (.*)$/);
   const copy = link("Copy it instead", async () => { try { await navigator.clipboard.writeText(ask); copy.textContent = "Copied"; } catch { copy.textContent = "Press and hold the message to copy"; } });
@@ -2943,8 +2959,8 @@ const once2 = fn => { let done = false; return () => { if (!done) done = fn(); }
 function whySheet(screen, x, me, B) {
   const y = x.why, mine = y.asked && y.asked.a, all = mine && y.ask && y.ask.a, name = faveName(y.ask ? y.ask.f : y.asked.f);
   y.sent = true; if (!x.demo) persist();
-  sendSheet(screen, all ? { title: `Send yours to ${B.n}.`, head: "Both whys are in", card: `I told you about ${faveName(y.asked.f)}. Open it, and yours opens with it.`, pics: [faveKey(y.ask.f), faveKey(y.asked.f)], text: `Both our whys are in. Yours about ${name}, mine about ${faveName(y.asked.f)}. Open them here:`, note: `They open together on ${B.n}'s phone too.`, link: linkFor("w6", me, x.mg, y) }
-    : { title: `Send it to ${B.n}.`, head: `${name}?`, card: y.ask.q, pics: [faveKey(y.ask.f)], text: mine ? `I answered your why about ${faveName(y.asked.f)}. It opens when you've answered mine. ${name}: ${y.ask.q}` : `One why each, before we meet. Yours is ${name}: ${y.ask.q}\n\nAnswer it here, then ask me one:`, note: mine ? "Your answer stays shut until theirs is written." : `${B.n} answers, then asks you one back. Open that link here.`, link: linkFor("w6", me, x.mg, y) });
+  sendSheet(screen, all ? { title: `Send yours to ${B.n}.`, head: "Both whys are in", card: `I told you about ${faveName(y.asked.f)}. Open it, and yours opens with it.`, pics: [faveKey(y.ask.f), faveKey(y.asked.f)], text: `Both our whys are in. Yours about ${name}, mine about ${faveName(y.asked.f)}. Open them here:`, note: `They open together on ${B.n}'s phone too.`, link: linkFor("w6", me, x.mg, y, x.try) }
+    : { title: `Send it to ${B.n}.`, head: `${name}?`, card: y.ask.q, pics: [faveKey(y.ask.f)], text: mine ? `I answered your why about ${faveName(y.asked.f)}. It opens when you've answered mine. ${name}: ${y.ask.q}` : `One why each, before we meet. Yours is ${name}: ${y.ask.q}\n\nAnswer it here, then ask me one:`, note: mine ? "Your answer stays shut until theirs is written." : `${B.n} answers, then asks you one back. Open that link here.`, link: linkFor("w6", me, x.mg, y, x.try) });
 }
 function waitWhy(x, me, B) {
   const y = x.why, mine = y.asked && y.asked.a, screen = photoTop(faveKey(y.ask.f), faveLine(y.ask.f, `${B.n}'s`), [h("div", { class: "tight in ask" }, h("h1", null, y.ask.q), h("p", null, mine ? `You've both asked, and yours is sealed. Both answers open when ${B.n} has written theirs.` : `When ${B.n} has answered, it's your turn to be asked. Then both answers open together.`))],
@@ -2977,6 +2993,118 @@ SCREENS.whyelse = () => {
 
 // The button for it, wherever the match shows.
 const whyWords = (x, B) => ({ answer: `Answer ${B.n}'s why`, ask: !x.remote && !x.demo ? "Ask each other why" : x.why && x.why.asked ? `Now ask ${B.n} why` : `Ask ${B.n} why`, askback: "Ask each other why", wait: "Your why is waiting", open: x.why && x.why.opened ? "Read your whys" : "Open both whys", aloud: "Your two whys" })[whyStep(x)];
+
+/* ---------- Try one of mine ----------
+   After the score, each of you takes one fave off the other's board to try. It only goes on your own board once you've tried it, with their name on it.
+   Nothing here touches the score. On a pair: x.try = { mine: their fave I'm trying, theirs: my fave they're trying, how, howTheirs: how it went (0 to 2), sent, told, seen }. */
+
+// How to go about it, board by board. {n} is whoever it came from.
+const HOW = {
+  coffee: "Have it once, the way {n} does.", tea: "Have it once, sitting down. Phone away.", books: "Read twenty pages. Then decide.", films: "Start to end. Phone in another room.", music: "Give it one full evening. Loud.",
+  travel: "Put it on your list. Someday counts.", food: "Order it the next time you're hungry.", fit: "Do it once this week. Stretch first.", nerd: "Give it one honest hour.", sport: "Once, with someone who shouts.",
+  scroll: "Give it ten minutes. Set a timer.", ghar: "Try it at home, once. No rules.", make: "Make one. It's allowed to be bad.", style: "Once, properly, outside the house.", wheels: "Go once, even if it's just round the block.",
+  cook: "Cook it once. Call {n} before it burns.", daily: "Do it three days in a row.", out: "Go once. Take {n} along.", green: "Give it one slow hour.", dates: "Do this one together."
+};
+// Kinds nobody can try for someone else: family, faith, moods, habits you're stuck with. They stay on the board, but aren't offered.
+const NOT_TO_TRY = { coffee: [14], books: [14], travel: [6, 8, 14], food: [14], fit: [14], sport: [4], scroll: [2, 3, 7, 12, 13, 14], ghar: [0, 2, 10, 11, 12, 13], make: [13, 14], style: [14], wheels: [8, 14], cook: [14], daily: [1, 9, 14], out: [14], green: [14], dates: [7, 10, 13, 14] };
+const HOW_WENT = [
+  { pick: "It's going on my board", you: "On your board now.", mine: n => `Saved from ${n}.`, line: n => `It's on your board now, with ${n}'s name on it.`, say: t => `I tried your “${t}”, and it's on my board now. With your name on it.`, news: "Loved it. It's on their board now." },
+  { pick: "Good. Once was enough", you: "Good. Once was enough.", mine: () => "Tried it. Once.", line: () => "That counts.", say: t => `I tried your “${t}”. Good. Once was enough.`, news: "Good. Once was enough." },
+  { pick: "Never again", you: "Never again.", mine: () => "Well, you tried.", line: n => `Now you know something about ${n}.`, say: t => `I tried your “${t}”. Never again. I blame you.`, news: "Never again. Brave, though." }
+];
+
+// What `me` could try of B's: only what isn't on my board, one from each of their boards first.
+function toTry(me, B) {
+  const all = favesOf(B), can = all.filter(f => !(NOT_TO_TRY[WORLDS[f[0]].key] || []).includes(f[1])), fresh = can.filter(f => !pinned(me, f[0]).some(x => eq(x, f.slice(1)))), L = fresh.length ? fresh : can.length ? can : all;
+  const nth = f => L.filter(g => g[0] === f[0]).indexOf(f);
+  return { fresh: fresh.length > 0, L: L.slice().sort((a, b) => nth(a) - nth(b)).slice(0, 12) };
+}
+const howTo = (f, n) => HOW[WORLDS[f[0]].key].replace("{n}", n);
+function tryStep(x) { const y = x.try || {}; return !y.mine ? "pick" : !x.remote && !x.demo && !y.theirs ? "pickback" : y.how === undefined ? "trying" : "done"; }
+const tryNew = x => { const y = x.try || {}; return !!x.remote && ((!!y.theirs && !y.mine) || (y.howTheirs !== undefined && !y.seen)); };
+
+/* Inside a link: t, what I'm trying, what you're trying, how mine went, how yours went. z where there's nothing yet. */
+const packTry = y => { const f = v => v ? b36(v[0]) + b36(v[1]) + (v[2] === null ? "z" : b36(v[2])) : "zzz", n = v => v === undefined ? "z" : v; return `t${f(y.mine)}${f(y.theirs)}${n(y.how)}${n(y.howTheirs)}`; };
+function unpackTry(s) {
+  const f = t => t === "zzz" ? null : [parseInt(t[0], 36), parseInt(t[1], 36), t[2] === "z" ? null : parseInt(t[2], 36)], n = c => c === "z" ? undefined : +c, a = f(s.slice(1, 4)), b = f(s.slice(4, 7));
+  return (a || b) && [a, b].every(v => !v || faveOk(v)) ? { mine: a, theirs: b, how: n(s[7]), howTheirs: n(s[8]) } : null;
+}
+// Their link, opened here: their "mine" is your "theirs". Says whether there's anything new. An older link never undoes a later one.
+function mergeTry(x, t) {
+  const y = x.try = x.try || {}, was = JSON.stringify([y.theirs, y.howTheirs]);
+  if (t.mine && y.howTheirs === undefined) y.theirs = t.mine;
+  if (t.mine && t.how !== undefined && String(t.mine) === String(y.theirs)) { if (y.howTheirs !== t.how) y.seen = false; y.howTheirs = t.how; }
+  return was !== JSON.stringify([y.theirs, y.howTheirs]);
+}
+
+/* The screens */
+const keepTry = x => { if (!x.demo) persist(); };
+SCREENS.try = () => {
+  const { x, turn, B, me } = looking(); if (turn) return SCREENS.pair();
+  const s = tryStep(x);
+  if (s === "pick") return pickTry(x, me, B, "mine");
+  if (s === "pickback") return pickTry(x, B, me, "theirs");
+  return S.tried === x ? triedIt(x, B) : tryingIt(x, me, B, s === "done");
+};
+
+// `who` takes one of P's.
+function pickTry(x, who, P, slot) {
+  const y = x.try || {}, here = !x.remote && !x.demo, sending = S.trySend === x, { L, fresh } = toTry(who, P);
+  const leave = () => { S.trySend = null; go("pair"); };
+  const view = choose({ title: here ? `${who.n}, try one of ${P.n}'s.` : y.theirs ? `Now try one of ${P.n}'s.` : `Try one of ${P.n}'s.`,
+    tip: y.theirs && !here ? `${P.n}'s trying your “${faveName(y.theirs)}”.` : fresh ? `None of these are on your board yet.` : "You both saved these. Pick one to do together.",
+    layout: "pics leaves", max: 1, options: L.map(f => ({ key: faveKey(f), t: faveName(f), d: WORLDS[f[0]].name })),
+    save: v => { x.try = { ...y, [slot]: L[v], sent: false }; if (x.demo) x.try.theirs = toTry(P, who).L[0]; keepTry(x); Snd.fx("pick", WORLDS[L[v][0]].key); buzz(); fetchAhead([faveKey(L[v])], 860); },
+    advance: () => { if (sending) { S.trySend = null; S.sendNow = true; return go("pair"); } if (x.remote) S.tryGo = true; go("try"); } });
+  return h("div", { class: "screen sliding why" }, bar(leave, here ? null : `You and ${P.n}`), h("div", { class: "body" }, h("div", { class: "step" }, view.body)),
+    sending ? h("div", { class: "dock" }, link("Just send my board", () => { x.try = { ...y, skip: true }; keepTry(x); S.trySend = null; S.sendNow = true; go("pair"); })) : null);
+}
+
+function trySheet(screen, x, me, B) {
+  const y = x.try, t = faveName(y.mine), done = y.how !== undefined;
+  if (done) y.told = true; y.sent = true; keepTry(x);
+  sendSheet(screen, { title: done ? `Tell ${B.n}.` : `Send it to ${B.n}.`, head: done ? `I tried “${t}”` : `I'm trying “${t}”`, card: done ? HOW_WENT[y.how].pick + "." : y.theirs ? `And you're trying “${faveName(y.theirs)}”.` : "Now pick one of mine.", pics: [faveKey(y.mine)].concat(y.theirs ? [faveKey(y.theirs)] : []),
+    text: done ? `${HOW_WENT[y.how].say(t)}\n\n${y.theirs && y.howTheirs === undefined ? `How's “${faveName(y.theirs)}” going?` : "See it here:"}` : y.theirs ? `I'm trying your “${t}”, and you're trying my “${faveName(y.theirs)}”. Tell me how it goes:` : `I'm trying your “${t}”. Now pick one of mine:`,
+    note: done ? `${B.n} sees how it went.` : y.theirs ? "When you've tried it, tell each other how it went." : `${B.n} picks one of yours, and sends it back.`, link: linkFor("r6", me, x.mg, null, y) });
+}
+
+// One each, side by side, or yours alone until they've picked.
+function tryingIt(x, me, B, done) {
+  const y = x.try, W = done ? HOW_WENT[y.how] : null, back = () => go("pair"), here = !x.remote && !x.demo;
+  if (y.howTheirs !== undefined && !y.seen) { y.seen = true; keepTry(x); }
+  const tried = () => { S.tried = x; go("try"); }, send = () => trySheet(screen, x, me, B), again = () => { x.try = { ...y, mine: undefined }; keepTry(x); go("try"); };
+  const dock = done ? here || x.demo ? [cta(x.demo ? "Back to your score" : "See your board", () => go(x.demo ? "pair" : "mine"))] : y.told ? [cta("See your board", () => go("mine")), link(`Tell ${B.n} again`, send)] : [cta(`Tell ${B.n}`, send), link("See your board", () => go("mine"))]
+    : here ? [cta("See your first date", () => go("date")), link("I've tried it", tried)] : x.demo ? [cta("I've tried it", tried), link("Back to your score", back)] : y.sent ? [cta("I've tried it", tried), link("Send it again", send)] : [cta(`Send it to ${B.n}`, send), link("Pick another one", again)];
+  const title = done ? W.mine(B.n) : y.theirs ? "One each, to try." : "You're trying this one.", sub = done ? W.line(B.n) : null;
+  let screen;
+  if (y.theirs) {
+    const card = (f, name, them, line, i, saved) => h("div", { style: `--i:${i}` }, who(name, them), h("span", { class: "shot" }, art(faveKey(f), "", 480), saved ? h("span", { class: "kept" }, heart()) : null), h("div", { class: "cap" }, h("p", { class: "b" }, faveName(f)), h("p", { class: "muted" }, line)));
+    const their = y.howTheirs;
+    screen = h("div", { class: "screen" }, bar(back, `You and ${B.n}`), h("div", { class: "body" }, h("div", { class: "tight" }, h("h1", null, title), h("p", { class: "muted" }, sub || (their !== undefined ? `${B.n} has tried yours. Your turn.` : "Each off the other's board."))),
+      h("div", { class: "sides tries" }, card(y.mine, done ? "You tried" : here ? `${me.n}'s trying` : "You're trying", false, done ? W.you : howTo(y.mine, B.n), 0, done && !y.how), card(y.theirs, `${B.n}${their !== undefined ? " tried" : "'s trying"}`, true, their !== undefined ? HOW_WENT[their].news : `Off ${here ? `${me.n}'s` : "your"} ${WORLDS[y.theirs[0]].name.toLowerCase()} board.`, 1, their === 0))), h("div", { class: "dock" }, dock));
+  } else screen = photoTop(faveKey(y.mine), faveLine(y.mine, done && !y.how ? "Saved" : `${B.n}'s`), [h("div", { class: "tight in ask" }, h("h1", null, title), h("p", null, sub || howTo(y.mine, B.n)), done ? null : h("p", { class: "muted" }, y.sent ? `${B.n} picks one of yours next.` : `Send it, and ${B.n} picks one of yours.`))], dock, back);
+  if (S.tryDone) { S.tryDone = false; if (!y.how && !CALM) screen.append(petals(16, "once")); }
+  if (S.tryGo) { S.tryGo = false; send(); }
+  return screen;
+}
+
+function triedIt(x, B) {
+  const y = x.try, off = () => { S.tried = null; };
+  const view = choose({ title: "So, how was it?", layout: "pics talk", max: 1, options: HOW_WENT.map(w => w.pick), save: v => { y.how = v; y.told = false; keepTry(x); }, react: v => { buzz(); Snd.fx(v ? "tap" : "same"); }, advance: () => { off(); S.tryDone = true; go("try"); } });
+  return photoTop(faveKey(y.mine), faveLine(y.mine, `${B.n}'s`), view.body, null, () => { off(); go("try"); });
+}
+
+// On your own board: what you're trying, then what you kept, with the name of whoever it came from.
+const tryTiles = kept => S.partners.map((x, i) => ({ x, i, y: x.try || {} })).filter(({ y }) => y.mine && (kept ? y.how === 0 : y.how === undefined)).map(({ x, i, y }) => h("button", { class: "cover-of pic", type: "button", onclick: () => { S.view = { kind: "real", i }; go("try"); } },
+  h("span", { class: "shot" }, mosaic([faveKey(y.mine)], "small", 480), kept ? h("span", { class: "kept" }, heart()) : null), h("span", { class: "cap" }, h("span", { class: "b" }, faveName(y.mine)), h("span", { class: "muted" }, `${kept ? "From" : "Trying it, from"} ${x.p.n}`))));
+// And in the result: one each, or the place where they'll go.
+function tryPart(x, me, B) {
+  const y = x.try || {}, open = () => go("try"), slot = (f, name, them, L, say) => h("div", null, who(name, them), f ? h("button", { class: "slot", type: "button", onclick: open }, pin(faveKey(f), faveName(f)))
+    : h(them ? "div" : "button", { class: "slot open" + (them ? " idle" : ""), type: them ? null : "button", onclick: them ? null : open }, mosaic(L.slice(0, 3).map(faveKey), "small", 480), h("span", { class: "say" }, say)));
+  // Theirs to choose from is on show. What they'll take of yours stays a blur until they have.
+  return [h("h1", null, y.mine || y.theirs ? "One each, to try" : `Try one of ${B.n}'s`), h("div", { class: "sides fill" }, slot(y.mine, "You", false, toTry(me, B).L, "Pick one"), slot(y.theirs, B.n, true, toTry(B, me).L, `${B.n}'s turn next`))];
+}
+const tryWords = (x, B) => !x.remote && !x.demo ? "Try one of each other's" : x.try && x.try.theirs ? `Now try one of ${B.n}'s` : `Try one of ${B.n}'s`;
 
 /* ---------- Study evenings ----------
    Strangers can't save to a shared database, so nothing is stored online. Each phone ends with an answer code
@@ -3245,7 +3373,7 @@ SCREENS.studyHost = () => {
 
 /* ---------- Links: your answers travel inside the link ----------
    Nothing is stored online. A link carries one person's answers after the #, which browsers never send to the server,
-   as letters, digits and hyphens: v6 is an invite, r6 is the answer sent back with your guesses. v7 and r7 are the same with extra pins at the end. w6 and w7 are r6 and r7 with a why in them (see whys.js).
+   as letters, digits and hyphens: v6 is an invite, r6 is the answer sent back with your guesses. v7 and r7 are the same with extra pins at the end. w6 and w7 are r6 and r7 with a why in them (see whys.js). r and w can end with what you're each trying (see tries.js).
    The answers: which worlds (3, or 4), the one you visited (1, z for none), then five per world, z where someone came back up.
    After them, their portrait: two characters from older versions, zz now. */
 
@@ -3275,16 +3403,16 @@ function uncodeX(t, w) {
   for (const wi of w) { const n = parseInt(t[i++], 36); if (!(n >= 0)) return null; if (n) x[wi] = Array.from({ length: n }, () => { const v = [parseInt(t[i], 36), t[i + 1] === "z" ? null : parseInt(t[i + 1], 36)]; i += 2; return v; }); }
   return i === t.length ? x : null;
 }
-function linkFor(kind, p, guesses, why) {
-  const more = codeX(p), body = [more ? kind[0] + "7" : kind, code5(p), okFace(p.f) ? p.f : "zz", ...(kind[0] !== "v" ? [(guesses || []).map(b36).join("").padEnd(4, "z")] : []), hexOf(p.n.slice(0, 24)), hexOf((p.l || "").slice(0, 80)), ...(more ? [more] : []), ...(why ? [packWhy(why)] : [])].join("-");
+function linkFor(kind, p, guesses, why, tries) {
+  const more = codeX(p), body = [more ? kind[0] + "7" : kind, code5(p), okFace(p.f) ? p.f : "zz", ...(kind[0] !== "v" ? [(guesses || []).map(b36).join("").padEnd(4, "z")] : []), hexOf(p.n.slice(0, 24)), hexOf((p.l || "").slice(0, 80)), ...(more ? [more] : []), ...(why ? [packWhy(why)] : []), ...(tries && (tries.mine || tries.theirs) ? [packTry(tries)] : [])].join("-");
   return `${APP_URL}#${body}-${sumCheck(body)}`;
 }
-const LINK_RE = /^([vrw][67])-([0-9a-z]{9,105})-(zz|[0-9ab][0-3])-(?:([0-9a-z]{4})-)?([0-9a-f]{2,192})-(x|[0-9a-f]{2,640})(?:-(e[0-9a-z]{2,600}))?(?:-(y[0-9a-z]{0,5400}))?-(\d{4})$/;
+const LINK_RE = /^([vrw][67])-([0-9a-z]{9,105})-(zz|[0-9ab][0-3])-(?:([0-9a-z]{4})-)?([0-9a-f]{2,192})-(x|[0-9a-f]{2,640})(?:-(e[0-9a-z]{2,600}))?(?:-(y[0-9a-z]{0,5400}))?(?:-(t[0-9a-z]{6}[0-2z]{2}))?-(\d{4})$/;
 function readLink(hash) {
   const m = String(hash || "").replace(/^#/, "").match(LINK_RE);
-  if (!m || (m[1][0] !== "v") !== !!m[4] || (m[1][0] === "w") !== !!m[8]) return null;
+  if (!m || (m[1][0] !== "v") !== !!m[4] || (m[1][0] === "w") !== !!m[8] || (m[1][0] === "v" && m[9])) return null;
   const body = m[0].slice(0, -5);
-  if (sumCheck(body) !== m[9] || (m[1][1] === "7") !== !!m[7]) return null;
+  if (sumCheck(body) !== m[10] || (m[1][1] === "7") !== !!m[7]) return null;
   const n = textOf(m[5]), l = textOf(m[6]);
   if (!n || l === null) return null;
   const p = uncode5(m[2], n.trim().slice(0, 24), l.slice(0, 80));
@@ -3292,8 +3420,9 @@ function readLink(hash) {
   if (m[7]) { p.x = uncodeX(m[7], p.w); if (!p.x || !complete(p)) return null; }
   if (okFace(m[3])) p.f = m[3];
   const why = m[8] ? unpackWhy(m[8]) : null; if (m[8] && !why) return null;
+  const tries = m[9] ? unpackTry(m[9]) : null; if (m[9] && !tries) return null;
   const gs = m[1][0] !== "v" && /^[0-9a-z]{4}$/.test(m[4]) && /^[0-9a-f]{1,4}z*$/.test(m[4]) ? [...m[4].replace(/z/g, "")].map(c => parseInt(c, 36)) : null;
-  return { kind: m[1][0], p, guesses: gs, ...(why ? { why } : {}) };
+  return { kind: m[1][0], p, guesses: gs, ...(why ? { why } : {}), ...(tries ? { tries } : {}) };
 }
 
 function openLink(hash) {
@@ -3316,7 +3445,8 @@ function openLink(hash) {
       if (L.guesses) x.tg = L.guesses;
     }
     if (L.why) mergeWhy(rec, L.why);
-    persist(); S.view = { kind: "real", i: S.partners.indexOf(rec) }; go(L.why && !early && !turnOf(rec) ? "why" : "pair"); return true;
+    const news = !!L.tries && mergeTry(rec, L.tries);
+    persist(); S.view = { kind: "real", i: S.partners.indexOf(rec) }; go(early || turnOf(rec) ? "pair" : L.why ? "why" : news ? "try" : "pair"); return true;
   }
   // Their first link again, while one of you still has a visit to make: carry on from there.
   if (x && turnOf(x)) { S.view = { kind: "real", i: S.partners.indexOf(x) }; go("pair"); return true; }
