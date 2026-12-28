@@ -161,6 +161,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 .stabs { flex: none; position: relative; display: flex; overflow: auto hidden; scrollbar-width: none; border-bottom: 1px solid var(--line); } .stabs.icons { padding: 0 8px; } .stabs.words { gap: 22px; padding: 0 20px; }
 .stab { position: relative; flex: none; min-height: 44px; font-size: 0.9375rem; font-weight: 500; color: var(--muted); white-space: nowrap; transition: color 0.2s; } .stab[aria-current] { color: var(--ink); font-weight: 600; }
 .icons .stab { flex: 1 1 0; min-width: 0; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 0.75rem; letter-spacing: -0.01em; } .ticon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.800; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s var(--pop); } .stab[aria-current] .ticon { transform: scale(1.12); }
+/* Six tabs, when somebody sent you theirs: only the one you're on is named. */ .icons:has(> .stab:nth-child(6)) .stab:not([aria-current]) > span { visibility: hidden; }
 .stab .n { position: absolute; left: calc(50% + 7px); top: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--them); color: #FFFFFF; font-size: 0.6875rem; font-weight: 700; line-height: 18px; text-align: center; }
 .underline { position: absolute; left: 0; bottom: 0; height: 2.5px; border-radius: 2px; background: var(--ink); will-change: transform, width; }
 .dots { flex: none; display: flex; align-items: center; justify-content: center; gap: 16px; height: 16px; } .dots > span { display: flex; gap: 6px; } .dots i { width: calc(7px + var(--on, 0) * 15px); height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--ink) calc(var(--on, 0) * 100%), #C4C4C4); }
@@ -263,6 +264,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 .chat { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; } .chat-top { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 12px; } .chat-top .again { flex: none; } .from { line-height: 1.2; display: flex; align-items: center; gap: 10px; font-size: 0.875rem; color: var(--muted); } .from .ph { width: 36px; height: 36px; border-radius: 12px; }
 .bubble { max-width: 84%; padding: 12px 16px; border-radius: 22px 22px 6px 22px; background: var(--them); color: #FFFFFF; font-weight: 500; text-wrap: pretty; } .chat > .bubble:first-of-type { font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
 .bubble.them { align-self: flex-start; display: flex; gap: 5px; padding: 14px 16px; border-radius: 22px 22px 22px 6px; background: #EEEEEE; } .bubble.them i { width: 8px; height: 8px; border-radius: 4px; background: #9A9A9A; animation: typing 1.2s infinite; } .bubble.them i:nth-child(2) { animation-delay: 0.15s; } .bubble.them i:nth-child(3) { animation-delay: 0.3s; } @keyframes typing { 30% { transform: translateY(-4px); } 60% { transform: none; } }
+.bubble.board { padding: 0; width: 84%; overflow: hidden; } .bubble.board > span:last-child { display: block; padding: 10px 16px 13px; } .bubble.board .strip > .ph { height: 88px; border-radius: 0; } @media (max-height: 700px) { .sheet .bubble.board .strip > .ph { height: 52px; } }
 .sheet-top { display: flex; align-items: center; gap: 8px; } .sheet-top h1 { flex: 1; } .round.chipped { margin-right: -12px; }
 .postcard { flex: none; width: min(280px, 76cqw); margin: 0 auto; border-radius: 20px; overflow: hidden; background: var(--soft); font-size: 0.9375rem; } .postcard .d { padding-bottom: 4px; } .postcard > div:last-child { padding: 14px 16px 18px; } .strip { display: flex; gap: 3px; } .strip > .ph { flex: 1 1 0; min-width: 0; height: 180px; }
 
@@ -1672,12 +1674,6 @@ function layers(A, B, wi) {
 }
 // A point for sharing the world (a visit doesn't earn it), and one for every layer that's the same. Different picks for the same reason count for half.
 function worldPts(A, B, wi) { const L = layers(A, B, wi), own = A.w.includes(wi) && B.w.includes(wi) ? 1 : 0; return { own, pts: own + L.filter(x => x.same).length, near: L.filter(x => x.near).length, max: own + L.length }; }
-// How alike two people are in what their picks mean, whatever the worlds: 0 to 1. Always added up in the same order, so both phones agree.
-function alike(A, B) {
-  const a = meansOf(A), b = meansOf(B); let ab = 0, aa = 0, bb = 0;
-  Object.keys(MEANS).forEach(t => { const x = a[t] || 0, y = b[t] || 0; ab += x * y; aa += x * x; bb += y * y; });
-  return aa && bb ? ab / Math.sqrt(aa * bb) : 0;
-}
 // For each thing you both keep choosing: what each of you chose it as. Best when they're two different picks.
 function threadRows(A, B) {
   const pick = (p, t) => { for (const wi of p.w) { const x = pinned(p, wi).find(([b, k]) => WORLDS[wi].branches[b].m[k].includes(t)); if (x) return lfName(wi, x); } return null; };
@@ -1687,35 +1683,46 @@ function threadRows(A, B) {
 // How well two people line up, by score. print: the words as they're printed, line by line, and size (in % of the screen's width) that fits them.
 // we: how the result reads in a sentence ("Same Same says we're …").
 const BANDS = [
-  { min: 33, name: "Same same", print: ["Same", "same"], size: 28, we: "same same", say: "You answer like one person on two phones." },
-  { min: 26, name: "Same same, but different", print: ["Same same,", "but", "different"], size: 13.8, we: "same same, but different", say: "Alike where it counts. Different enough to stay interesting." },
-  { min: 18, name: "Kinda same", print: ["Kinda", "same"], size: 27, we: "kinda same", say: "Plenty in common, and a few things to argue about over chai." },
-  { min: 10, name: "Getting there", print: ["Getting", "there"], size: 24, we: "getting there", say: "Not obvious on paper. It may take a few late nights to show." },
-  { min: 0, name: "Opposites", print: ["Opposites"], size: 15, we: "opposites", say: "You like different things. Half of college is finding out why." }
+  { min: 90, name: "Same same", print: ["Same", "same"], size: 28, we: "same same", say: "You answer like one person on two phones." },
+  { min: 70, name: "Same same, but different", print: ["Same same,", "but", "different"], size: 13.8, we: "same same, but different", say: "Alike where it counts. Different enough to stay interesting." },
+  { min: 45, name: "Kinda same", print: ["Kinda", "same"], size: 27, we: "kinda same", say: "Plenty in common, and a few things to argue about over chai." },
+  { min: 20, name: "Getting there", print: ["Getting", "there"], size: 24, we: "getting there", say: "Not obvious on paper. It may take a few late nights to show." },
+  { min: 0, name: "Worth a swap", print: ["Worth", "a swap"], size: 24, we: "worth a swap", say: "Your faves are different, so each of you has something new to try." }
 ];
+// Under this, a result leads with what two people do have in common, and never with the number.
+const LOW = 45;
 
-// A is the person holding the phone ("you"). mg: A's guesses about B. tg: B's guesses about A.
-const CURVE = 1.4;
-function score(A, B, mg, tg) {
+/* The taste score, out of 100.
+   Everybody gets the same allowance: five topics, five faves in each. Only the topics you both answered count, and what you share is measured against
+   what any two people would share by luck, so a longer list, or a board with a bit of everything, doesn't raise it. Two strangers land near 50.
+   80 is meant to say "closer than about 80 pairs in 100". Until enough real people have played, that comes from simulated pairs. */
+const MOST_BOARDS = 5, MOST_FAVES = 5;
+const five = (p, wi) => pinned(p, wi).slice(0, MOST_FAVES);
+// How often each reason comes up on a board, whoever picks from it.
+let usual = null;
+const usualOn = wi => (usual = usual || WORLDS.map(W => { const v = {}, L = W.branches.flatMap(b => b.m); L.forEach(m => new Set(m).forEach(t => { v[t] = (v[t] || 0) + 1 / L.length; })); return v; }))[wi];
+// What someone goes for more than most people would, over these topics.
+function leanings(p, ws) { const v = {}; ws.forEach(wi => { const L = five(p, wi), u = usualOn(wi); Object.keys(u).forEach(t => { v[t] = (v[t] || 0) - L.length * u[t]; }); L.forEach(([b, k]) => new Set(WORLDS[wi].branches[b].m[k]).forEach(t => { v[t] += 1; })); }); return v; }
+function lean(a, b) { let x = 0, y = 0, z = 0; ORDER.forEach(t => { const p = a[t] || 0, q = b[t] || 0; x += p * q; y += p * p; z += q * q; }); return y && z ? x / Math.sqrt(y * z) : 0; }
+const LUCK = { 2: 1 / 3, 3: 1 / 2, 4: 1 / 4 }; // how often two people give the same answer anyway
+function taste(A, B, own, visits) {
+  const ws = own.length ? own : visits, n = Math.min(own.length, MOST_BOARDS), avg = l => l.length ? l.reduce((x, y) => x + y, 0) / l.length : 0;
+  const alikeness = own.length ? lean(leanings(A, own), leanings(B, own)) : lean(leanings(A, A.w), leanings(B, B.w)); // nothing in common: what your whole boards say
+  const exact = avg(own.map(wi => { const a = five(A, wi), b = five(B, wi); return a.length && b.length ? a.filter(x => b.some(y => eq(x, y))).length / Math.sqrt(a.length * b.length) : 0; }));
+  const said = avg(ws.flatMap(wi => layers(A, B, wi)).filter(x => x.k > 1).map(x => (x.same ? 1 : 0) - LUCK[x.k]));
+  // One topic is only a hint, so it stays near the middle. Each one after it lets the score say more, and only five can say everything.
+  const z = Math.round(1e6 * (alikeness + 0.3 * exact + 0.3 * said - 0.06) / 0.26) / 1e6 * [0.5, 0.6, 0.75, 0.87, 0.95, 1][n], edge = 5 * (MOST_BOARDS - Math.max(1, n));
+  return clamp(Math.round(100 / (1 + Math.exp(-1.7 * z))), edge, 100 - edge);
+}
+
+// A is the person holding the phone ("you").
+function score(A, B) {
   const sw = meetIn(A, B), own = both(A.w, B.w), visits = own.length ? [] : sw, few = Math.min(A.w.length, B.w.length);
   const P = {}; sw.forEach(wi => { P[wi] = worldPts(A, B, wi); });
   const close = wi => (P[wi].pts + P[wi].near / 2) / (P[wi].max || 1);
-  // A visited world isn't one you share: it only counts for how far you match inside it, and for half as much.
-  // Luck alone matches about one visit answer in three, and that shouldn't lift two people out of the lowest band.
-  // Some for how many worlds you share, out of the shorter list, so picking more never costs you.
-  // Most for how far you match inside them, averaged over at least two worlds, so one lucky world can't carry it.
-  // The rest for what your picks mean, so Bollywood on one side and old Hindi songs on the other still count.
-  let got = 5 * own.length / few + 5 * alike(A, B) + (visits.length ? 7 : 14) * sw.reduce((n, wi) => n + close(wi), 0) / Math.max(2, sw.length), max = 24;
-  const sum = [["Worlds you share", own.length, few], ["Answers that match", sw.reduce((n, wi) => n + P[wi].pts - P[wi].own, 0), sw.reduce((n, wi) => n + P[wi].max - P[wi].own, 0)]], near = sw.reduce((n, wi) => n + P[wi].near, 0), pinsBoth = own.reduce((n, wi) => n + bothPins(A, B, wi).length, 0);
-  if (pinsBoth) sum.splice(1, 0, ["Faves you both saved", pinsBoth, null]);
-  if (near) sum.push(["Different picks, same reason", near, null]);
-  if (mg && tg) {
-    const tb = truths(B), ta = truths(A), g = same(mg, tb) + same(tg, ta);
-    sum.push(["Right guesses about each other", g, tb.length + ta.length]);
-    got += 8 * g / (tb.length + ta.length); max += 8;
-  }
-  // The curve spreads simulated random pairs over the scale without changing their order: the middle pair lands near 15 of 36, and "Same same" is left for people who match nearly all the way down.
-  const total = Math.round(36 * (1 - Math.pow(1 - Math.min(1, Math.round(1e6 * got / max) / 1e6), CURVE)));
+  const near = sw.reduce((n, wi) => n + P[wi].near, 0), pinsBoth = own.reduce((n, wi) => n + bothPins(A, B, wi).length, 0), said = sw.flatMap(wi => layers(A, B, wi)).filter(x => x.k > 1), hits = said.filter(x => x.same).length;
+  const total = taste(A, B, own, visits), kinds = own.reduce((n, wi) => n + bothKinds(A, B, wi).filter(b => !bothPins(A, B, wi).some(x => x[0] === b)).length, 0), alikes = pinsBoth + kinds + near + hits;
+  const sum = [["Topics you both picked", own.length, few], ["Faves you both saved", pinsBoth, null], ["Same kind of thing", kinds, null], ["Different faves, same reason", near, null]].concat(said.length ? [["Answers that match", hits, said.length]] : []);
   const band = BANDS.find(b => total >= b.min);
 
   const order = sw.slice().sort((x, y) => close(y) - close(x) || P[y].pts - P[x].pts);
@@ -1731,7 +1738,7 @@ function score(A, B, mg, tg) {
   const h0 = visits.length ? hostOf(visits[0]) : null, h1 = h0 === A ? B : A;
   const dateAlt = h0 ? `Take turns: ${branchOf(h0, visits[0]).date}, and next time ${branchOf(h1, visits.length > 1 ? visits[1] : h1.w[0]).date}.` : sw.length ? `You both love ${WORLDS[sw[0]].name.toLowerCase()}, just differently. Take turns: ${branchOf(A, sw[0]).date}, and next time ${branchOf(B, sw[0]).date}.`
     : "No world in common. Each pick one thing you love and do both.";
-  return { total, band, sum, order, P, rows: threadRows(A, B), shared, date, pinsBoth, dateK: dateW.map(wi => `br:${WORLDS[wi].key}:${common(wi)}`), dateAlt, visits,
+  return { total, band, common: alikes, low: total < LOW, n: own.length, sum, order, P, rows: threadRows(A, B), shared, date, pinsBoth, dateK: dateW.map(wi => `br:${WORLDS[wi].key}:${common(wi)}`), dateAlt, visits,
     onlyA: A.w.filter(w => !B.w.includes(w)), onlyB: B.w.filter(w => !A.w.includes(w)) };
 }
 
@@ -1776,8 +1783,8 @@ function ink2(text, off, cls) {
   const lines = () => h("span", { "aria-hidden": "true" }, [].concat(text).map((t, i) => [i ? h("br") : null, t]));
   return h("span", { class: "ink2 " + (cls || ""), style: `--off:${off}`, role: "img", "aria-label": [].concat(text).join(" ") }, lines(), lines());
 }
-// 36 of 36 prints as one word; opposites sit well apart, but still readable.
-const offFor = total => +(0.2 * (1 - total / 36)).toFixed(3);
+// 100 prints as one word; far apart is still readable.
+const offFor = total => +(0.2 * (1 - total / 100)).toFixed(3);
 
 
 // Two people's answers side by side, yours on mustard and theirs on pink. One you share goes wide, in red.
@@ -2341,11 +2348,13 @@ SCREENS.tune = () => {
       const on = peek ? `Back to ${WORLDS[T.cur[1]].name.toLowerCase()}` : !n ? T.rec ? "Now, you two" : `Now it's ${ref.n}'s turn` : n[0] === "line" ? "One thing left" : n[0] === "visit" ? `Visit one of ${ref.n}'s worlds` : `Next board: ${WORLDS[n[1]].name}`;
       const L = A ? layers(T.p, A, wi) : [], hits = L.filter(x => x.same).length;
       let what, rows = null, much = 5;
+      // How many of the topics you share are in. More of them make the score surer, not higher.
+      const sure = () => { const L = both(T.p.w, ref.w), n = L.filter(w => finished(w) || w === wi).length; return L.length > 1 && L.includes(wi) && !peek ? h("p", { class: "muted" }, n === L.length ? `All ${n} topics in. Your score is ready.` : `${n} of ${L.length} topics in. Each one makes your score surer.`) : null; };
       const some = () => core(L.slice().sort((a, b) => b.same - a.same).slice(0, much).map(x => ({ ...x, q: null })), A.n);
       if (L.length) {
         const top = shared(T.p, A, wi);
         what = [top ? wide(top[0], top[1]) : h("div", { class: "pair" }, arts([picOf(T.p, wi), picOf(A, wi)], 860)),
-          h("div", { class: "tight in" }, h("p", { class: "b muted" }, `${W.name}, ${hits} of ${L.length} the same`), h("h1", { class: "hero" }, hits === L.length ? "Same same!" : hits ? "Same same, but different." : wi === T.p.v ? "Lovely visit. Wrong planet." : "Same world, opposite ends.")),
+          h("div", { class: "tight in" }, h("p", { class: "b muted" }, `${W.name}, ${hits} of ${L.length} the same`), h("h1", { class: "hero" }, hits === L.length ? "Same same!" : hits ? "Same same, but different." : wi === T.p.v ? "Lovely visit. Wrong planet." : "Same world, opposite ends."), sure()),
           h("div", { class: "in" }, h("div", { class: "legend" }, who("You"), who(A.n, true)), rows = some())];
       } else what = [mosaic(savedOf(T.p, wi), "tall", 860), h("div", { class: "tight in" }, boardText(T.p, wi), A ? h("p", { class: "muted" }, "Nice of you to drop by.") : ref ? h("p", { class: "muted" }, `${ref.n} didn't pick ${W.name.toLowerCase()}. One for you to introduce.`) : null)];
       const go2 = once(() => { box.remove(); if (!peek) next(); }, 0);
@@ -2495,6 +2504,7 @@ const ROWS = [["Campus life", "dates out scroll daily", '<path d="M3 9l9-4 9 4-9
   ["Make & move", "sport fit make wheels", '<path d="M3 10v4M6.500 7v10M17.500 7v10M21 10v4M6.500 12h11"/>'], ["Home", "ghar green style travel", '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/>']].map(([t, k, d]) => ({ t, d, vs: k.split(" ").map(k => WORLDS.findIndex(w => w.key === k)) }));
 const SHELF = ROWS.flatMap(r => r.vs);
 
+const NUM = ["", "topic is", "two are", "three are", "four are", "five are"], HEART_D = '<path d="M12 20.500S3.500 15.300 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700c0 6.100-8.500 11.300-8.500 11.300z"/>';
 const STEP = {
   // First, if someone sent you this: how well do you know them? Nothing is given away until you've made your own.
   guess(i, T, api) {
@@ -2503,12 +2513,14 @@ const STEP = {
       react: () => { buzz(); Snd.fx("tap"); if (i < N - 1) api.say(REACT_GUESS[i]); }, advance: () => i < N - 1 ? api.advance() : api.guessed() });
   },
 
+  // Every topic is on show, and five is the most anyone can pick. If somebody sent you theirs, those come first, already picked: the same topics tell you the most about each other.
   worlds(i, T, api) {
-    return choose({ title: "What could you talk about for an hour?", tip: T.study ? null : api.ref ? `Your turn. We'll tell you the moment you match ${api.ref.n}.` : "Tap your favourite first. One is enough.", layout: "pics worlds", min: T.study ? 2 : 1, max: WORLDS.length, go: n => `Make ${n} board${n > 1 ? "s" : ""}`, start: T.p.w,
-      options: WORLDS.map(w => ({ key: `area:${w.key}`, t: w.key === "tea" ? "Matcha & tea" : w.name, d: NICHE[w.key] })), groups: ROWS.map(g => ({ ...g, icon: ticon(g.d) })), tabs: "icons", nudge: "worlds",
+    const theirs = api.ref ? SHELF.filter(w => api.ref.w.includes(w)).slice(0, MOST_BOARDS) : [];
+    return choose({ title: "What could you talk about for an hour?", tip: T.study ? null : theirs.length ? T.order ? `${api.ref.n}'s topics come first.` : `${api.ref.n}'s ${NUM[theirs.length]} already picked for you. Swap any you like.` : "Pick up to five. Favourite first.", layout: "pics worlds", min: T.study ? 2 : 1, max: MOST_BOARDS, full: () => api.say("Five's the limit, so everyone gets the same chance. Let one go first."), go: n => `Make ${n} board${n > 1 ? "s" : ""}`, start: T.p.w.length ? T.order || T.p.w : theirs,
+      options: WORLDS.map(w => ({ key: `area:${w.key}`, t: w.key === "tea" ? "Matcha & tea" : w.name, d: NICHE[w.key] })), groups: (theirs.length ? [{ t: "Theirs", d: HEART_D, vs: theirs }] : []).concat(ROWS.map(g => ({ ...g, vs: g.vs.filter(v => !theirs.includes(v)) })).filter(g => g.vs.length)).map(g => ({ ...g, icon: ticon(g.d) })), tabs: "icons", nudge: "worlds",
       react: (ps, v) => { const n = ps.length, key = `area:${WORLDS[v].key}`; Snd.scene(ps.length ? WORLDS[ps.includes(v) ? v : ps[ps.length - 1]].key : "home"); if (ps.includes(v)) Snd.fx("pick", WORLDS[v].key); else { Snd.fx("tap"); return api.hush(); }
         api.say(n === 1 ? REACT_WORLD[ps[0]] : n === 2 ? pairOf(ps[0], ps[1])[1]
-          : [`${WORLDS[ps[2]].name} too? Great range.`, "Four. You'll never run out of conversation.", "Five. Do you sleep?", "Six. Just say all of them.", "Seven. This is a personality.", "Eight. Clear your evening."][Math.min(n, 8) - 3], key); },
+          : [`${WORLDS[ps[2]].name} too? Great range.`, "Four. You'll never run out of conversation.", "And that's your five."][n - 3], key); },
       none: "Pick at least one", save: v => { T.order = v.slice(); T.left = null; T.p.w = v.slice().sort((a, b) => a - b); T.p.d = WORLDS.map(() => null); T.p.x = {}; T.cut = {}; T.done = new Set([...T.done].filter(s => s.startsWith("guess")));
         if (api.ref && !both(T.p.w, api.ref.w).length) T.p.v = null; else delete T.p.v; // null: a visit is still to come
         api.hush(); }, advance: api.advance });
@@ -2523,7 +2535,7 @@ const STEP = {
       react: v => { buzz(); Snd.fx("pick", WORLDS[ws[v]].key); api.say(`${api.ref.n}'s ${WORLDS[ws[v]].name.toLowerCase()} it is. Shoes off at the door.`, picOf(api.ref, ws[v])); }, advance: api.advance });
   },
 
-  // Up to five kinds, then as many pins from them as you like. On a visit, and at an evening, it's one of each.
+  // Up to five kinds, then up to five faves from them. On a visit, and at an evening, it's one of each.
   branch(wi, T, api) {
     const W = WORLDS[wi], one = T.study || wi === T.p.v, lead = LEAD[W.key] || [], order = lead.concat(W.branches.map((_, k) => k).filter(k => !lead.includes(k))).filter(k => !outKind(wi, k));
     const base = { title: W.q, layout: "pics kinds", nudge: "kinds", first: goes(goesWith(T.p, wi)), options: branchTiles(wi), order, advance: api.advance };
@@ -2536,7 +2548,7 @@ const STEP = {
     const W = WORLDS[wi], one = T.study || wi === T.p.v, ks = kindsOf(T.p, wi), all = ks.flatMap(b => W.branches[b].l.map((_, k) => [b, k]).filter(x => !outLeaf(wi, ...x))), at = v => all[v], g0 = ks.length === 1 ? goes(goesWith(T.p, wi, ks[0])) : null, g1 = g0 && { ...g0, i: all.findIndex(x => x[1] === g0.i) };
     const base = { title: ks.length === 1 ? W.branches[ks[0]].q : "Now, which ones?", layout: "pics leaves", first: g1, options: all.map(x => ({ key: lfKey(wi, x), t: lfName(wi, x), d: W.branches[x[0]].l[x[1]][1] })), advance: api.advance, leaving: (el, v) => api.open(el, picOf(T.p, wi)) };
     if (one) return choose({ ...base, max: 1, later: api.later, wait: 520, save: v => { T.p.d[wi][1] = at(v)[1]; fetchAhead([picOf(T.p, wi)], 860); }, react: v => api.reply(wi, 1, REACT[W.key][ks[0]][at(v)[1] + 1]) });
-    return choose({ ...base, tip: "Save as many as you like.", min: 1, max: 12, start: (T.draft["f" + wi] || []).map(x => all.findIndex(y => eq(x, y))).filter(v => v >= 0), draft: vs => { T.draft["f" + wi] = vs.map(at); }, full: () => api.say("Twelve faves. That's a full board."), go: n => n === 1 ? "Save 1 fave" : `Save ${n} faves`,
+    return choose({ ...base, tip: "Save up to five. Make them count.", min: 1, max: MOST_FAVES, start: (T.draft["f" + wi] || []).map(x => all.findIndex(y => eq(x, y))).filter(v => v >= 0), draft: vs => { T.draft["f" + wi] = vs.map(at); }, full: () => api.say("Five faves is a full board. Let one go first."), go: n => n === 1 ? "Save 1 fave" : `Save ${n} faves`,
       groups: ks.length > 1 ? ks.map(b => ({ t: W.branches[b].t, vs: all.map((x, v) => v).filter(v => all[v][0] === b) })) : null,
       // The questions are about your first pin, or about one you share with whoever sent you this.
       save: vs => { const L = vs.map(at), A = api.ref && api.ref.w.includes(wi) ? api.ref.d[wi] : null, top = (A && (L.find(x => eq(x, A)) || L.find(x => x[0] === A[0]))) || L[0];
@@ -2627,7 +2639,7 @@ function turnOf(x) {
 }
 function everyone() {
   const out = [];
-  S.partners.forEach((x, i) => { const turn = x.remote || x.mg ? turnOf(x) : null, me = withVisit(S.me, x); if (turn) out.push({ kind: "real", i, p: x.p, me, turn }); else if (x.remote) out.push({ kind: "real", i, p: x.p, me, R: score(me, x.p) }); else if (x.mg) out.push({ kind: "real", i, p: x.p, me, R: score(me, x.p, x.mg, x.tg) }); });
+  S.partners.forEach((x, i) => { const turn = x.remote || x.mg ? turnOf(x) : null, me = withVisit(S.me, x); if (turn) out.push({ kind: "real", i, p: x.p, me, turn }); else if (x.remote) out.push({ kind: "real", i, p: x.p, me, R: score(me, x.p) }); else if (x.mg) out.push({ kind: "real", i, p: x.p, me, R: score(me, x.p) }); });
   DEMO.forEach((p, i) => out.push({ kind: "demo", i, p, me: S.me, R: score(S.me, p) }));
   // Your turn first, then the scores, then the ones you're waiting for.
   const at = x => x.turn === "mine" ? 99 : x.turn ? -1 : x.R.total;
@@ -2644,8 +2656,9 @@ const inCommon = (A, B, R, not) => R.order.filter(wi => A.w.includes(wi) && B.w.
 // The best of them, with the world it's in.
 function bestPin(A, B, R) { const L = R.order.map(wi => { const s = shared(A, B, wi); return s && { wi, key: s[0], t: s[1], n: s[2] }; }).filter(Boolean); return L.find(x => x.n === 2) || L[0] || null; }
 
-// A score the way a place to stay shows its stars.
-const rate = n => h("span", { class: "rate" }, heart(), h("span", null, String(n)), h("span", { class: "vh" }, " of 36"));
+// A score the way a place to stay shows its stars. A low one is never the headline: what you do share is.
+const rate = R => h("span", { class: "rate" }, heart(), R.low ? h("span", null, R.common ? `${R.common} shared` : "Same topics") : [h("span", null, String(R.total)), h("span", { class: "vh" }, " of 100")]);
+const things = n => `${n} thing${n === 1 ? "" : "s"} in common`, scoreOf = R => R.low ? R.common ? things(R.common) : "lots to show each other" : `${R.total} of 100`;
 
 SCREENS.home = () => {
   const all = everyone(), real = all.filter(x => x.kind === "real"), top = real.find(x => !x.turn), mine = real[0] && real[0].turn === "mine" ? real[0] : null, asks = mine ? null : real.find(x => !x.turn && whyNew(S.partners[x.i])), tries = mine || asks ? null : real.find(x => !x.turn && tryNew(S.partners[x.i])), demo = all.filter(x => x.kind === "demo");
@@ -2653,14 +2666,14 @@ SCREENS.home = () => {
   const whyNews = x => { const y = S.partners[x.i], w = !x.turn && y.remote && y.why ? whyStep(y) : ""; return w === "answer" ? "Asked you why" : w === "open" && !y.why.opened ? "Both whys are ready" : w === "wait" ? "Waiting for their why" : x.turn || !y.try ? "" : tryNew(y) ? y.try.howTheirs !== undefined ? "Tried one of yours" : "Trying one of yours" : y.try.mine && y.try.how === undefined ? `You're trying “${faveName(y.try.mine)}”` : ""; };
   const row = x => { const s = x.R && bestPin(x.me, x.p, x.R);
     return h("button", { class: "match", type: "button", onclick: open(x) }, s ? wide(s.key, `${s.t}, both of you`) : h("span", { class: "pair" }, arts([picOf(S.me, S.me.w[0]), picOf(x.p, x.p.w[0])])),
-      h("span", { class: "under" }, h("span", { class: "name" }, x.p.n), x.turn ? null : rate(x.R.total)), h("span", { class: "muted" }, x.turn === "mine" ? "Your turn to visit" : x.turn ? "Waiting for their visit" : whyNews(x) || x.R.band.name)); };
+      h("span", { class: "under" }, h("span", { class: "name" }, x.p.n), x.turn ? null : rate(x.R)), h("span", { class: "muted" }, x.turn === "mine" ? "Your turn to visit" : x.turn ? "Waiting for their visit" : whyNews(x) || x.R.band.name)); };
   const screen = h("div", { class: "screen" }, h("div", { class: "body" },
     h("div", { class: "tight in lead" }, h("h1", { class: "hero" }, mine ? `${mine.p.n} is waiting for you.` : asks ? whyStep(S.partners[asks.i]) === "answer" ? `${asks.p.n} asked you why.` : `You and ${asks.p.n}, both answered.` : tries ? `${tries.p.n} ${S.partners[tries.i].try.howTheirs !== undefined ? "tried" : "is trying"} one of yours.` : top ? `${top.p.n} is your closest.` : real.length ? `Over to ${real[0].p.n}.` : "Now, who's your same same?"),
       mine ? h("p", null, "Visit one of their worlds and you'll both get your score.") : top ? null : h("p", null, real.length ? "Your score is ready as soon as they've visited one of your worlds." : "Drop your board in your batch group. They guess a few of your faves, then make their own, and your closest goes on top."),
       mine ? cta("Pick a world to visit", () => startTune("visit", false, mine.p, S.partners[mine.i])) : asks ? cta(whyWords(S.partners[asks.i], asks.p), () => { S.view = { kind: "real", i: asks.i }; go("why"); }) : tries ? cta(S.partners[tries.i].try.mine ? "See how it went" : tryWords(S.partners[tries.i], tries.p), () => { S.view = { kind: "real", i: tries.i }; go("try"); }) : real.length ? null : cta("Send my board", () => sendMine(screen))),
     real.length ? h("div", { class: "matches" }, real.map(row)) : null,
     h("div", { class: "tight" }, h("h2", null, "Three made-up people, to try it on"),
-      h("div", { class: "row" }, demo.map(x => h("div", null, h("button", { class: "face", type: "button", onclick: open(x) }, art(picOf(x.p, x.p.w[0])), h("span", { class: "under" }, h("span", { class: "b" }, x.p.n), rate(x.R.total)), h("span", { class: "muted" }, x.R.band.name)))))),
+      h("div", { class: "row" }, demo.map(x => h("div", null, h("button", { class: "face", type: "button", onclick: open(x) }, art(picOf(x.p, x.p.w[0])), h("span", { class: "under" }, h("span", { class: "b" }, x.p.n), rate(x.R)), h("span", { class: "muted" }, x.R.band.name)))))),
     real.length ? h("div", { class: "mid-link" }, link("Send your board to someone else", () => sendMine(screen))) : null), tabs("home"));
   return screen;
 };
@@ -2695,7 +2708,7 @@ function halfway(x, turn) {
 
 const seen = new WeakSet();
 // Everything a result needs, for the person you're looking at.
-function looking() { const demo = S.view.kind === "demo", x = demo ? demoX[S.view.i] : S.partners[S.view.i], turn = demo ? null : turnOf(x); if (turn) return { x, turn, B: x.p }; const me = withVisit(S.me, x); return { demo, x, B: x.p, me, R: x.remote ? score(me, x.p) : score(me, x.p, x.mg, x.tg) }; }
+function looking() { const demo = S.view.kind === "demo", x = demo ? demoX[S.view.i] : S.partners[S.view.i], turn = demo ? null : turnOf(x); if (turn) return { x, turn, B: x.p }; const me = withVisit(S.me, x); return { demo, x, B: x.p, me, R: score(me, x.p) }; }
 
 SCREENS.pair = () => {
   const { demo, x, turn, B, me, R } = looking();
@@ -2710,8 +2723,8 @@ SCREENS.pair = () => {
   const s = bestPin(me, B, R), rest = (p, o) => pinsOf(p).filter(k => (!s || k.pic !== s.key) && !pinned(o, k.wi).some(x => lfKey(k.wi, x) === k.pic)).slice(0, 3), also = inCommon(me, B, R, s && s.key), long = R.band.print.length > 2;
   // The result, a page at a time: the score first, then everything it's made of.
   const both2 = (also.length ? also.length + (s.n === 2 ? 1 : 0) : 0), part = (t, ...el) => parts.push({ t, el: h("div", { class: "part" }, el) }), parts = [];
-  part("Score", h("div", { class: "verdict" }, h("p", { class: "count" }, h("b", null, R.total)), h("p", { class: "muted" }, "of 36"), h("h1", { class: "result", style: `font-size:${long ? 10 : 14}cqw` }, ink2(long ? R.band.print : R.band.print.join(" "), offFor(R.total), "slam")), h("p", { class: "lede" }, R.band.say + (demo ? ` ${B.n} is made up.` : "")), guessLine ? h("p", { class: "b guessline" }, guessLine) : null),
-    s ? h("div", { class: "goes-wide fill" }, wide(s.key, `${s.t}, both of you`)) : h("div", { class: "sides fill" }, h("div", null, who("You"), art(picOf(me, me.w[0]), "")), h("div", null, who(B.n, true), art(picOf(B, B.w[0]), ""))), R.total >= 18 && !CALM ? petals(18, "once") : null);
+  part("Score", h("div", { class: "verdict", "data-total": R.total }, R.low && !R.common ? null : h("p", { class: "count" }, h("b", null, R.low ? R.common : R.total)), h("p", { class: "muted" }, R.low ? R.common ? things(R.common).replace(/^\d+ /, "") : `You both picked ${names(R.order.slice(0, 3))}` : `of 100${R.n < MOST_BOARDS && R.n ? `, from ${R.n} topic${R.n > 1 ? "s" : ""}` : ""}`), h("h1", { class: "result", style: `font-size:${long ? 10 : 14}cqw` }, ink2(long ? R.band.print : R.band.print.join(" "), offFor(R.total), "slam")), h("p", { class: "lede" }, R.band.say + (demo ? ` ${B.n} is made up.` : "")), guessLine ? h("p", { class: "b guessline" }, guessLine) : null),
+    s ? h("div", { class: "goes-wide fill" }, wide(s.key, `${s.t}, both of you`)) : h("div", { class: "sides fill" }, h("div", null, who("You"), art(picOf(me, me.w[0]), "")), h("div", null, who(B.n, true), art(picOf(B, B.w[0]), ""))), !R.low && !CALM ? petals(18, "once") : null);
   part("To try", ...tryPart(x, me, B));
   if (ofB) part("Your guesses", h("h1", null, `You got ${ofB.n} of ${ofB.of}`), h("div", null, h("div", { class: "legend" }, who("Your guess"), who(B.n, true)), core(guessRows(x.mg, B, true), B.n)));
   if (ofMe) part(`${B.n}'s guesses`, h("h1", null, `${B.n} got ${ofMe.n} of ${ofMe.of}`), h("div", null, h("div", { class: "legend" }, who("You"), who(`${B.n}'s guess`, true)), core(guessRows(x.tg, S.me, false), B.n)));
@@ -2721,12 +2734,13 @@ SCREENS.pair = () => {
   R.order.forEach(wi => part(WORLDS[wi].name, h("div", { class: "tight" }, h("h1", null, R.visits.includes(wi) ? WORLDS[wi].name : `${WORLDS[wi].name}, both of you`),
     R.visits.includes(wi) ? h("p", { class: "muted" }, S.me.w.includes(wi) ? `Your world. ${B.n} came to visit.` : `${B.n}'s world. You came to visit.`) : null), compare(me, B, wi)));
   if (R.onlyA.length || R.onlyB.length) part("Introduce", h("h1", null, "Yours to introduce"), h("div", { class: "sides fill" }, [[who("You"), R.onlyA, S.me], [who(B.n, true), R.onlyB, B]].map(([w, ws, p]) => h("div", null, w, ws.slice(0, 3).map(wi => pin(picOf(p, wi), WORLDS[wi].name))))));
-  part("How it adds up", h("h1", null, "How it adds up"), R.sum.map(([k, a, b]) => h("div", { class: "arealine" }, h("span", null, k), h("span", { class: "b" }, b === null ? a : `${a} of ${b}`))),
-    S.me.l ? h("div", { class: "tight" }, who("You"), lineNote(S.me.l, "gold")) : null, B.l ? h("div", { class: "tight" }, who(B.n, true), lineNote(B.l, "rani")) : null);
+  if (S.me.l || B.l) part("In your words", h("h1", null, "In your words"), S.me.l ? h("div", { class: "tight" }, who("You"), lineNote(S.me.l, "gold")) : null, B.l ? h("div", { class: "tight" }, who(B.n, true), lineNote(B.l, "rani")) : null);
+  part("How it adds up", h("h1", null, "How it adds up"), [["Your taste score", R.total, 100]].concat(R.sum).filter(r => r[1] || r[2]).map(([k, a, b]) => h("div", { class: "arealine" }, h("span", null, k), h("span", { class: "b" }, b === null ? a : `${a} of ${b}`))),
+    h("p", { class: "muted" }, "Everyone gets five topics and five faves in each, so nobody can match with everybody by picking everything."));
   const date = () => go("date"), why = () => go("why"), known = whyStep(x) === "open" && x.why.opened, whyLink = t => link(t, why);
   // Before it's sent, one more tap: something of theirs to try. It travels in the same message.
-  const y = x.try || {}, toPick = /^pick/.test(tryStep(x)), send = () => { if (y.mine) { y.sent = true; persist(); } sendSheet(screen, { title: `Send this to ${B.n}.`, head: `${R.band.name}, ${R.total} of 36`, card: y.mine ? `I'm trying your “${faveName(y.mine)}”. Now pick one of mine.` : s ? `You both saved ${list(R.order.map(wi => shared(me, B, wi)).filter(Boolean).slice(0, 3).map(x => x[1]))}.` : R.band.say, pics: y.mine ? [faveKey(y.mine)].concat(toTry(B, me).L.slice(0, 2).map(faveKey)) : (s ? [s.key] : []).concat(rest(me, B).slice(0, 1).map(k => k.pic), rest(B, me).slice(0, 1).map(k => k.pic)),
-          text: `Same Same says we're ${R.band.we}, ${R.total} of 36.\n\n${grid(me, R, B)}${ofB && ofB.n ? `\n\nI guessed ${ofB.n} of your ${ofB.of} faves.` : ""}\n\n${y.mine ? `I'm trying your “${faveName(y.mine)}”. Pick one of mine:` : "See our boards:"}`, link: linkFor("r6", me, x.mg, null, y), note: `${B.n} sees the same result` + (x.mg ? ", and how many faves you guessed." : ".") }); };
+  const y = x.try || {}, toPick = /^pick/.test(tryStep(x)), send = () => { if (y.mine) { y.sent = true; persist(); } sendSheet(screen, { title: `Send this to ${B.n}.`, head: `${R.band.name}, ${scoreOf(R)}`, card: y.mine ? `I'm trying your “${faveName(y.mine)}”. Now pick one of mine.` : s ? `You both saved ${list(R.order.map(wi => shared(me, B, wi)).filter(Boolean).slice(0, 3).map(x => x[1]))}.` : R.band.say, pics: y.mine ? [faveKey(y.mine)].concat(toTry(B, me).L.slice(0, 2).map(faveKey)) : (s ? [s.key] : []).concat(rest(me, B).slice(0, 1).map(k => k.pic), rest(B, me).slice(0, 1).map(k => k.pic)),
+          text: `Same Same says we're ${R.band.we}, ${R.low ? "with " : ""}${scoreOf(R)}.\n\n${grid(me, R, B)}${ofB && ofB.n ? `\n\nI guessed ${ofB.n} of your ${ofB.of} faves.` : ""}\n\n${y.mine ? `I'm trying your “${faveName(y.mine)}”. Pick one of mine:` : "See our boards:"}`, link: linkFor("r6", me, x.mg, null, y), note: `${B.n} sees the same result` + (x.mg ? ", and how many faves you guessed." : ".") }); };
   const screen = h("div", { class: "screen" }, bar(() => go("home"), `You and ${B.n}`),
     h("div", { class: "body" }, slider(parts, { tabs: "words", peek: false, nudge: "result" }).el),
     h("div", { class: "dock" }, x.remote === "in" && !x.why ? [cta(`Send this to ${B.n}`, () => { if (y.mine || y.skip) return send(); S.trySend = x; go("try"); }), h("div", { class: "links" }, whyLink(whyWords(x, B)), link("Your plan", date))]
@@ -2738,7 +2752,7 @@ SCREENS.pair = () => {
 
 SCREENS.date = () => {
   const { demo, x, B, R } = looking();
-  let ask = `Same Same says we're ${R.band.we}, ${R.total} of 36. ` + (R.date ? `It suggests ${small(R.date)} Saturday?` : R.visits.length ? `We picked nothing in common, but we got through ${names(R.visits)} together. Saturday?`
+  let ask = `Same Same says we're ${R.band.we}, ${R.low ? "with " : ""}${scoreOf(R)}. ` + (R.date ? `It suggests ${small(R.date)} Saturday?` : R.visits.length ? `We picked nothing in common, but we got through ${names(R.visits)} together. Saturday?`
     : R.shared.length ? `We both like ${small(R.shared[0]).replace(", both of you", "")}. Saturday?` : "We agree on nothing. Saturday anyway?");
   // Once the whys are open, there's a story to finish.
   const y = x.try || {};
@@ -2777,12 +2791,18 @@ SCREENS.guessback = () => {
 
 /* Sending, and being sent */
 
+// Instagram can't be handed a message, so it's copied first and the inbox opens: paste, and send.
+function insta(label, get, cls) {
+  const a = h("a", { class: "cta " + (cls || ""), href: "https://www.instagram.com/direct/inbox/", target: "_blank", rel: "noopener", onclick: async () => { if (await copyText(get())) { a.textContent = "Copied. Now paste it"; clearTimeout(a.t); a.t = setTimeout(() => { a.textContent = label; }, 4000); } } }, label);
+  return a;
+}
+
 // A card like the one they'll get, a WhatsApp button and a way to copy the link. ways: more than one kind of message, with tabs.
 function sendSheet(screen, o) {
   const close = () => { scrim.remove(); panel.remove(); }, scrim = h("div", { class: "scrim", onclick: close });
   const way = o => {
     const copy = cta("Copy link", async () => { if (await copyText(o.link)) { copy.textContent = "Copied"; } else copy.replaceWith(h("p", { class: "code" }, o.link)); }, "quiet");
-    const share = navigator.share ? cta("Instagram, more", () => navigator.share({ text: o.text, url: o.link }).catch(() => {}), "quiet") : null;
+    const share = insta("Instagram", () => `${o.text} ${o.link}`, "quiet");
     return h("div", { class: "way" }, h("div", { class: "postcard" }, h("div", { class: "strip", "aria-hidden": "true" }, arts(o.pics)), h("div", null, h("p", { class: "d" }, o.head), h("p", null, o.card))),
       h("p", { class: "muted centre" }, o.note),
       h("div", { class: "tight" }, h("a", { class: "cta", href: "https://wa.me/?text=" + encodeURIComponent(`${o.text} ${o.link}`), target: "_blank", rel: "noopener" }, "Send on WhatsApp"), h("div", { class: "duet" }, share, copy),
