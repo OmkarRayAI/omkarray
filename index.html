@@ -738,22 +738,30 @@ html.js .studio .b-in { animation: none; } #bot:hover .b-in { transform: none; }
 .pg { display: block; width: 122px; height: 100%; padding: 16px 12px; background: linear-gradient(160deg, #fffdf8, #ece7db); box-shadow: 0 1px 2px rgba(0,0,0,.2), 0 10px 18px -8px rgba(30,25,20,.35); text-align: left; overflow: hidden; } .pg i { display: block; font: 400 12.5px/1.45 var(--type); color: #1b1b1b; overflow-wrap: anywhere; } .g-in .pg { width: 96px; padding: 10px 9px; } .g-in .pg i { font-size: 10px; }
 
 /* fiction */
-.story { --lit: "EB Garamond", Garamond, "Hoefler Text", Georgia, serif; max-width: calc(860px + 2 * var(--gutter, 20px)); margin: 0 auto; padding: clamp(36px, 5vw, 72px) var(--gutter, 20px) 0; }
-.story header, .st-t, .st-b { max-width: 620px; margin-left: auto; margin-right: auto; }
+.story { --lit: "Sorts Mill Goudy", "Goudy Old Style", "Hoefler Text", Georgia, serif; max-width: calc(860px + 2 * var(--gutter, 20px)); margin: 0 auto; padding: clamp(40px, 6vw, 88px) var(--gutter, 20px) 0; }
+.story header, .st-t, .st-b { max-width: 600px; margin-left: auto; margin-right: auto; }
 .story header { text-align: center; }
-.story h1 { font: 400 clamp(42px, 5vw, 66px)/1.06 var(--lit); letter-spacing: -.015em; margin: 14px 0 18px; text-wrap: balance; }
-.st-k { font: italic 400 20px/1.4 var(--lit); color: var(--muted); margin: 0; }
+.story h1 { font: 400 clamp(46px, 6.2vw, 84px)/1.02 var(--lit); letter-spacing: -.012em; margin: 22px 0 24px; } .story h1 em { display: block; }
+.st-k, .st-d { font: italic 400 21px/1.4 var(--lit); color: var(--muted); margin: 0; }
+.st-by { font: 400 21px/1.4 var(--lit); font-variant-caps: small-caps; letter-spacing: .09em; color: var(--ink); margin: 0; }
 .st-k a, .st-b a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted #777; } .st-k a:hover, .st-b a:hover { border-bottom: 1px solid #111; }
-.st-t { font: 400 23px/1.52 var(--lit); color: var(--ink); font-feature-settings: "kern", "liga"; } .st-t p { margin: 0; text-indent: 1.5em; text-wrap: pretty; } .st-t p:first-child, .st-t .st-f + p { text-indent: 0; }
-.nb { white-space: nowrap; } .sc { font-variant-caps: all-small-caps; letter-spacing: .06em; }
-.st-f { margin: clamp(20px, 3vw, 36px) 0 clamp(24px, 3.4vw, 44px); } .st-f img { display: block; width: 100%; height: auto; }
+.st-t { font: 400 21px/1.58 var(--lit); color: var(--ink); font-feature-settings: "kern", "liga", "onum"; }
+.st-t p { margin: 0; text-indent: 1.5em; text-wrap: pretty; } .st-t p.op, .st-t .st-f + p { text-indent: 0; }
+.nb { white-space: nowrap; } .sc { font-variant-caps: small-caps; letter-spacing: .07em; }
+.st-t p:first-child::first-letter { float: left; font-size: 3.3em; line-height: .74; padding: .06em .07em 0 0; letter-spacing: 0; font-variant-caps: normal; }
+@supports (initial-letter: 3) or (-webkit-initial-letter: 3) { .st-t p:first-child::first-letter { float: none; font-size: inherit; line-height: inherit; padding: 0; margin-right: .26em; -webkit-initial-letter: 2; initial-letter: 2; } }
+.ov { display: flex; justify-content: center; gap: 13px; margin: 50px 0; } .ov i { width: 7px; height: 7px; border-radius: 50%; background: #111; } .ov i:last-child { background: #9c1f24; }
+.st-f { margin: clamp(20px, 3vw, 36px) 0 clamp(24px, 3.4vw, 44px); } .st-f img { display: block; width: 100%; height: auto; } .st-t .st-f + .ov { margin-top: 0; }
 .st-t .st-f { width: min(860px, 100vw - 2 * var(--gutter, 20px)); margin-left: 50%; transform: translateX(-50%); }
-.st-b { text-align: center; font: italic 400 20px/1.4 var(--lit); padding: 28px 0 0; }
+.story > .ov { margin: 8px 0 26px; } .st-d { text-align: center; }
+.st-b { text-align: center; font: italic 400 21px/1.4 var(--lit); padding: 40px 0 0; }
 .fic { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: center; color: var(--ink); text-decoration: none; }
 .fic img { display: block; width: 100%; height: auto; } .fic b { display: block; font: 300 clamp(26px, 2.7vw, 38px)/1.14 var(--sans); letter-spacing: -.03em; text-wrap: balance; }
 .fic i { display: block; margin-top: 10px; font: 400 var(--t)/1.45 var(--book); color: var(--muted); max-width: 24em; } .fic:hover b { text-decoration: underline dotted #777 1px; text-underline-offset: .18em; }
 #fiction { scroll-margin-top: 20px; }
-@media (max-width: 760px) { .fic { grid-template-columns: 1fr; gap: 14px; } .st-t { font-size: 21.5px; line-height: 1.5; } }
+@media (max-width: 760px) { .fic { grid-template-columns: 1fr; gap: 14px; } .st-t { font-size: 20px; line-height: 1.54; } .ov { margin: 40px 0; }
+  .st-t p:first-child::first-letter { font-size: 5.05em; line-height: .72; padding-top: .09em; } }
+@supports (initial-letter: 3) or (-webkit-initial-letter: 3) { @media (max-width: 760px) { .st-t p:first-child::first-letter { font-size: inherit; line-height: inherit; padding: 0; margin-right: .3em; -webkit-initial-letter: 3; initial-letter: 3; } } }
 
 /* the harmonium, on its table: the room is wider, so give it more of the page, and let narrow windows scroll it as phones do */
 .stage:has(.studio) { max-width: 1564px; } .room.studio { max-width: 1500px; }
