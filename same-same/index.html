@@ -178,7 +178,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 .part > .bothpin, .part > .same-h { flex: 1 1 130px; min-height: 92px; max-height: 300px; } .part > .bothpin > .ph { position: absolute; inset: 0; height: 100%; } /* the photo takes whatever height the answers leave */
 .part > .same-h { align-items: stretch; } .part > .same-h .pin { flex: 1; min-height: 0; display: flex; flex-direction: column; } .part > .same-h .pin > .ph { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
 .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .sides > div { display: flex; flex-direction: column; gap: 10px; min-height: 0; } .sides > div > .ph { flex: 1 1 0; min-height: 70px; width: 100%; border-radius: 16px; } .sides .pin { flex: 1 1 0; min-height: 90px; max-height: 240px; display: flex; flex-direction: column; } .sides .pin > .ph { flex: 1; min-height: 0; aspect-ratio: auto; border-radius: 16px; } .sides .cap { padding-top: 6px; }
-.verdict .result { padding: 10px 0; }
 
 /* A pin, opened: the photo, and the page slides up over its lower edge */
 .hero-pin { margin-bottom: -44px; } .hero-pin > .ph { width: 100%; height: calc(min(400px, 44dvh) - 56px); } .hero-pin.tall > .ph { height: min(500px, 54dvh); }
@@ -237,9 +236,14 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 .matches { display: flex; flex-direction: column; gap: 28px; } .match, .face { display: flex; flex-direction: column; width: 100%; } .match .tag { text-align: left; } .match .bothpin > .ph { height: 260px; } .under { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; }
 .face .ph { width: 100%; aspect-ratio: 1; border-radius: 20px; } .face .muted { font-size: 0.875rem; } .rate { display: flex; align-items: center; gap: 5px; font-weight: 500; } .rate .heart { width: 14px; }
 .tabs { flex: none; display: flex; justify-content: center; gap: 24px; padding: 6px 20px max(12px, var(--low)); border-top: 1px solid var(--line); } .tab { width: 88px; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 0.75rem; font-weight: 500; color: var(--muted); } .tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; } .tab[aria-current] { color: var(--ink); font-weight: 600; } .tab[aria-current] svg { stroke: var(--them); }
-/* The score, between cupid's wings */
-.verdict { display: flex; flex-direction: column; align-items: center; text-align: center; } .verdict .result { width: 100%; padding: 16px 0; line-height: 1; } .count { display: flex; align-items: center; gap: 12px; } .count b { font-size: 5.5rem; font-weight: 700; line-height: 0.95; letter-spacing: -0.05em; }
-.wing { width: 48px; height: 66px; fill: #F6BFD3; } .wing .rib { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round; } .wing.left { transform: scaleX(-1); }
+/* The score: both boards as one wall, edge to edge, and a white sheet over it with one number */
+.verdict { position: relative; z-index: 2; flex: none; margin-top: -28px; padding: 20px 28px 12px; border-radius: 28px 28px 0 0; background: var(--paper); display: flex; flex-direction: column; align-items: center; text-align: center; animation: enter 0.5s var(--out) both; }
+.count { position: relative; } .count b { display: block; font-size: 5.5rem; font-weight: 700; line-height: 0.95; letter-spacing: -0.05em; } .count > .muted { position: absolute; left: calc(100% + 8px); bottom: 8px; white-space: nowrap; } .verdict > h1 { font-size: 1.5rem; line-height: 1.2; margin: 6px 0 4px; } .verdict > .muted { text-wrap: balance; }
+.facts { list-style: none; display: flex; margin: 16px 0 0; padding: 0; font-size: 0.8125rem; } .facts li { display: flex; flex-direction: column; align-items: center; padding: 0 18px; } .facts li + li { border-left: 1px solid var(--line); } .facts b { font-size: 1.125rem; font-weight: 600; }
+.slider:has(.ours) { gap: 0; } .slider:has(.ours) > .slides { gap: 40px; } .slider:has(.ours) .part { padding-top: 14px; } .slider .part:has(> .ours) { gap: 0; padding: 0; margin: 0 -20px; } .ours { display: flex; gap: 6px; overflow: hidden; } .part > .ours.fill { translate: none; }
+.lane { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; animation: colUp 0.7s var(--out) both; } .lane.them { animation-name: colDown; } .lane.both { flex-grow: 1.4; animation: open 0.6s 0.35s var(--out) both; } @keyframes colUp { from { opacity: 0; transform: translateY(60%); } } @keyframes colDown { from { opacity: 0; transform: translateY(-60%); } }
+.lane > .ph, .lane > .bothpin { flex: 1 1 0; min-height: 0; width: 100%; border-radius: 14px; } .lane > :nth-child(1):not(:last-child) { flex-grow: 1.5; } .lane.them > :nth-child(1) { flex-grow: 1; } .lane.them > :nth-child(2) { flex-grow: 1.5; } .lane > .bothpin > .ph { position: absolute; inset: 0; height: 100%; border-radius: 14px; }
+.lane:first-child > .ph { border-radius: 0 14px 14px 0; } .lane.them > .ph { border-radius: 14px 0 0 14px; } .lane > .who { position: absolute; left: 10px; top: 10px; max-width: calc(100% - 16px); padding: 5px 10px; border-radius: 16px; background: #FFFFFF; font-size: 0.8125rem; } .lane.them > .who { left: auto; right: 10px; } .lane .tag { left: 8px; right: 8px; bottom: 8px; width: fit-content; max-width: none; margin: 0 auto; padding: 6px 12px; font-size: 0.8125rem; text-align: center; } .lane > .bothpin:last-of-type > .tag { bottom: 38px; }
 .goes-wide { animation: open 0.7s 0.5s var(--out) both; } .goes-wide .ph { height: 300px; } @keyframes open { from { opacity: 0; clip-path: inset(0 50% round 20px); } to { opacity: 1; clip-path: inset(0 round 20px); } }
 .lede { font-size: 1.125rem; } .same-h .pin { --tall: 1; }
 .core { display: flex; flex-direction: column; gap: 8px; font-size: 0.9375rem; font-weight: 500; line-height: 1.3; } .core .q { margin-top: 8px; font-weight: 400; color: var(--muted); }
@@ -294,10 +298,11 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
   .said { min-height: 48px; padding: 8px 14px; } .pics.talk { gap: 8px; } .cta { min-height: 50px; } .dock { padding-top: 8px; padding-bottom: max(12px, var(--low)); } .strip > .ph { height: 104px; } .sheet { gap: 14px; }
   .pitch { padding-top: 8px; gap: 4px; } .pitch h1 { font-size: 1.25rem; } .pitch .muted { font-size: 0.875rem; } .deck { min-height: 260px; } .goes-wide .ph { height: 240px; }
 }
-@media (max-height: 660px) { .photo-top.why .hero-pin > .ph { height: calc(27dvh - 56px); } .count b { font-size: 4rem; } .verdict .result { padding: 6px 0; } .verdict .lede { font-size: 1rem; line-height: 1.35; } .guessline { padding-top: 2px; font-size: 0.9375rem; } .part { gap: 8px; } .part > .goes-wide.fill { min-height: 84px; } .part .core { gap: 4px; } .part .layer:not(.same) > span, .part .layer.same { min-height: 42px; padding-top: 4px; padding-bottom: 4px; } }
+@media (max-height: 660px) { .photo-top.why .hero-pin > .ph { height: calc(27dvh - 56px); } .count b { font-size: 4rem; } .verdict { padding: 14px 20px 4px; } .verdict > h1 { font-size: 1.375rem; margin: 2px 0; } .verdict > .muted { font-size: 0.9375rem; line-height: 1.35; } .part { gap: 8px; } .part > .goes-wide.fill { min-height: 84px; } .part .core { gap: 4px; } .part .layer:not(.same) > span, .part .layer.same { min-height: 42px; padding-top: 4px; padding-bottom: 4px; } }
 @media (max-width: 350px) { .sheet { gap: 10px; padding-top: 14px; } .sheet-top h1 { font-size: 1.25rem; } .ways > button { min-height: 40px; font-size: 0.875rem; } .sheet .strip > .ph { height: 84px; } .duo { min-width: 184px; padding: 6px 18px 8px; } .duo-top { font-size: 0.875rem; } .duo-big { font-size: 1.5rem; } .hit-tile > b { font-size: 0.75rem; padding: 3px 8px; } .icons .stab { font-size: 0.6875rem; letter-spacing: -0.03em; } .stabs.icons { padding: 0 4px; } }
+@media (max-height: 700px) { .facts { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .bubble.them i { animation: none; } .screen, .step, .step > *, .sheet, .sheet-of > *, .knob, .slip, .moment, .ink2.slam > span, .layer, .layer > span, .goes-wide, .save, .hit-tile { animation: fade 0.2s both !important; } .slip.cupid::before { animation: none; } .petals, .hit { display: none; }
+  .bubble.them i { animation: none; } .screen, .step, .step > *, .sheet, .sheet-of > *, .knob, .slip, .moment, .ink2.slam > span, .layer, .layer > span, .goes-wide, .save, .hit-tile, .lane, .verdict { animation: fade 0.2s both !important; } .slip.cupid::before { animation: none; } .petals, .hit { display: none; }
   .sheet-of > *, .sheet-of .ph, .part > * { translate: none !important; scale: none !important; } .tray, .hit-tile, .hit-tile *, .palat, .half, .pic, .cta { transition: none !important; }
 }
 
@@ -1809,7 +1814,6 @@ const save = on => h("span", { class: "save" + (on ? " in-it" : ""), "aria-hidde
 // A heart with wings and an arrow.
 const cherubs = cls => h("span", { class: "cherubs " + (cls || ""), "aria-hidden": "true" });
 // One of cupid's wings. The score sits between two of them.
-const wing = left => svgEl("0 0 48 66", "wing" + (left ? " left" : ""), '<path d="M2 62C0 34 14 8 46 2C47 13 42 21 35 25C41 27 39 35 30 39C35 42 31 49 22 51C24 55 16 62 2 62Z"/><path class="rib" d="M35 25C27 28 19 28 14 32M30 39C24 41 17 41 12 44"/>');
 // Rose petals, coming down.
 const petals = (n, cls) => h("div", { class: "petals " + (cls || ""), "aria-hidden": "true" }, Array.from({ length: n }, (_, i) => { const p = document.createElement("i"); p.style.cssText = `left:${(i * 61 + 7) % 98}%;--s:${0.7 + (i * 37 % 60) / 100};--x:${(i * 53) % 90 - 45}px;--r:${(i * 97) % 360}deg;--w:${(i * 0.37 % 2.6).toFixed(2)}s;--d:${(4.6 + (i * 1.7) % 3).toFixed(1)}s`; return p; }));
 // A match in the middle of the game: an arrow across the screen, and petals.
@@ -2716,6 +2720,27 @@ const seen = new WeakSet();
 // Everything a result needs, for the person you're looking at.
 function looking() { const demo = S.view.kind === "demo", x = demo ? demoX[S.view.i] : S.partners[S.view.i], turn = demo ? null : turnOf(x); if (turn) return { x, turn, B: x.p }; const me = withVisit(S.me, x); return { demo, x, B: x.p, me, R: score(me, x.p) }; }
 
+// Both boards as one wall: yours down the left, theirs down the right, and what you share in the middle, with a heart.
+function wall(me, B, R, s, also) {
+  const mid = (s ? [s] : []).concat(also).slice(0, 2), used = new Set(mid.map(x => x.key));
+  const col = p => { const out = []; for (const k of pinsOf(p).map(x => x.pic).concat(p.w.map(wi => picOf(p, wi)))) if (!used.has(k) && out.length < 2) { used.add(k); out.push(k); } return out; };
+  // If everything somebody saved is shared, their side has nothing of its own, so the middle takes the room.
+  const side = (p, t, them) => { const L = col(p); return L.length ? h("div", { class: "lane" + (them ? " them" : "") }, L.map(k => art(k, "")), who(t, them)) : null; };
+  return h("div", { class: "ours fill" }, side(me, "You"),
+    mid.length ? h("div", { class: "lane both" }, mid.map((x, i) => h("div", { class: "bothpin" }, art(x.key, "", 860), save(true), i ? null : h("p", { class: "tag" }, x.t)))) : null, side(B, B.n, true));
+}
+// The number counts up while the photos come in.
+function tally(n) {
+  const el = h("b", { "aria-label": String(n) }, String(n)); if (CALM || n < 2) return el;
+  const t0 = performance.now() + 350, step = t => { const k = clamp((t - t0) / 750, 0, 1); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1 && el.isConnected) requestAnimationFrame(step); else el.textContent = n; };
+  requestAnimationFrame(step); return el;
+}
+// What it's made of, three facts at most.
+function factsOf(R) {
+  const get = k => (R.sum.find(r => r[0] === k) || [])[1] || 0, L = [[get("Faves you both saved"), "same fave"], [get("Same kind of thing"), "same kind"], [get("Different faves, same reason"), "same reason"], [get("Answers that match"), "same answer"]].filter(x => x[0]).slice(0, 3);
+  return L.length > 1 ? h("ul", { class: "facts" }, L.map(([n, t]) => h("li", null, h("b", null, n), h("span", null, t + (n > 1 ? "s" : ""))))) : null;
+}
+
 SCREENS.pair = () => {
   const { demo, x, turn, B, me, R } = looking();
   if (turn) return halfway(x, turn);
@@ -2723,17 +2748,20 @@ SCREENS.pair = () => {
   if (!seen.has(x.p)) return h("div", { class: "screen" }, palat(() => { seen.add(x.p); go("pair"); }));
   // Over a link, each phone only knows its own guesses, so they're told apart from the score.
   const right = (gs, p) => { const t = truths(p); return gs && gs.length === t.length ? { n: same(gs, t), of: t.length } : null; };
-  const ofB = right(x.mg, B), ofMe = right(x.tg, S.me), guessLine = !x.remote ? null : ofB ? `You guessed ${ofB.n} of ${ofB.of} of ${B.n}'s faves.` : ofMe ? `${B.n} guessed ${ofMe.n} of ${ofMe.of} of your faves.` : null;
+  const ofB = right(x.mg, B), ofMe = right(x.tg, S.me);
   // Every guess next to the answer. Yours is always on the left, so what they guessed about you goes on the right.
   const guessRows = (gs, p, me2) => guessList(p).map((g, i) => { const say = v => g.vals ? WORLDS.find(w => w.key === g.area).branches[v].t : g.opts()[v], [a, b] = me2 ? [gs[i], g.truth] : [g.truth, gs[i]]; return { q: g.vals ? WORLDS.find(w => w.key === g.area).name : CONFESS[g.area][0], a: say(a), b: say(b), same: a === b }; });
-  const s = bestPin(me, B, R), rest = (p, o) => pinsOf(p).filter(k => (!s || k.pic !== s.key) && !pinned(o, k.wi).some(x => lfKey(k.wi, x) === k.pic)).slice(0, 3), also = inCommon(me, B, R, s && s.key), long = R.band.print.length > 2;
+  const s = bestPin(me, B, R), rest = (p, o) => pinsOf(p).filter(k => (!s || k.pic !== s.key) && !pinned(o, k.wi).some(x => lfKey(k.wi, x) === k.pic)).slice(0, 3), also = inCommon(me, B, R, s && s.key);
   // The result, a page at a time: the score first, then everything it's made of.
   const both2 = (also.length ? also.length + (s.n === 2 ? 1 : 0) : 0), part = (t, ...el) => parts.push({ t, el: h("div", { class: "part" }, el) }), parts = [];
-  part("Score", h("div", { class: "verdict", "data-total": R.total }, R.low && !R.common ? null : h("p", { class: "count" }, wing(true), h("b", null, R.low ? R.common : R.total), wing()), h("p", { class: "muted" }, R.low ? R.common ? things(R.common).replace(/^\d+ /, "") : `You both picked ${names(R.order.slice(0, 3))}` : `of 100${R.n < MOST_BOARDS && R.n ? `, from ${R.n} topic${R.n > 1 ? "s" : ""}` : ""}`), h("h1", { class: "result", style: `font-size:${long ? 10 : 14}cqw` }, ink2(long ? R.band.print : R.band.print.join(" "), offFor(R.total), "slam")), h("p", { class: "lede" }, R.band.say + (demo ? ` ${B.n} is made up.` : "")), guessLine ? h("p", { class: "b guessline" }, guessLine) : null),
-    s ? h("div", { class: "goes-wide fill" }, wide(s.key, `${s.t}, both of you`)) : h("div", { class: "sides fill" }, h("div", null, who("You"), art(picOf(me, me.w[0]), "")), h("div", null, who(B.n, true), art(picOf(B, B.w[0]), ""))), !R.low && !CALM ? petals(18, "once") : null);
+  part("Score", wall(me, B, R, s, also), h("div", { class: "verdict", "data-total": R.total },
+    R.low && !R.common ? null : h("p", { class: "count" }, tally(R.low ? R.common : R.total), R.low ? null : h("span", { class: "muted" }, " of 100")),
+    h("h1", null, R.low && R.common ? things(R.common).replace(/^\d+ /, "") : R.band.name),
+    h("p", { class: "muted" }, R.low && !R.common ? `You both picked ${names(R.order.slice(0, 3))}. ` : null, R.low && R.common ? `${R.band.name}. ` : null, R.band.say + (demo ? ` ${B.n} is made up.` : R.n && R.n < MOST_BOARDS && !R.low ? ` From ${R.n} topic${R.n > 1 ? "s" : ""} so far.` : "")),
+    factsOf(R)), !R.low && !CALM ? petals(18, "once") : null);
   part("To try", ...tryPart(x, me, B));
-  if (ofB) part("Your guesses", h("h1", null, `You got ${ofB.n} of ${ofB.of}`), h("div", null, h("div", { class: "legend" }, who("Your guess"), who(B.n, true)), core(guessRows(x.mg, B, true), B.n)));
-  if (ofMe) part(`${B.n}'s guesses`, h("h1", null, `${B.n} got ${ofMe.n} of ${ofMe.of}`), h("div", null, h("div", { class: "legend" }, who("You"), who(`${B.n}'s guess`, true)), core(guessRows(x.tg, S.me, false), B.n)));
+  if (ofB) part("Your guesses", h("h1", { class: "guessline" }, `You got ${ofB.n} of ${ofB.of}`), h("div", null, h("div", { class: "legend" }, who("Your guess"), who(B.n, true)), core(guessRows(x.mg, B, true), B.n)));
+  if (ofMe) part(`${B.n}'s guesses`, h("h1", { class: "guessline" }, `${B.n} got ${ofMe.n} of ${ofMe.of}`), h("div", null, h("div", { class: "legend" }, who("You"), who(`${B.n}'s guess`, true)), core(guessRows(x.tg, S.me, false), B.n)));
   spread(also.slice(0, 12)).forEach((L, i, all) => part(i ? `${L.length} more` : `${both2} faves`, h("h1", null, i ? `And ${L.length} more` : `${both2} faves in common`), page(L.map(x => pin(x.key, x.t)))));
   if (rest(me, B).length || rest(B, me).length) part("Only one of you", h("h1", null, "Saved by one of you"), h("div", { class: "sides fill" }, [[who("You"), rest(me, B)], [who(B.n, true), rest(B, me)]].map(([w, L]) => h("div", null, w, L.map(k => art(k.pic, ""))))));
   if (R.rows.length) part("Both go for", h("h1", null, "What you both go for"), core(R.rows.map(r => ({ q: cap(MEANS[r.t]), a: r.a, b: r.b })), B.n));
