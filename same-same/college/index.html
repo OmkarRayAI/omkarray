@@ -325,6 +325,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 .kept { position: absolute; right: 10px; top: 10px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #FFFFFF; } .kept .heart { width: 20px; fill: var(--them); animation: beat 0.5s 0.2s var(--out) both; }
 
 .links { flex-wrap: wrap; column-gap: 28px; row-gap: 0; }
+
+/* What's saved, said where you start and where you sign. */
+.saves { font-size: 0.875rem; } .cover .saves { padding-top: 2px; }
 /* ---------- Only on the college page ---------- */
 .mast .campus { padding: 3px 10px 4px; border-radius: 12px; background: #FFE9B8; font-size: 0.875rem; font-weight: 700; color: #5A3E00; }
 /* Paper from the first night's welcome party, not petals. */
@@ -2250,10 +2253,6 @@ SCREENS.floor = () => {
   return screen;
 };
 
-async function copyText(t) {
-  try { await navigator.clipboard.writeText(t); return true; } catch {}
-  const a = h("textarea", { readonly: "", style: "position:fixed;opacity:0" }); a.value = t; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} a.remove(); return ok;
-}
 // Your board goes to the whole batch, or to one person. The link is the same.
 function sendMine(screen) {
   const link = linkFor("v6", S.me), pics = S.me.w.slice(0, 3).map(w => picOf(S.me, w)), mine = names(S.me.w);
@@ -2283,12 +2282,13 @@ function startTune(who, study, ref, rec) {
 // A reload, or the phone closing the page while you're on WhatsApp, brings you back to the question you were on.
 function keepTune() {
   const T = S.tune; if (!T || T.study) return;
-  try { sessionStorage.setItem("ss.ctune", JSON.stringify({ ...T, done: [...T.done], rec: S.partners.indexOf(T.rec), t0: performance.now() - T.t0, at: location.hash })); } catch {}
+  try { localStorage.setItem("ss.ctune", JSON.stringify({ ...T, done: [...T.done], rec: S.partners.indexOf(T.rec), t0: performance.now() - T.t0, at: location.hash })); } catch {}
+  Cloud.going(T);
 }
-function dropTune() { try { sessionStorage.removeItem("ss.ctune"); } catch {} }
+function dropTune() { try { localStorage.removeItem("ss.ctune"); } catch {} }
 function resumeTune() {
   try {
-    const T = JSON.parse(sessionStorage.getItem("ss.ctune")); if (!T || T.at !== location.hash || (T.who !== "me" && !T.ref && !S.me)) return false;
+    const T = JSON.parse(localStorage.getItem("ss.ctune")); if (!T || T.at !== location.hash || (T.who !== "me" && !T.ref && !S.me)) return false;
     S.tune = { ...T, done: new Set(T.done), rec: S.partners[T.rec] || null, t0: performance.now() - T.t0 }; go("tune"); return true;
   } catch { dropTune(); return false; }
 }
@@ -2418,7 +2418,7 @@ SCREENS.tune = () => {
       const x = T.rec || { p: ref, mg: null, tg: null, remote: "in" };
       x.visit = { w: T.p.v, d: T.p.d[T.p.v] };
       if (T.rec) { if (x.remote) x.remote = "in"; } else S.partners.unshift(x); // "in": they haven't got your answers yet
-      S.tune = null; persist(); S.view = { kind: "real", i: S.partners.indexOf(x) }; return go("pair");
+      S.tune = null; persist(); Cloud.result(x); S.view = { kind: "real", i: S.partners.indexOf(x) }; return go("pair");
     }
     go("note");
   }
@@ -2620,15 +2620,15 @@ SCREENS.note = () => {
   const finish = () => {
     p.n = p.n.trim().slice(0, 24); if (!p.n) return;
     if (them) { S.partners.unshift({ p, tg: T.tg, mg: null }); S.tune = null; persist(); go("handback"); }
-    else if (T.ref) { S.me = without(p); S.partners.unshift({ p: T.ref, mg: T.tg, tg: null, remote: "in", ...(p.v === undefined ? {} : { visit: { w: p.v, d: p.d[p.v] } }) }); S.tune = null; persist(); S.view = { kind: "real", i: 0 }; go("pair"); }
-    else { S.me = p; S.tune = null; persist(); go("mine"); }
+    else if (T.ref) { S.me = without(p); S.partners.unshift({ p: T.ref, mg: T.tg, tg: null, remote: "in", ...(p.v === undefined ? {} : { visit: { w: p.v, d: p.d[p.v] } }) }); S.tune = null; persist(); Cloud.signed(S.me); Cloud.result(S.partners[0]); S.view = { kind: "real", i: 0 }; go("pair"); }
+    else { S.me = p; S.tune = null; persist(); Cloud.signed(p); go("mine"); }
   };
   const go2 = cta(them ? "Done" : T.ref && p.v !== undefined ? "Sign it" : T.ref ? `See the result with ${T.ref.n}` : "Sign my board", finish); go2.disabled = !p.n.trim();
   name.addEventListener("input", () => { p.n = name.value; go2.disabled = !p.n.trim(); });
   name.addEventListener("keydown", e => { if (e.key === "Enter") finish(); });
   const secs = (performance.now() - T.t0) / 1000;
   return h("div", { class: "screen" }, bar(null, null),
-    h("div", { class: "body" }, h("div", { class: "me" }, h("p", { class: "b muted" }, "You are…"), h("h1", { class: "hero" }, titleOf(p)), h("p", null, allAbout(p) + (T.took && secs < 900 ? ` Done in ${T.took}.` : "")), name),
+    h("div", { class: "body" }, h("div", { class: "me" }, h("p", { class: "b muted" }, "You are…"), h("h1", { class: "hero" }, titleOf(p)), h("p", null, allAbout(p) + (T.took && secs < 900 ? ` Done in ${T.took}.` : "")), name, Cloud.on && !them ? h("p", { class: "muted saves" }, `Signing saves your board online${T.ref ? ` and sends it to ${T.ref.n}` : ""}. The Same Same team can see it.`) : null),
       boardsOf(p)),
     h("div", { class: "dock" }, go2));
 };
@@ -2641,7 +2641,7 @@ SCREENS.mine = () => {
   let armed = false;
   const reset = link("Start again from scratch", () => {
     if (!armed) { armed = true; reset.textContent = "Tap again to erase your boards and everyone you played with"; return; }
-    S.me = null; S.partners = []; persist(); go("cover");
+    S.me = null; S.partners = []; persist(); Cloud.forget(); go("cover");
   });
   const screen = h("div", { class: "screen" }, bar(null, null),
     h("div", { class: "body" }, h("div", { class: "me" }, h("p", { class: "b muted" }, S.me.n), h("h1", { class: "hero" }, titleOf(S.me)), h("p", null, allAbout(S.me)), cta("Send my board", () => sendMine(screen))),
@@ -2808,7 +2808,7 @@ SCREENS.date = () => {
   const copy = link("Copy it instead", async () => { try { await navigator.clipboard.writeText(ask); copy.textContent = "Copied"; } catch { copy.textContent = "Press and hold the message to copy"; } });
   return h("div", { class: "screen" }, bar(() => go("pair"), null, true), h("div", { class: "body flush" }, mosaic(["L6"].concat(R.dateK), "tall date", 860),
     h("div", { class: "tight in" }, h("p", { class: "b muted" }, "Your plan"), h("h1", { class: "hero" + (R.date && R.date.length > 34 ? " plan" : "") }, R.date || (turns ? "Take turns." : "One each.")), R.date ? null : h("p", null, turns ? turns[1] + cap(turns[2]) : R.dateAlt), h("p", { class: "bubble" }, ask), demo ? h("p", { class: "muted" }, `${B.n} is made up. Play with someone real and this is yours to send.`) : null)),
-    h("div", { class: "dock" }, h("a", { class: "cta", href: "https://wa.me/?text=" + encodeURIComponent(ask), target: "_blank", rel: "noopener" }, `Ask ${B.n} along`), copy));
+    h("div", { class: "dock" }, h("a", { class: "cta", href: waLink(ask), target: "_blank", rel: "noopener" }, `Ask ${B.n} along`), copy));
 };
 
 /* Playing with a real person on this phone */
@@ -2836,9 +2836,28 @@ SCREENS.guessback = () => {
 
 /* Sending, and being sent */
 
+// Both ways of copying start before anything else can open: a new tab takes the focus, and the browser then refuses to copy.
+async function copyText(t) {
+  let p = null; try { p = navigator.clipboard.writeText(t); p.catch(() => {}); } catch {}
+  const was = document.activeElement, a = h("textarea", { readonly: "", style: "position:fixed;top:0;opacity:0" }); a.value = t; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} a.remove(); if (was && was.focus) was.focus({ preventScroll: true });
+  try { if (p) { await p; ok = true; } } catch {}
+  return ok;
+}
+// If the browser won't copy, say so and show the words to copy by hand.
+function byHand(b, t) { if (b.nextSibling && b.nextSibling.className === "code") b.nextSibling.remove(); b.textContent = "Couldn't copy. Copy this:"; b.after(h("p", { class: "code" }, t)); }
+// On a computer: a mouse, and WhatsApp's short link spoils the emoji in the message.
+const PC = matchMedia("(hover: hover) and (pointer: fine)").matches;
+const waLink = t => (PC ? "https://api.whatsapp.com/send?text=" : "https://wa.me/?text=") + encodeURIComponent(t);
+
 // Instagram can't be handed a message, so it's copied first and the inbox opens: paste, and send.
+// On a computer the inbox would cover this page and the word to paste, so there it's two presses: copy, then open.
 function insta(label, get, cls) {
-  const a = h("a", { class: "cta " + (cls || ""), href: "https://www.instagram.com/direct/inbox/", target: "_blank", rel: "noopener", onclick: async () => { if (await copyText(get())) { a.textContent = "Copied. Now paste it"; clearTimeout(a.t); a.t = setTimeout(() => { a.textContent = label; }, 4000); } } }, label);
+  if (PC) {
+    const open = h("a", { class: "cta " + (cls || ""), href: "https://www.instagram.com/direct/inbox/", target: "_blank", rel: "noopener" }, cls ? "Open Instagram" : "Copied. Open Instagram");
+    const b = cta(cls ? "Copy for Instagram" : "Copy the message", async () => { const t = get(); if (!await copyText(t)) return byHand(b, t); Snd.fx("tap"); b.replaceWith(open); open.focus({ preventScroll: true }); setTimeout(() => { if (open.isConnected) open.replaceWith(b); }, 20000); }, cls);
+    return b;
+  }
+  const a = h("a", { class: "cta " + (cls || ""), href: "https://www.instagram.com/direct/inbox/", target: "_blank", rel: "noopener", onclick: async () => { const t = get(); if (!await copyText(t)) return byHand(a, t); { a.textContent = "Copied. Now paste it"; clearTimeout(a.t); a.t = setTimeout(() => { a.textContent = label; }, 4000); } } }, label);
   return a;
 }
 
@@ -2850,7 +2869,7 @@ function sendSheet(screen, o) {
     const share = insta("Instagram", () => `${o.text} ${o.link}`, "quiet");
     return h("div", { class: "way" }, h("div", { class: "postcard" }, h("div", { class: "strip", "aria-hidden": "true" }, arts(o.pics)), h("div", null, h("p", { class: "d" }, o.head), h("p", null, o.card))),
       h("p", { class: "muted centre" }, o.note),
-      h("div", { class: "tight" }, h("a", { class: "cta", href: "https://wa.me/?text=" + encodeURIComponent(`${o.text} ${o.link}`), target: "_blank", rel: "noopener" }, "Send on WhatsApp"), h("div", { class: "duet" }, share, copy),
+      h("div", { class: "tight" }, h("a", { class: "cta", href: waLink(`${o.text} ${o.link}`), target: "_blank", rel: "noopener" }, "Send on WhatsApp"), h("div", { class: "duet" }, share, copy),
         o.together ? h("div", { class: "mid-link" }, link("Or play together on this phone", () => go("handoff"))) : null));
   };
   const L = (o.ways || [o]).map(way); let tabs = null;
@@ -2871,7 +2890,7 @@ SCREENS.invite = () => {
   nextGuess(guessList(A), 0);
   const useMine = () => {
     if (apart) { S.invite = null; return startTune("visit", false, A); }
-    S.partners.unshift({ p: A, mg: null, tg: null, remote: "in" }); S.invite = null; persist();
+    S.partners.unshift({ p: A, mg: null, tg: null, remote: "in" }); S.invite = null; persist(); Cloud.result(S.partners[0]);
     S.view = { kind: "real", i: 0 }; go("pair");
   };
   const clear = A.w.slice(0, 3).map(w => art(`area:${WORLDS[w].key}`)), blur = A.w.concat(A.w).slice(0, 6 - clear.length).map((w, i) => h("span", { class: "locked" }, art(i < A.w.length ? picOf(A, w) : brKey(A, w)))), c = [[], []];
@@ -2879,7 +2898,7 @@ SCREENS.invite = () => {
   return h("div", { class: "screen" }, h("div", { class: "theirs", "aria-hidden": "true" }, two(c[0], c[1])),
     h("div", { class: "body fit" }, h("div", { class: "tight in" }, h("h1", { class: "mid-size" }, `Are you same same as ${A.n}?`),
       h("p", null, apart ? `${cap(names(A.w))}. You picked none of those, so visit one, and ${A.n} will visit one of yours.` : `You might've passed each other in the corridor already. Guess ${A.n}'s faves, make your own board, and see how alike you are.`),
-      h("p", { class: "muted" }, "Two minutes. No app, no sign‑up. Nothing is sent until you send it."))),
+      h("p", { class: "muted" }, "Two minutes. No app, no sign‑up. " + (Cloud.on ? `Your board is saved as you go, and ${A.n} gets it when you finish. The Same Same team can see it too.` : "Nothing is sent until you send it.")))),
     h("div", { class: "dock" }, S.me ? cta(apart ? "Pick a world to visit" : `See the result with ${A.n}`, useMine) : cta(`See ${A.n}'s board`, start), S.me ? h("div", { class: "mid-link" }, link("Play again first", start)) : null));
 };
 
@@ -3172,6 +3191,58 @@ function tryPart(x, me, B) {
   return [h("h1", null, y.mine || y.theirs ? "One each, to try" : `Try one of ${B.n}'s`), h("div", { class: "sides fill" }, slot(y.mine, "You", false, toTry(me, B).L, "Pick one"), slot(y.theirs, B.n, true, toTry(B, me).L, `${B.n}'s turn next`))];
 }
 const tryWords = (x, B) => !x.remote && !x.demo ? "Try one of each other's" : x.try && x.try.theirs ? `Now try one of ${B.n}'s` : `Try one of ${B.n}'s`;
+
+/* ---------- What's saved online ----------
+   As you go, this phone saves how far you are and, once signed, your board. Whoever runs Same Same can see that, and the screens say so.
+   A result goes straight to whoever sent you their board. If the server can't be reached the game plays on as before, by link.
+   Off for pages opened from a file, for Same Same evenings, and wherever CLOUD is empty. */
+const CLOUD = "";
+const Cloud = (() => {
+  const url = CLOUD && (location.hostname === "localhost" ? "http://localhost:8790/api" : location.protocol === "https:" ? CLOUD : ""), on = !!url, Q = new URLSearchParams(location.search);
+  const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const rnd = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => (b % 36).toString(36)).join("");
+  let who = get("ss.who"); const fresh = () => { who = { id: rnd(20), key: rnd(40) }; put("ss.who", who); };
+  if (on && !(who && who.id && who.key)) fresh();
+  if (on && /^[0-9a-z]{8,12}$/.test(Q.get("u") || "")) { who.inv = Q.get("u"); put("ss.who", who); }
+  const post = async b => { const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b), keepalive: JSON.stringify(b).length < 60000 }); if (!r.ok) throw Object.assign(new Error("server"), { status: r.status }); return r.json(); };
+  // One at a time and in order. What didn't get through waits on the phone and is tried again.
+  let box = get("ss.out") || [], busy = false;
+  async function flush() {
+    if (!on || busy) return; busy = true;
+    while (box.length) { const b = box[0]; try { await post(b.do === "save" ? { ...b, id: who.id, key: who.key, inv: who.inv } : b); } catch (e) { if (!(e.status >= 400 && e.status < 500 && e.status !== 429)) break; } box = box.filter(x => x !== b); put("ss.out", box); }
+    busy = false;
+  }
+  const queue = b => { if (!on) return; box.push(b); if (box.length > 40) box = box.slice(-40); put("ss.out", box); flush(); };
+  let last = ""; const save = o => { const s = JSON.stringify(o); if (s === last) return; last = s; queue({ do: "save", ...o }); };
+  const faves = p => p.w.map(w => ({ topic: WORLDS[w].name, faves: picks(p, w).map(([b, k]) => k === null || !WORLDS[w].branches[b].l[k] ? WORLDS[w].branches[b].t : WORLDS[w].branches[b].l[k][0]) }));
+  const matched = x => { if (x && !turnOf(x)) save({ match: { name: x.p.n, score: score(withVisit(S.me, x), x.p).total } }); };
+  return {
+    on, flush,
+    from: () => on ? `?f=${who.id}` : "",
+    opened() { if (on) save({ stage: "opened" }); },
+    // While you're picking: which topics, and how many boards are done.
+    going(T) { if (on && T.who === "me" && !T.study) save({ stage: "started", topics: T.p.w.map(w => WORLDS[w].name), of: T.p.w.length, done: T.p.w.filter(w => T.cut[w] || (T.p.d[w] && T.p.d[w][LEVELS - 1] !== null)).length }); },
+    signed(p) { if (on) save({ stage: "finished", name: p.n, topics: p.w.map(w => WORLDS[w].name), of: p.w.length, done: p.w.length, board: faves(p), code: linkFor("v6", p).split("#")[1] }); },
+    sent() { if (on && S.me) save({ sent: true }); },
+    // Your answers go to whoever sent you theirs, and the score is kept with your board.
+    result(x) { if (!on || !S.me) return; const to = Q.get("f"), l = readLink(location.hash); if (to && to !== who.id && l && l.kind === "v" && sameOne(l.p) === sameOne(x.p)) queue({ do: "tell", to, from: who.id, code: linkFor("r6", withVisit(S.me, x), x.mg).split("#")[1] }); matched(x); },
+    matched,
+    // Results that came in while you were away.
+    async news() {
+      if (!on || !S.me) return; const old = get("ss.seen") || []; let L; try { L = (await post({ do: "news", id: who.id, key: who.key })).news || []; } catch { return; }
+      const fresh = L.filter(x => !old.includes(x.k)); if (!fresh.length || !S.me) return;
+      const recs = fresh.map(x => { const l = readLink(x.code); return l && l.kind !== "v" ? takeReply(l).rec : null; }).filter(Boolean);
+      put("ss.seen", old.concat(fresh.map(x => x.k)).slice(-300)); persist(); recs.forEach(matched);
+      if (!recs.length || !["home", "mine", "cover"].includes(S.screen)) return;
+      if (recs.length === 1) { S.view = { kind: "real", i: S.partners.indexOf(recs[0]) }; go("pair"); } else go("home");
+    },
+    async forget() { if (!on) return; const w = who; box = []; put("ss.out", []); last = ""; fresh(); put("ss.seen", []); if (w.inv) { who.inv = w.inv; put("ss.who", who); } try { await post({ do: "forget", id: w.id, key: w.key }); } catch { queue({ do: "forget", id: w.id, key: w.key }); } }
+  };
+})();
+addEventListener("online", Cloud.flush);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { Cloud.flush(); Cloud.news(); } });
+if (Cloud.on) setInterval(() => { if (!document.hidden) { Cloud.flush(); Cloud.news(); } }, 45000);
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".sheet a, .sheet button"); if (b && !b.closest(".ways") && /WhatsApp|Instagram|Copy (the )?(link|message)/.test(b.textContent)) Cloud.sent(); }, true);
 
 /* ---------- Study evenings ----------
    Strangers can't save to a shared database, so nothing is stored online. Each phone ends with an answer code
@@ -3472,7 +3543,7 @@ function uncodeX(t, w) {
 }
 function linkFor(kind, p, guesses, why, tries) {
   const more = codeX(p), body = [more ? kind[0] + "7" : kind, code5(p), okFace(p.f) ? p.f : "zz", ...(kind[0] !== "v" ? [(guesses || []).map(b36).join("").padEnd(4, "z")] : []), hexOf(p.n.slice(0, 24)), hexOf((p.l || "").slice(0, 80)), ...(more ? [more] : []), ...(why ? [packWhy(why)] : []), ...(tries && (tries.mine || tries.theirs) ? [packTry(tries)] : [])].join("-");
-  return `${APP_URL}#${body}-${sumCheck(body)}`;
+  return `${APP_URL}${kind[0] === "v" ? Cloud.from() : ""}#${body}-${sumCheck(body)}`;
 }
 const LINK_RE = /^([vrw][67])-([0-9a-z]{9,105})-(zz|[0-9ab][0-3])-(?:([0-9a-z]{4})-)?([0-9a-f]{2,192})-(x|[0-9a-f]{2,640})(?:-(e[0-9a-z]{2,600}))?(?:-(y[0-9a-z]{0,5400}))?(?:-(t[0-9a-z]{6}[0-2z]{2}))?-(\d{4})$/;
 function readLink(hash) {
@@ -3492,6 +3563,20 @@ function readLink(hash) {
   return { kind: m[1][0], p, guesses: gs, ...(why ? { why } : {}), ...(tries ? { tries } : {}) };
 }
 
+// The same person, whatever they visited: their answers and their name.
+const sameOne = p => code5(without(p)) + p.n;
+// Someone's answers came back, by link or by themselves: keep them with that person.
+function takeReply(L) {
+  const x = S.partners.find(x => x.remote && sameOne(x.p) === sameOne(L.p)), early = !x || !!turnOf(x), rec = x || { p: L.p, mg: null, tg: L.guesses, remote: "back" }; // early: no score seen yet, so that comes first
+  if (!x) S.partners.unshift(rec);
+  else {
+    if (L.p.v === undefined || x.p.v === undefined) x.remote = "back"; // news from them: they have your answers now
+    if (L.p.v !== undefined) x.p = L.p; else if (L.p.f) x.p.f = L.p.f;
+    if (L.guesses) x.tg = L.guesses;
+  }
+  if (L.why) mergeWhy(rec, L.why);
+  return { rec, early, news: !!L.tries && mergeTry(rec, L.tries) };
+}
 function openLink(hash) {
   const clean = String(hash || "").replace(/^#/, "");
   if (clean === "credits") { go("credits"); return true; } // off the homepage for now; still at this address
@@ -3499,21 +3584,11 @@ function openLink(hash) {
   S.oldLink = /^[vr][1-5]-/.test(clean);
   const L = readLink(clean);
   if (!L) { go("badlink"); return true; }
-  // The same person, whatever they visited: their answers and their name.
-  const id = p => code5(without(p)) + p.n, x = S.me && S.partners.find(x => x.remote && id(x.p) === id(L.p));
+  const x = S.me && S.partners.find(x => x.remote && sameOne(x.p) === sameOne(L.p));
   if (L.kind === "w" && !S.me) { S.whyElse = L; go("whyelse"); return true; }
   if (L.kind !== "v" && S.me) {
-    const early = !x || turnOf(x); // no score seen yet: that comes first
-    const rec = x || { p: L.p, mg: null, tg: L.guesses, remote: "back" };
-    if (!x) S.partners.unshift(rec);
-    else {
-      if (L.p.v === undefined || x.p.v === undefined) x.remote = "back"; // news from them: they have your answers now
-      if (L.p.v !== undefined) x.p = L.p; else if (L.p.f) x.p.f = L.p.f;
-      if (L.guesses) x.tg = L.guesses;
-    }
-    if (L.why) mergeWhy(rec, L.why);
-    const news = !!L.tries && mergeTry(rec, L.tries);
-    persist(); S.view = { kind: "real", i: S.partners.indexOf(rec) }; go(early || turnOf(rec) ? "pair" : L.why ? "why" : news ? "try" : "pair"); return true;
+    const { rec, early, news } = takeReply(L);
+    persist(); Cloud.matched(rec); S.view = { kind: "real", i: S.partners.indexOf(rec) }; go(early || turnOf(rec) ? "pair" : L.why ? "why" : news ? "try" : "pair"); return true;
   }
   // Their first link again, while one of you still has a visit to make: carry on from there.
   if (x && turnOf(x)) { S.view = { kind: "real", i: S.partners.indexOf(x) }; go("pair"); return true; }
@@ -3524,6 +3599,7 @@ function openLink(hash) {
 
 restore();
 if (!resumeTune() && !openLink(location.hash)) render();
+Cloud.opened(); Cloud.flush(); Cloud.news();
 addEventListener("hashchange", () => openLink(location.hash));
 </script>
 </body>

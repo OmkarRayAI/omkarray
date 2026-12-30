@@ -2622,16 +2622,12 @@ const OPENERS = {
 // For an Instagram DM: you've seen the photos, and they don't tell you much. The link can go straight in.
 const DM = ["I've seen your photos. Now I'm curious about the rest of you.", "Your feed is lovely, and it tells me nothing. Who are you, really?", "Skipping “hey”. I'd rather know what you're into.", "I like your photos. I'd like to know what's behind them."];
 const NEXT_LINE = "Good answer. I made a board of things I love. Want to see if you match it? Where can I send it?";
-async function copyText(t) {
-  try { await navigator.clipboard.writeText(t); return true; } catch {}
-  const a = h("textarea", { readonly: "", style: "position:fixed;opacity:0" }); a.value = t; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} a.remove(); return ok;
-}
 function sendMine(screen) {
   // Every question from the boards you made: the first from each, then the second.
   const all = [0, 1].flatMap(k => S.me.w.map(w => ({ w, t: OPENERS[WORLDS[w].key][k] }))); let n = 0;
   const pic = h("span", { class: "from" }), ask = h("p", { class: "bubble" }), next = h("p", { class: "bubble" }, NEXT_LINE);
   const show = () => { const o = all[n % all.length]; ask.textContent = o.t; pic.replaceChildren(art(`area:${WORLDS[o.w].key}`), h("span", null, `From your ${WORLDS[o.w].name.toLowerCase()} board`)); };
-  const copier = (label, done, get, cls) => { const b = cta(label, async () => { if (await copyText(get())) { b.textContent = done; Snd.fx("tap"); clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = label; }, 2600); } }, cls); return b; };
+  const copier = (label, done, get, cls) => { const b = cta(label, async () => { const t = get(); if (!await copyText(t)) return byHand(b, t); { b.textContent = done; Snd.fx("tap"); clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = label; }, 2600); } }, cls); return b; };
   const first = copier("Copy the question", "Copied. Paste it in your chat", () => ask.textContent), then = copier("Copy the next line", "Copied", () => NEXT_LINE, "quiet");
   const swap = h("button", { class: "textbtn again", type: "button", onclick: () => { n++; show(); Snd.fx("tap"); first.textContent = "Copy the question"; if (!CALM) ask.animate([{ transform: "scale(0.94)", opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(0.3, 1.5, 0.5, 1)" }); } }, "Another one");
   show();
@@ -2818,7 +2814,7 @@ SCREENS.date = () => {
   const copy = link("Copy it instead", async () => { try { await navigator.clipboard.writeText(ask); copy.textContent = "Copied"; } catch { copy.textContent = "Press and hold the message to copy"; } });
   return h("div", { class: "screen" }, bar(() => go("pair"), null, true), h("div", { class: "body flush" }, mosaic(["L6"].concat(R.dateK), "tall date", 860),
     h("div", { class: "tight in" }, h("p", { class: "b muted" }, "First date"), h("h1", { class: "hero" + (R.date && R.date.length > 34 ? " plan" : "") }, R.date || (turns ? "Take turns." : "One each.")), R.date ? null : h("p", null, turns ? turns[1] + cap(turns[2]) : R.dateAlt), h("p", { class: "bubble" }, ask), demo ? h("p", { class: "muted" }, `${B.n} is made up. Match with someone real and this is yours to send.`) : null)),
-    h("div", { class: "dock" }, h("a", { class: "cta", href: "https://wa.me/?text=" + encodeURIComponent(ask), target: "_blank", rel: "noopener" }, `Ask ${B.n} out`), copy));
+    h("div", { class: "dock" }, h("a", { class: "cta", href: waLink(ask), target: "_blank", rel: "noopener" }, `Ask ${B.n} out`), copy));
 };
 
 /* Playing with a real person on this phone */
@@ -2846,9 +2842,28 @@ SCREENS.guessback = () => {
 
 /* Sending, and being sent */
 
+// Both ways of copying start before anything else can open: a new tab takes the focus, and the browser then refuses to copy.
+async function copyText(t) {
+  let p = null; try { p = navigator.clipboard.writeText(t); p.catch(() => {}); } catch {}
+  const was = document.activeElement, a = h("textarea", { readonly: "", style: "position:fixed;top:0;opacity:0" }); a.value = t; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} a.remove(); if (was && was.focus) was.focus({ preventScroll: true });
+  try { if (p) { await p; ok = true; } } catch {}
+  return ok;
+}
+// If the browser won't copy, say so and show the words to copy by hand.
+function byHand(b, t) { if (b.nextSibling && b.nextSibling.className === "code") b.nextSibling.remove(); b.textContent = "Couldn't copy. Copy this:"; b.after(h("p", { class: "code" }, t)); }
+// On a computer: a mouse, and WhatsApp's short link spoils the emoji in the message.
+const PC = matchMedia("(hover: hover) and (pointer: fine)").matches;
+const waLink = t => (PC ? "https://api.whatsapp.com/send?text=" : "https://wa.me/?text=") + encodeURIComponent(t);
+
 // Instagram can't be handed a message, so it's copied first and the inbox opens: paste, and send.
+// On a computer the inbox would cover this page and the word to paste, so there it's two presses: copy, then open.
 function insta(label, get, cls) {
-  const a = h("a", { class: "cta " + (cls || ""), href: "https://www.instagram.com/direct/inbox/", target: "_blank", rel: "noopener", onclick: async () => { if (await copyText(get())) { a.textContent = "Copied. Now paste it"; clearTimeout(a.t); a.t = setTimeout(() => { a.textContent = label; }, 4000); } } }, label);
+  if (PC) {
+    const open = h("a", { class: "cta " + (cls || ""), href: "https://www.instagram.com/direct/inbox/", target: "_blank", rel: "noopener" }, cls ? "Open Instagram" : "Copied. Open Instagram");
+    const b = cta(cls ? "Copy for Instagram" : "Copy the message", async () => { const t = get(); if (!await copyText(t)) return byHand(b, t); Snd.fx("tap"); b.replaceWith(open); open.focus({ preventScroll: true }); setTimeout(() => { if (open.isConnected) open.replaceWith(b); }, 20000); }, cls);
+    return b;
+  }
+  const a = h("a", { class: "cta " + (cls || ""), href: "https://www.instagram.com/direct/inbox/", target: "_blank", rel: "noopener", onclick: async () => { const t = get(); if (!await copyText(t)) return byHand(a, t); { a.textContent = "Copied. Now paste it"; clearTimeout(a.t); a.t = setTimeout(() => { a.textContent = label; }, 4000); } } }, label);
   return a;
 }
 
@@ -2860,7 +2875,7 @@ function sendSheet(screen, o) {
   const scrim = h("div", { class: "scrim", onclick: close });
   const send = h("div", { class: "way" }, h("div", { class: "postcard" }, h("div", { class: "strip", "aria-hidden": "true" }, arts(o.pics)), h("div", null, h("p", { class: "d" }, o.head), h("p", null, o.card))),
     h("p", { class: "muted centre" }, o.note),
-    h("div", { class: "tight" }, h("a", { class: "cta", href: "https://wa.me/?text=" + encodeURIComponent(message), target: "_blank", rel: "noopener" }, "Send on WhatsApp"), h("div", { class: "duet" }, share, copy),
+    h("div", { class: "tight" }, h("a", { class: "cta", href: waLink(message), target: "_blank", rel: "noopener" }, "Send on WhatsApp"), h("div", { class: "duet" }, share, copy),
       o.together ? h("div", { class: "mid-link" }, link("Or play together on this phone", () => go("handoff"))) : null));
   // In a DM, still on the dating app, or already past both: it opens where you left it.
   let ways = null; const L = o.onApp ? [h("div", { class: "way" }, o.onInsta), h("div", { class: "way" }, o.onApp), send] : [send];
@@ -3233,7 +3248,7 @@ const Cloud = (() => {
 addEventListener("online", Cloud.flush);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { Cloud.flush(); Cloud.news(); } });
 if (Cloud.on) setInterval(() => { if (!document.hidden) { Cloud.flush(); Cloud.news(); } }, 45000);
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".sheet a, .sheet button"); if (b && /WhatsApp|Copy|Instagram/.test(b.textContent)) Cloud.sent(); }, true);
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".sheet a, .sheet button"); if (b && !b.closest(".ways") && /WhatsApp|Instagram|Copy (the )?(link|message)/.test(b.textContent)) Cloud.sent(); }, true);
 
 /* ---------- Study evenings ----------
    Strangers can't save to a shared database, so nothing is stored online. Each phone ends with an answer code
