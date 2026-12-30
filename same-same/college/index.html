@@ -169,6 +169,17 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
 /* What you've saved, by the button */
 .saver { display: flex; align-items: center; } .saver .cta { flex: 1; min-width: 0; padding: 0 12px; } .tray { flex: none; display: flex; max-width: 0; transition: max-width 0.4s var(--out), margin 0.4s var(--out); } .tray.some { max-width: 160px; margin-right: 14px; }
 .thumb { flex: none; width: 48px; height: 48px; border-radius: 14px; border: 2px solid #FFFFFF; overflow: hidden; background: #FFFFFF; } .thumb + .thumb { margin-left: -18px; } .thumb[hidden] + .thumb { margin-left: 0; } .thumb .ph { width: 100%; height: 100%; }
+/* Every topic on one screen. A photo grows when you pick it, the others in its column make room, and nothing is ever off the screen. */
+.body:has(.rack) { padding-bottom: 0; gap: 0; } .step:has(.rack) { min-height: 0; gap: 14px; } .pics:has(> .rack) { flex: 1; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.rack { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 -10px; min-height: 0; } .rack > div { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.rack .pic { position: relative; flex: var(--g, 1) 1 0; min-height: 0; overflow: hidden; border-radius: 16px; transition: flex-grow 0.42s var(--pop), transform 0.1s ease-out; animation: deal 0.5s calc(var(--i, 0) * 45ms) var(--out) backwards; } .rack .pic.on { flex-grow: calc(var(--g, 1) + 0.75); }
+.rack .shot, .rack .shot > .ph { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 16px; } .rack .on > .shot::after { border-radius: 16px; box-shadow: inset 0 0 0 3px var(--them), inset 0 0 0 5px #FFFFFF; }
+.rack .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 8px 8px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.5) 45%, rgba(0, 0, 0, 0.78)); color: #FFFFFF; font-size: 0.8125rem; line-height: 1.12; letter-spacing: -0.01em; text-align: left; } .rack .cap .b { font-weight: 600; }
+.rack .on > .cap { margin: 0 5px 5px; padding: 30px 6px 6px; border-radius: 0 0 11px 11px; }
+.rack .save { display: none; } .rack .on .save { display: block; width: 22px; height: 22px; right: 10px; top: 10px; } /* That's all five: the rest step back, still readable */ .rack .shot { transition: opacity 0.25s; } .brim .rack .pic:not(.on) > .shot { opacity: 0.45; }
+/* Whose topic it was before it was yours */ .by { position: absolute; left: 9px; top: 9px; width: 24px; height: 24px; border-radius: 12px; display: grid; place-items: center; background: #FFFFFF; font-size: 0.8125rem; font-weight: 700; }
+/* Five places by the button, so you can see how many you have left */
+.saver:has(.places) .cta { white-space: nowrap; } .tray.places { max-width: none; margin-right: 14px; gap: 5px; } .places > i, .places > .thumb { flex: none; width: 34px; height: 44px; border-radius: 10px; margin: 0; } .places > i { background: #EFEFEF; } .places > .thumb { border: 0; }
 /* With a slider on the screen, the game talks from the top, so it never covers a photo */
 .sliding > .spot { position: absolute; left: 0; right: 0; top: calc(max(12px, var(--top)) + 48px); bottom: auto; } .sliding > .spot .slip { top: 0; bottom: auto; animation-name: sayDown; } .sliding .slip.cupid::before { width: 72px; bottom: calc(100% - 16px); } @keyframes sayDown { from { opacity: 0; transform: translateY(-24px) scale(0.94); } }
 .step.rev { animation-name: slideBack; } @keyframes slideBack { from { opacity: 0; transform: translateX(-28px); } }
@@ -299,7 +310,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; } l
   .pitch { padding-top: 8px; gap: 4px; } .pitch h1 { font-size: 1.25rem; } .pitch .muted { font-size: 0.875rem; } .deck { min-height: 260px; } .goes-wide .ph { height: 240px; }
 }
 @media (max-height: 660px) { .photo-top.why .hero-pin > .ph { height: calc(27dvh - 56px); } .count b { font-size: 4rem; } .verdict { padding: 14px 20px 4px; } .verdict > h1 { font-size: 1.375rem; margin: 2px 0; } .verdict > .muted { font-size: 0.9375rem; line-height: 1.35; } .part { gap: 8px; } .part > .goes-wide.fill { min-height: 84px; } .part .core { gap: 4px; } .part .layer:not(.same) > span, .part .layer.same { min-height: 42px; padding-top: 4px; padding-bottom: 4px; } }
-@media (max-width: 350px) { .sheet { gap: 10px; padding-top: 14px; } .sheet-top h1 { font-size: 1.25rem; } .ways > button { min-height: 40px; font-size: 0.875rem; } .sheet .strip > .ph { height: 84px; } .duo { min-width: 184px; padding: 6px 18px 8px; } .duo-top { font-size: 0.875rem; } .duo-big { font-size: 1.5rem; } .hit-tile > b { font-size: 0.75rem; padding: 3px 8px; } .icons .stab { font-size: 0.6875rem; letter-spacing: -0.03em; } .stabs.icons { padding: 0 4px; } }
+@media (max-width: 350px) { .saver:has(.places) .cta { padding: 0 6px; } .places > i, .places > .thumb { width: 26px; height: 40px; border-radius: 8px; } .tray.places { gap: 4px; margin-right: 10px; } .rack { gap: 5px; margin: 0 -12px; } .rack > div { gap: 5px; } .rack .cap { font-size: 0.75rem; } .sheet { gap: 10px; padding-top: 14px; } .sheet-top h1 { font-size: 1.25rem; } .ways > button { min-height: 40px; font-size: 0.875rem; } .sheet .strip > .ph { height: 84px; } .duo { min-width: 184px; padding: 6px 18px 8px; } .duo-top { font-size: 0.875rem; } .duo-big { font-size: 1.5rem; } .hit-tile > b { font-size: 0.75rem; padding: 3px 8px; } .icons .stab { font-size: 0.6875rem; letter-spacing: -0.03em; } .stabs.icons { padding: 0 4px; } }
 @media (max-height: 700px) { .facts { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .bubble.them i { animation: none; } .screen, .step, .step > *, .sheet, .sheet-of > *, .knob, .slip, .moment, .ink2.slam > span, .layer, .layer > span, .goes-wide, .save, .hit-tile, .lane, .verdict { animation: fade 0.2s both !important; } .slip.cupid::before { animation: none; } .petals, .hit { display: none; }
@@ -1949,13 +1960,18 @@ function slider(pages, o = {}) {
 // A page of photos that fills the height it's given: two on top of three, then three on top of two, so no two pages look the same.
 const page = (els, flip, title) => { els.forEach((e, i) => e.style.setProperty("--i", i)); return [title ? h("h2", null, title) : null, h("div", { class: `sheet-of n${els.length}` + (flip ? " flip" : "") }, els)]; };
 
+// Everything on one screen: a wall of photos four across, like the front page of a board. The ones you pick grow, and the rest make room.
+const TALL = [1.2, 0.95, 1.05, 1.15, 0.9, 1.15, 1, 0.85, 1.05, 0.9, 1.2, 1, 1, 1.1, 0.9, 1.1, 1.1, 0.95, 1.05, 0.9];
+const rack = els => { els.forEach((e, i) => { e.style.setProperty("--g", TALL[i % TALL.length]); e.style.setProperty("--i", i % 4 + Math.floor(i / 4)); }); return h("div", { class: "rack" }, [0, 1, 2, 3].map(c => h("div", null, els.filter((_, i) => i % 4 === c)))); };
+
 // What you've saved so far, next to the button. Each photo flies down into it; tap one to go back to its page.
-function tray(show) {
-  const el = h("div", { class: "tray" }), M = new Map();
-  const tidy = () => { const L = [...M.values()]; L.forEach((b, i) => { b.hidden = i < L.length - 4; }); el.classList.toggle("some", L.length > 0); };
+// places: how many there's room for. Then each has its own empty place from the start, and tapping one lets it go.
+function tray(show, places) {
+  const el = h("div", { class: "tray" + (places ? " places" : "") }, Array.from({ length: places || 0 }, () => h("i"))), M = new Map();
+  const tidy = () => { const L = [...M.values()]; if (!places) L.forEach((b, i) => { b.hidden = i < L.length - 4; }); else { el.replaceChildren(...L, ...Array.from({ length: places - L.length }, () => h("i"))); } el.classList.toggle("some", L.length > 0); };
   return { el,
     add(v, key, t, from) {
-      const b = h("button", { class: "thumb", type: "button", "aria-label": `Saved: ${t}. Show it`, onclick: () => show(v) }, art(key, "")); M.set(v, b); el.append(b); tidy();
+      const b = h("button", { class: "thumb", type: "button", "aria-label": places ? `Let ${t} go` : `Saved: ${t}. Show it`, onclick: () => show(v) }, art(key, "")); M.set(v, b); el.append(b); tidy();
       if (!from || CALM || !from.isConnected) return;
       const S0 = stage.getBoundingClientRect(), a = from.getBoundingClientRect(), z = b.getBoundingClientRect(), f = art(key, "flying"); stage.append(f); b.style.visibility = "hidden";
       const box = (r, rad) => ({ left: r.left - S0.left + "px", top: r.top - S0.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: rad });
@@ -2425,7 +2441,7 @@ SCREENS.tune = () => {
     prog.hidden = k < 0; prog.setAttribute("aria-label", `Question ${k + 1} of ${LEVELS}`); [...prog.children].forEach((e, n) => { e.className = n < k ? "done" : n === k ? "now" : ""; });
     screen.classList.toggle("photo-top", !!view.over);
     host.className = "body" + (view.over ? " flush" : ""); host.scrollTop = 0;
-    host.replaceChildren(h("div", { class: "step" + (rev ? " rev" : "") }, view.body)); screen.classList.toggle("sliding", !!host.querySelector(".slider"));
+    host.replaceChildren(h("div", { class: "step" + (rev ? " rev" : "") }, view.body)); screen.classList.toggle("sliding", !!host.querySelector(".slider, .rack"));
     dock.replaceChildren(...[view.dock].flat().filter(Boolean)); dock.hidden = !view.dock; spot.className = "spot" + (dock.querySelector(".cta") ? " high" : "");
     if (opened && view.over) grow(opened, host.querySelector(".hero-pin .ph")); opened = null;
     // Every kind in the boards still to come, nearest first.
@@ -2462,17 +2478,18 @@ function choose(o) {
   const keepAs = o.draft, L = o.layout, form = L === "rows" ? "rowbtn" : /talk/.test(L) ? "pic said" : "pic", photos = form === "pic", many = o.max > 1, need = o.min || o.max;
   const picked = (o.start || []).slice(), box = h("div", { class: L }); let locked = false;
   const btns = o.options.map((x, v) => h("button", { class: form, type: "button", "data-v": v, "aria-pressed": String(picked.includes(v)), onclick: () => tap(v) },
-    photos ? [h("span", { class: "shot" }, art(x.key), o.first && o.first.i === v ? h("span", { class: "goes" }, o.first.text) : null, save()), h("span", { class: "cap" }, h("span", { class: "b" }, x.t), x.d ? h("span", { class: "muted" }, x.d) : null)] : x));
+    photos ? [h("span", { class: "shot" }, art(x.key), x.by ? h("span", { class: "by", "aria-hidden": "true" }, x.by) : null, o.first && o.first.i === v ? h("span", { class: "goes" }, o.first.text) : null, save()), h("span", { class: "cap" }, h("span", { class: "b" }, x.t), x.d ? h("span", { class: "muted" }, x.d) : null)] : x));
+  if (o.wall) btns.forEach((b, v) => b.setAttribute("aria-label", o.options[v].say));
   // What goes with your earlier answers sits first.
   const order = (o.order || btns.map((_, v) => v)).slice(); if (o.first) order.sort((a, b) => (b === o.first.i) - (a === o.first.i));
   const inOrder = order.map(v => btns[v]);
-  const sets = !photos ? [] : o.groups ? o.groups.map(g => ({ ...g, vs: g.vs.slice().sort((a, b) => o.first ? (b === o.first.i) - (a === o.first.i) : 0) })).flatMap(g => spread(g.vs).map(vs => ({ ...g, vs }))) : (o.per ? chunk(order, o.per) : spread(order)).map(vs => ({ vs }));
-  const pager = photos ? slider(sets.map((g, k) => ({ t: g.t, icon: g.icon, el: page(g.vs.map(v => btns[v]), k % 2, o.tabs ? null : g.t) })), { tabs: o.tabs, nudge: o.nudge }) : null;
-  if (photos) box.append(pager.el); else box.append(...inOrder);
-  const kept = many && photos ? tray(v => pager.to(sets.findIndex(g => g.vs.includes(v)))) : null, keep = (v, from) => kept.add(v, o.options[v].key, o.options[v].t, from);
+  const sets = !photos || o.wall ? [] : o.groups ? o.groups.map(g => ({ ...g, vs: g.vs.slice().sort((a, b) => o.first ? (b === o.first.i) - (a === o.first.i) : 0) })).flatMap(g => spread(g.vs).map(vs => ({ ...g, vs }))) : (o.per ? chunk(order, o.per) : spread(order)).map(vs => ({ vs }));
+  const pager = photos && !o.wall ? slider(sets.map((g, k) => ({ t: g.t, icon: g.icon, el: page(g.vs.map(v => btns[v]), k % 2, o.tabs ? null : g.t) })), { tabs: o.tabs, nudge: o.nudge }) : null;
+  if (o.wall) box.append(rack(inOrder)); else if (photos) box.append(pager.el); else box.append(...inOrder);
+  const kept = many && photos ? (o.wall ? tray(v => tap(v), o.max) : tray(v => pager.to(sets.findIndex(g => g.vs.includes(v))))) : null, keep = (v, from) => kept.add(v, o.options[v].key, o.options[v].t, from);
   if (kept) picked.forEach(v => keep(v));
   const done = h("button", { class: "cta", type: "button" });
-  const label = () => { const left = need - picked.length; done.disabled = left > 0; done.textContent = left > 0 ? picked.length ? `Pick ${left} more` : need === 1 ? o.none || "Save the ones you like" : `Pick at least ${need}` : o.go(picked.length); btns.forEach((b, k) => { b.classList.toggle("on", picked.includes(k)); b.setAttribute("aria-pressed", String(picked.includes(k))); }); if (o.tabs) pager.count(sets.map(g => g.vs.filter(v => picked.includes(v)).length)); };
+  const label = () => { const left = need - picked.length; done.disabled = left > 0; done.textContent = left > 0 ? picked.length ? `Pick ${left} more` : need === 1 ? o.none || "Save the ones you like" : `Pick at least ${need}` : o.go(picked.length); btns.forEach((b, k) => { b.classList.toggle("on", picked.includes(k)); b.setAttribute("aria-pressed", String(picked.includes(k))); }); box.classList.toggle("brim", many && picked.length === o.max); if (o.tabs) pager.count(sets.map(g => g.vs.filter(v => picked.includes(v)).length)); };
   if (many) { label(); done.addEventListener("click", () => { if (locked || picked.length < need) return; locked = true; const el = btns[picked[0]]; o.save(picked.slice()); if (o.leaving) o.leaving(el, picked[0]); o.advance(); }); }
   function tap(v) {
     if (locked) return;
@@ -2520,12 +2537,12 @@ const STEP = {
   // Every topic is on show, and five is the most anyone can pick. If somebody sent you theirs, those come first, already picked: the same topics tell you the most about each other.
   worlds(i, T, api) {
     const theirs = api.ref ? SHELF.filter(w => api.ref.w.includes(w)).slice(0, MOST_BOARDS) : [];
-    return choose({ title: "What could you talk about for an hour?", tip: T.study ? null : theirs.length ? T.order ? `${api.ref.n}'s topics come first.` : `${api.ref.n}'s ${NUM[theirs.length]} already picked for you. Swap any you like.` : "Pick up to five. Favourite first.", layout: "pics worlds", min: T.study ? 2 : 1, max: MOST_BOARDS, full: () => api.say("Five's the limit, so everyone gets the same chance. Let one go first."), go: n => `Make ${n} board${n > 1 ? "s" : ""}`, start: T.p.w.length ? T.order || T.p.w : theirs,
-      options: WORLDS.map(w => ({ key: `area:${w.key}`, t: w.key === "tea" ? "Matcha & tea" : w.name, d: NICHE[w.key] })), groups: (theirs.length ? [{ t: "Theirs", d: HEART_D, vs: theirs }] : []).concat(ROWS.map(g => ({ ...g, vs: g.vs.filter(v => !theirs.includes(v)) })).filter(g => g.vs.length)).map(g => ({ ...g, icon: ticon(g.d) })), tabs: "icons", nudge: "worlds",
+    return choose({ title: "What could you talk about for an hour?", tip: T.study ? null : theirs.length ? T.order ? `${api.ref.n}'s topics come first.` : `${api.ref.n}'s ${NUM[theirs.length]} in. Swap any.` : "Pick up to five. Favourite first.", layout: "pics worlds", min: T.study ? 2 : 1, max: MOST_BOARDS, full: () => api.say("Five's the limit, so everyone gets the same chance. Let one go first."), go: n => `Make ${n} board${n > 1 ? "s" : ""}`, start: T.p.w.length ? T.order || T.p.w : theirs,
+      wall: true, order: theirs.concat(SHELF.filter(w => !theirs.includes(w))), options: WORLDS.map((w, v) => { const t = w.key === "tea" ? "Matcha & tea" : w.name; return { key: `area:${w.key}`, t, say: `${t}: ${NICHE[w.key]}${theirs.includes(v) ? `. ${api.ref.n} picked this` : ""}`, by: theirs.includes(v) ? [...api.ref.n.trim()][0].toUpperCase() : null }; }),
       react: (ps, v) => { const n = ps.length, key = `area:${WORLDS[v].key}`; Snd.scene(ps.length ? WORLDS[ps.includes(v) ? v : ps[ps.length - 1]].key : "home"); if (ps.includes(v)) Snd.fx("pick", WORLDS[v].key); else { Snd.fx("tap"); return api.hush(); }
         api.say(n === 1 ? REACT_WORLD[ps[0]] : n === 2 ? pairOf(ps[0], ps[1])[1]
           : [`${WORLDS[ps[2]].name} too? Great range.`, "Four. You'll never run out of conversation.", "And that's your five."][n - 3], key); },
-      none: "Pick at least one", save: v => { T.order = v.slice(); T.left = null; T.p.w = v.slice().sort((a, b) => a - b); T.p.d = WORLDS.map(() => null); T.p.x = {}; T.cut = {}; T.done = new Set([...T.done].filter(s => s.startsWith("guess")));
+      none: "Pick one", save: v => { T.order = v.slice(); T.left = null; T.p.w = v.slice().sort((a, b) => a - b); T.p.d = WORLDS.map(() => null); T.p.x = {}; T.cut = {}; T.done = new Set([...T.done].filter(s => s.startsWith("guess")));
         if (api.ref && !both(T.p.w, api.ref.w).length) T.p.v = null; else delete T.p.v; // null: a visit is still to come
         api.hush(); }, advance: api.advance });
   },
