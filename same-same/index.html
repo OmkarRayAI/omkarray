@@ -1689,6 +1689,10 @@ const guided = (host, wi) => host.d[wi][2] !== null;
 // The worlds two people have been in together: the ones they share, or else the one each of them visited.
 const meetIn = (A, B) => { const w = both(A.w, B.w); return w.length ? w : [[A, B], [B, A]].filter(([p, o]) => o.w.includes(p.v)).map(([p]) => p.v).sort((a, b) => a - b); };
 const without = p => { const { v, ...q } = p; return v === undefined || v === null ? p : { ...q, d: p.d.map((x, i) => i === v ? null : x) }; };
+// One pair, one score: a match keeps the two boards it was made from, so making a new board later never changes it, on either phone.
+const mineIn = x => (x && x.me) || S.me, meWith = x => withVisit(mineIn(x), x);
+// Which phone a link came from, if the link says so.
+const linkFrom = () => { const f = new URLSearchParams(location.search).get("f") || ""; return /^[0-9a-z]{16,24}$/.test(f) ? f : null; };
 const withVisit = (p, x) => x && x.visit && !p.w.includes(x.visit.w) ? { ...p, v: x.visit.w, d: p.d.map((q, i) => i === x.visit.w ? x.visit.d : q) } : p;
 // Every world a person goes down, in the order they play them.
 const route = p => p.v === undefined || p.v === null ? p.w : p.w.concat(p.v);
@@ -2215,8 +2219,8 @@ function restore() {
     if (!d) { d = JSON.parse(localStorage.getItem(OLD_KEY)); if (d) d = { me: lift(d.me), partners: (d.partners || []).filter(x => x.remote).map(x => ({ p: lift(x.p), mg: null, tg: null, remote: x.remote })) }; }
     // Saved when there were fewer boards: leave room for the new ones.
     const pad = p => { if (p && Array.isArray(p.d)) while (p.d.length < WORLDS.length) p.d.push(null); return p; };
-    if (d) { pad(d.me); (d.partners || []).forEach(x => pad(x && x.p)); }
-    if (d && complete(d.me)) { S.me = d.me; S.partners = Array.isArray(d.partners) ? d.partners.filter(x => complete(x.p)) : []; S.screen = S.partners.length ? "home" : "mine"; }
+    if (d) { pad(d.me); (d.partners || []).forEach(x => { pad(x && x.p); pad(x && x.me); }); }
+    if (d && complete(d.me)) { S.me = d.me; S.partners = Array.isArray(d.partners) ? d.partners.filter(x => complete(x.p)) : []; S.partners.forEach(x => { if (!complete(x.me)) { x.me = S.me; x.loose = true; } }); /* loose: from before scores were locked */ S.screen = S.partners.length ? "home" : "mine"; }
   } catch {}
 }
 
@@ -2306,7 +2310,7 @@ SCREENS.credits = () => {
 
 // rec: a match already on this phone, when it's your turn to visit back.
 function startTune(who, study, ref, rec) {
-  S.tune = { who, study: !!study, step: 0, cur: null, done: new Set(), hist: [], p: who === "visit" ? { ...S.me, d: S.me.d.slice(), v: null } : study ? { ...blank(S.study.code), w: EVENING.slice(), x: {} } : blank(""), tg: [], cut: {}, draft: {}, ref: ref || null, rec: rec || null, t0: performance.now() };
+  S.tune = { who, study: !!study, step: 0, cur: null, done: new Set(), hist: [], p: who === "visit" ? { ...mineIn(rec), d: mineIn(rec).d.slice(), v: null } : study ? { ...blank(S.study.code), w: EVENING.slice(), x: {} } : blank(""), tg: [], cut: {}, draft: {}, ref: ref || null, rec: rec || null, t0: performance.now() };
   go("tune");
 }
 // A reload, or the phone closing the page while you're on WhatsApp, brings you back to the question you were on.
@@ -2367,46 +2371,29 @@ SCREENS.tune = () => {
   const api = {
     ref, G, all,
     advance() { T.done.add(id(T.cur)); T.hist.push(T.cur); next(); },
-    // A line from the game, on a slip with the photo it's about. hit: both of you picked it.
-    say(text, key, hit, of) {
-      spot.replaceChildren(h("p", { class: "slip" + (hit ? " same" : "") + (hit === true ? " cupid" : "") }, hit ? mark() : key ? art(key, "") : null, h("span", null, of ? h("span", { class: "of" }, of) : null, hit ? h("b", null, hit === true ? "Same! " : hit + " ") : null, text)));
-      clearTimeout(quiet); quiet = setTimeout(api.hush, hit ? 3600 : 2800);
+    // A line from the game, on a slip with the photo it's about.
+    say(text, key, of) {
+      spot.replaceChildren(h("p", { class: "slip" }, key ? art(key, "") : null, h("span", null, of ? h("span", { class: "of" }, of) : null, text)));
+      clearTimeout(quiet); quiet = setTimeout(api.hush, 2800);
     },
     hush() { spot.replaceChildren(); },
-    // What the game says to an answer, and whether it's the other person's answer too.
+    // What the game says to an answer. Never what the other person picked: that's a secret until you've finished.
     reply(wi, k, line) {
-      const A = ref && ref.w.includes(wi) ? ref.d[wi] : null, B = T.p.d[wi], key = picOf(T.p, wi);
       dock.querySelectorAll(".enough").forEach(b => { b.disabled = true; }); // answered: this question is already moving on
-      const near = A && k === 1 && !sameAt(wi, B, A, 1) ? nearBy(wi, B, A) : null;
-      if (near) { buzz(); Snd.fx("pick", WORLDS[wi].key); return api.say(`${ref.n} picked something else, but you both like ${MEANS[near]}.`, key, "Close!"); }
-      if (!A || !comparable(wi, B, A, k) || (k === 1 && A[0] !== B[0])) { buzz(); Snd.fx("tap"); return api.say(line, key); }
-      if (sameAt(wi, B, A, k)) { buzzSame(); Snd.fx("same"); api.say(`${ref.n} too. ${line}`, key, true); return cupidHit(); }
-      buzz(); Snd.fx("diff"); api.say(k === 0 ? `${line} ${ref.n} went another way.` : `${line} ${ref.n} disagrees.`, key);
+      buzz(); Snd.fx("tap"); api.say(line, picOf(T.p, wi));
     },
     // Saving a pin on a board where you can save several.
-    saved(wi, x, line) {
-      const of = x[1] === null ? null : WORLDS[wi].branches[x[0]].l[x[1]][1], A = ref && ref.w.includes(wi) ? ref : null, key = lfKey(wi, x), hit = A && (x[1] === null ? kindsOf(A, wi).includes(x[0]) : pinned(A, wi).some(y => eq(x, y)));
-      if (hit) { buzzSame(); Snd.fx("same"); api.say(`${ref.n} too. ${line}`, key, true, of); return cupidHit(); }
-      buzz(); Snd.fx("pick", WORLDS[wi].key); api.say(line, key, null, of);
-    },
+    saved(wi, x, line) { buzz(); Snd.fx("pick", WORLDS[wi].key); api.say(line, lfKey(wi, x), x[1] === null ? null : WORLDS[wi].branches[x[0]].l[x[1]][1]); },
     // The photo you saved grows out of the board into the top of the next screen.
     open(el, key) { const S0 = stage.getBoundingClientRect(), r = (el.querySelector(".shot") || el).getBoundingClientRect(); if (r.bottom < S0.top || r.top > S0.bottom || r.right < S0.left + 20 || r.left > S0.right - 20) return; opened = { key, l: r.left - S0.left, t: r.top - S0.top, w: r.width, h: r.height }; },
     // A finished board. peek: you're only looking back at it.
     surface(wi, look) {
       const peek = look && !finished(T.cur[1]); // looking back from a board that's finished too: the way on is still the next one
-      const W = WORLDS[wi], A = ref && ref.w.includes(wi) ? ref : null, n = peek ? null : after();
+      const W = WORLDS[wi], n = peek ? null : after();
       const on = peek ? `Back to ${WORLDS[T.cur[1]].name.toLowerCase()}` : !n ? T.rec ? "Now, you two" : `Now it's ${ref.n}'s turn` : n[0] === "line" ? "One thing left" : n[0] === "visit" ? `Visit one of ${ref.n}'s worlds` : `Next board: ${WORLDS[n[1]].name}`;
-      const L = A ? layers(T.p, A, wi) : [], hits = L.filter(x => x.same).length;
-      let what, rows = null, much = 5;
-      // How many of the topics you share are in. More of them make the score surer, not higher.
-      const sure = () => { const L = both(T.p.w, ref.w), n = L.filter(w => finished(w) || w === wi).length; return L.length > 1 && L.includes(wi) && !peek ? h("p", { class: "muted" }, n === L.length ? `All ${n} topics in. Your score is ready.` : `${n} of ${L.length} topics in. Each one makes your score surer.`) : null; };
-      const some = () => core(L.slice().sort((a, b) => b.same - a.same).slice(0, much).map(x => ({ ...x, q: null })), A.n);
-      if (L.length) {
-        const top = shared(T.p, A, wi);
-        what = [top ? wide(top[0], top[1]) : h("div", { class: "pair" }, arts([picOf(T.p, wi), picOf(A, wi)], 860)),
-          h("div", { class: "tight in" }, h("p", { class: "b muted" }, `${W.name}, ${hits} of ${L.length} the same`), h("h1", { class: "hero" }, hits === L.length ? "Same same!" : hits ? "Same same, but different." : wi === T.p.v ? "Lovely visit. Wrong planet." : "Same world, opposite ends."), sure()),
-          h("div", { class: "in" }, h("div", { class: "legend" }, who("You"), who(A.n, true)), rows = some())];
-      } else what = [mosaic(savedOf(T.p, wi), "tall", 860), h("div", { class: "tight in" }, boardText(T.p, wi), A ? h("p", { class: "muted" }, "Nice of you to drop by.") : ref ? h("p", { class: "muted" }, `${ref.n} didn't pick ${W.name.toLowerCase()}. One for you to introduce.`) : null)];
+      // Your own board, and nothing about theirs. Both open together, with the score.
+      const visit = wi === T.p.v, shut = ref ? h("p", { class: "muted" }, peek ? `${ref.n}'s answers are still a secret.` : n && n[0] !== "line" ? `${ref.n}'s answers stay secret until you've finished.` : `Nearly there. ${ref.n}'s answers open with your score.`) : null;
+      const what = [mosaic(savedOf(T.p, wi), "tall", 860), h("div", { class: "tight in" }, visit ? [h("p", { class: "b muted" }, W.name), h("h1", { class: "hero" }, "Thanks for coming over.")] : boardText(T.p, wi), shut)];
       const go2 = once(() => { box.remove(); if (!peek) next(); }, 0);
       // One finished board is enough. If somebody sent you theirs, a board you share comes first; once those are done, the result is the main way on.
       const left = peek || T.study || T.who === "visit" ? [] : T.p.w.filter(w => !finished(w)), did = T.p.w.filter(w => !left.includes(w)), ours = ref ? both(T.p.w, ref.w) : [], can = left.length && did.length && (!ours.length || ours.some(w => did.includes(w)));
@@ -2414,7 +2401,6 @@ SCREENS.tune = () => {
       const ways = !can ? cta(on, go2) : ref && !ours.some(w => left.includes(w)) ? [cta(stopAs, stop), cta(on, go2, "quiet")] : [cta(on, go2), cta(stopAs, stop, "quiet")];
       const box = h("div", { class: "moment", role: "dialog", tabindex: "-1", "aria-label": `${W.name}, finished` }, h("div", { class: "bar" }, h("div", { class: "mid" }, chips(wi))), h("div", { class: "body flush" }, what), h("div", { class: "dock" }, ways));
       api.hush(); stage.append(box); box.focus({ preventScroll: true }); if (!peek) Snd.fx("up");
-      for (const b = box.querySelector(".body"); rows && much > 1 && b.scrollHeight > b.clientHeight + 1;) { much = Math.min(much, L.length) - 1; const x = some(); rows.replaceWith(x); rows = x; } // no scrolling: the last rows wait for the result
       if (n && deepIn(n) === 0) fetchAhead(WORLDS[n[1]].branches.map((_, k) => `br:${WORLDS[n[1]].key}:${k}`));
     },
     // Enough boards. One you've already saved faves on stays as it is; one you haven't started goes.
@@ -2445,7 +2431,7 @@ SCREENS.tune = () => {
     T.took = took(T);
     if (T.study) { S.study.p = T.p; S.study.done = true; S.tune = null; saveStudy(); return go("studyDone"); }
     if (T.who === "visit") {
-      const x = T.rec || { p: ref, mg: null, tg: null, remote: "in" };
+      const x = T.rec || { p: ref, me: S.me, from: linkFrom(), mg: null, tg: null, remote: "in" };
       x.visit = { w: T.p.v, d: T.p.d[T.p.v] };
       if (T.rec) { if (x.remote) x.remote = "in"; } else S.partners.unshift(x); // "in": they haven't got your answers yet
       S.tune = null; persist(); Cloud.result(x); S.view = { kind: "real", i: S.partners.indexOf(x) }; return go("pair");
@@ -2508,7 +2494,7 @@ function choose(o) {
   const keepAs = o.draft, L = o.layout, form = L === "rows" ? "rowbtn" : /talk/.test(L) ? "pic said" : "pic", photos = form === "pic", many = o.max > 1, need = o.min || o.max;
   const picked = (o.start || []).slice(), box = h("div", { class: L }); let locked = false;
   const btns = o.options.map((x, v) => h("button", { class: form, type: "button", "data-v": v, "aria-pressed": String(picked.includes(v)), onclick: () => tap(v) },
-    photos ? [h("span", { class: "shot" }, art(x.key), x.by ? h("span", { class: "by", "aria-hidden": "true" }, x.by) : null, o.first && o.first.i === v ? h("span", { class: "goes" }, o.first.text) : null, save()), h("span", { class: "cap" }, h("span", { class: "b" }, x.t), x.d ? h("span", { class: "muted" }, x.d) : null)] : x));
+    photos ? [h("span", { class: "shot" }, art(x.key), o.first && o.first.i === v ? h("span", { class: "goes" }, o.first.text) : null, save()), h("span", { class: "cap" }, h("span", { class: "b" }, x.t), x.d ? h("span", { class: "muted" }, x.d) : null)] : x));
   if (o.wall) btns.forEach((b, v) => b.setAttribute("aria-label", o.options[v].say));
   // What goes with your earlier answers sits first.
   const order = (o.order || btns.map((_, v) => v)).slice(); if (o.first) order.sort((a, b) => (b === o.first.i) - (a === o.first.i));
@@ -2561,7 +2547,7 @@ const ROWS = [["Eat & drink", "cook tea coffee food", '<path d="M5 9h12v5a5 5 0 
   ["Stories", "films music books scroll", '<rect x="3" y="5" width="18" height="14" rx="3.500"/><path d="M10 9.300v5.400l4.600-2.700z"/>'], ["Make & move", "make fit sport nerd", '<path d="M3 10v4M6.500 7v10M17.500 7v10M21 10v4M6.500 12h11"/>']].map(([t, k, d]) => ({ t, d, vs: k.split(" ").map(k => WORLDS.findIndex(w => w.key === k)) }));
 const SHELF = ROWS.flatMap(r => r.vs);
 
-const NUM = ["", "topic is", "two are", "three are", "four are", "five are"], HEART_D = '<path d="M12 20.500S3.500 15.300 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700c0 6.100-8.500 11.300-8.500 11.300z"/>';
+const NUM = ["", "", "two", "three", "four", "five"], HEART_D = '<path d="M12 20.500S3.500 15.300 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700c0 6.100-8.500 11.300-8.500 11.300z"/>';
 const STEP = {
   // First, if someone sent you this: how well do you know them? Nothing is given away until you've made your own.
   guess(i, T, api) {
@@ -2573,8 +2559,8 @@ const STEP = {
   // Every topic is on show, and five is the most anyone can pick. If somebody sent you theirs, those come first, already picked: the same topics tell you the most about each other.
   worlds(i, T, api) {
     const theirs = api.ref ? SHELF.filter(w => api.ref.w.includes(w)).slice(0, MOST_BOARDS) : [];
-    return choose({ title: "What could you talk about for an hour?", tip: T.study ? null : theirs.length ? T.order ? `${api.ref.n}'s topics come first.` : `${api.ref.n}'s ${NUM[theirs.length]} in. Swap any, 5 at most.` : "Up to 5 topics, then 5 faves in each.", layout: "pics worlds", min: T.study ? 2 : 1, max: MOST_BOARDS, full: () => api.say("Five's the limit, so everyone gets the same chance. Let one go first."), go: n => `Make ${n} board${n > 1 ? "s" : ""}`, start: T.p.w.length ? T.order || T.p.w : theirs,
-      wall: true, order: theirs.concat(SHELF.filter(w => !theirs.includes(w))), options: WORLDS.map((w, v) => { const t = w.key === "tea" ? "Matcha & tea" : w.name; return { key: `area:${w.key}`, t, say: `${t}: ${NICHE[w.key]}${theirs.includes(v) ? `. ${api.ref.n} picked this` : ""}`, by: theirs.includes(v) ? [...api.ref.n.trim()][0].toUpperCase() : null }; }),
+    return choose({ title: "What could you talk about for an hour?", tip: T.study ? null : theirs.length ? `Same ${theirs.length > 1 ? NUM[theirs.length] + " topics" : "topic"} for both. ${theirs.length < MOST_BOARDS ? "Up to 5." : "Swap any."}` : "Up to 5 topics, then 5 faves in each.", layout: "pics worlds", min: T.study ? 2 : 1, max: MOST_BOARDS, full: () => api.say("Five's the limit, so everyone gets the same chance. Let one go first."), go: n => `Make ${n} board${n > 1 ? "s" : ""}`, start: T.p.w.length ? T.order || T.p.w : theirs,
+      wall: true, order: theirs.concat(SHELF.filter(w => !theirs.includes(w))), options: WORLDS.map((w, v) => { const t = w.key === "tea" ? "Matcha & tea" : w.name; return { key: `area:${w.key}`, t, say: `${t}: ${NICHE[w.key]}` }; }),
       react: (ps, v) => { const n = ps.length, key = `area:${WORLDS[v].key}`; Snd.scene(ps.length ? WORLDS[ps.includes(v) ? v : ps[ps.length - 1]].key : "home"); if (ps.includes(v)) Snd.fx("pick", WORLDS[v].key); else { Snd.fx("tap"); return api.hush(); }
         api.say(n === 1 ? REACT_WORLD[ps[0]] : n === 2 ? pairOf(ps[0], ps[1])[1]
           : [`${WORLDS[ps[2]].name} too? Great range.`, "Four. You'll never run out of conversation.", "And that's your five."][n - 3], key); },
@@ -2597,7 +2583,7 @@ const STEP = {
     const W = WORLDS[wi], one = T.study || wi === T.p.v, lead = LEAD[W.key] || [], order = lead.concat(W.branches.map((_, k) => k).filter(k => !lead.includes(k)));
     const base = { title: W.q, layout: "pics kinds", nudge: "kinds", first: goes(goesWith(T.p, wi)), options: branchTiles(wi), order, advance: api.advance };
     if (one) return choose({ ...base, tip: wi === T.p.v ? "Not your thing? Go with your gut." : null, max: 1, later: api.later, save: v => { T.p.d[wi] = [v, null, null, null, null]; fetchAhead(W.branches[v].l.map((_, k) => `lf:${W.key}:${v}:${k}`)); }, react: v => api.reply(wi, 0, REACT[W.key][v][0]) });
-    return choose({ ...base, tip: api.ref && api.ref.w.includes(wi) ? `${api.ref.n} made this one too. Pick up to 5.` : "Pick up to 5. Your faves come next.", min: 1, max: 5, start: T.draft["k" + wi], draft: vs => { T.draft["k" + wi] = vs; }, full: () => api.say("Five's the limit. Let one go first."), go: n => n === 1 ? "Open it" : `Open all ${n}`,
+    return choose({ ...base, tip: "Pick up to 5. Your faves come next.", min: 1, max: 5, start: T.draft["k" + wi], draft: vs => { T.draft["k" + wi] = vs; }, full: () => api.say("Five's the limit. Let one go first."), go: n => n === 1 ? "Open it" : `Open all ${n}`,
       save: vs => { api.hush(); T.p.d[wi] = [vs[0], null, null, null, null]; T.p.x = { ...T.p.x, [wi]: vs.slice(1).map(b => [b, null]) }; },
       react: (ps, v) => { if (!ps.includes(v)) { Snd.fx("tap"); return api.hush(); } Snd.scene(musicOf(wi, v)); fetchAhead(W.branches[v].l.map((_, k) => `lf:${W.key}:${v}:${k}`)); api.saved(wi, [v, null], REACT[W.key][v][0]); } });
   },
@@ -2655,8 +2641,8 @@ SCREENS.note = () => {
   const name = h("input", { id: "name", class: "field", maxlength: "24", autocomplete: "given-name", enterkeyhint: "done", placeholder: "Your first name", "aria-label": "Your first name", value: p.n });
   const finish = () => {
     p.n = p.n.trim().slice(0, 24); if (!p.n) return;
-    if (them) { S.partners.unshift({ p, tg: T.tg, mg: null }); S.tune = null; persist(); go("handback"); }
-    else if (T.ref) { S.me = without(p); S.partners.unshift({ p: T.ref, mg: T.tg, tg: null, remote: "in", ...(p.v === undefined ? {} : { visit: { w: p.v, d: p.d[p.v] } }) }); S.tune = null; persist(); Cloud.signed(S.me); Cloud.result(S.partners[0]); S.view = { kind: "real", i: 0 }; go("pair"); }
+    if (them) { S.partners.unshift({ p, me: S.me, tg: T.tg, mg: null }); S.tune = null; persist(); go("handback"); }
+    else if (T.ref) { S.me = without(p); S.partners.unshift({ p: T.ref, me: S.me, from: linkFrom(), mg: T.tg, tg: null, remote: "in", ...(p.v === undefined ? {} : { visit: { w: p.v, d: p.d[p.v] } }) }); S.tune = null; persist(); Cloud.signed(S.me); Cloud.result(S.partners[0]); S.view = { kind: "real", i: 0 }; go("pair"); }
     else { S.me = p; S.tune = null; persist(); Cloud.signed(p); go("mine"); }
   };
   const go2 = cta(them ? "Done" : T.ref && p.v !== undefined ? "Sign it" : T.ref ? `See the result with ${T.ref.n}` : "Sign my board", finish); go2.disabled = !p.n.trim();
@@ -2711,14 +2697,14 @@ function sendMine(screen) {
   show();
   const onApp = [h("div", { class: "chat" }, h("div", { class: "chat-top" }, pic, swap), ask, h("p", { class: "bubble them", "aria-label": "They reply" }, h("i"), h("i"), h("i")), next),
     h("p", { class: "muted centre" }, "No link on purpose: dating apps can flag them. Send your board once you're on WhatsApp."), h("div", { class: "tight" }, first, then)];
-  let d = 0; const count = ["", "one", "two", "three", "four", "five"], few = S.me.w.length < 4 ? names(S.me.w) : `${S.me.w.slice(0, 2).map(w => WORLDS[w].name.toLowerCase()).join(", ")} and ${count[S.me.w.length - 2] || S.me.w.length - 2} more`, topics = S.me.w.length === 1 ? names(S.me.w) : `${count[S.me.w.length] || S.me.w.length} things I love: ${few}`, my = linkFor("v6", S.me);
-  const dm = h("p", { class: "bubble" }, DM[0]), dm2 = `I picked ${topics}. Same topics, your faves. Let's see what we share:`;
+  let d = 0; const count = ["", "one", "two", "three", "four", "five"], few = S.me.w.length < 4 ? names(S.me.w) : `${S.me.w.slice(0, 2).map(w => WORLDS[w].name.toLowerCase()).join(", ")} and ${count[S.me.w.length - 2] || S.me.w.length - 2} more`, topics = few, my = linkFor("v6", S.me);
+  const dm = h("p", { class: "bubble" }, DM[0]), dm2 = `Topics: ${topics}. My answers are secret till you finish. Then, one score for us both:`;
   const onInsta = [h("div", { class: "chat" }, h("div", { class: "chat-top" }, h("span", { class: "from" }, "Your DM"), h("button", { class: "textbtn again", type: "button", onclick: () => { dm.textContent = DM[++d % DM.length]; Snd.fx("tap"); if (!CALM) dm.animate([{ transform: "scale(0.94)", opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(0.3, 1.5, 0.5, 1)" }); } }, "Another one")), dm,
-      h("div", { class: "bubble board" }, h("span", { class: "strip", "aria-hidden": "true" }, arts(S.me.w.slice(0, 3).map(w => picOf(S.me, w)))), h("span", null, dm2))),
+      h("div", { class: "bubble board" }, h("span", { class: "strip", "aria-hidden": "true" }, arts(S.me.w.slice(0, 3).map(w => `area:${WORLDS[w].key}`))), h("span", null, dm2))),
     h("div", { class: "tight" }, insta("Copy and open Instagram", () => `${dm.textContent} ${dm2} ${my}`), copier("Copy the link for your bio", "Copied. Paste it in your bio", () => my, "quiet")),
     h("p", { class: "muted centre" }, "In your bio, anyone can answer your topics and see what you share.")];
-  sendSheet(screen, { title: "Where are you two talking?", head: "Do we match?", card: `${S.me.n} made a board: ${names(S.me.w)}. Guess, then make yours.`, pics: S.me.w.slice(0, 3).map(w => picOf(S.me, w)), onApp, onInsta,
-    text: `Do we match? 💘 I made a board: ${names(S.me.w)}. Guess my faves, then make yours, and see how same same we are:`, link: my, note: "They play on their own phone. When they send theirs back, open it here.", together: true });
+  sendSheet(screen, { title: "Where are you two talking?", head: "Do we match?", card: `${cap(few)}. ${S.me.n}'s answers stay secret until you've done yours.`, pics: S.me.w.slice(0, 3).map(w => `area:${WORLDS[w].key}`), onApp, onInsta,
+    text: `Do we match? 💘 The topics: ${few}. My answers stay secret till you've done yours. Then we both get one score:`, link: my, note: "They play on their own phone. When they send theirs back, open it here.", together: true });
 }
 
 SCREENS.mine = () => {
@@ -2738,13 +2724,13 @@ SCREENS.mine = () => {
 
 // With no world in common, there's no score until you've each visited one of the other's. Whose turn is it: "mine", "theirs", or nobody's (null)?
 function turnOf(x) {
-  if (both(S.me.w, x.p.w).length) return null;
+  const w = mineIn(x).w; if (both(w, x.p.w).length) return null;
   if (!x.visit || !x.p.w.includes(x.visit.w)) return "mine";
-  return x.remote && !S.me.w.includes(x.p.v) ? "theirs" : null;
+  return x.remote && !w.includes(x.p.v) ? "theirs" : null;
 }
 function everyone() {
   const out = [];
-  S.partners.forEach((x, i) => { const turn = x.remote || x.mg ? turnOf(x) : null, me = withVisit(S.me, x); if (turn) out.push({ kind: "real", i, p: x.p, me, turn }); else if (x.remote) out.push({ kind: "real", i, p: x.p, me, R: score(me, x.p) }); else if (x.mg) out.push({ kind: "real", i, p: x.p, me, R: score(me, x.p) }); });
+  S.partners.forEach((x, i) => { const turn = x.remote || x.mg ? turnOf(x) : null, me = meWith(x); if (turn) out.push({ kind: "real", i, p: x.p, me, turn }); else if (x.remote) out.push({ kind: "real", i, p: x.p, me, R: score(me, x.p) }); else if (x.mg) out.push({ kind: "real", i, p: x.p, me, R: score(me, x.p) }); });
   DEMO.forEach((p, i) => out.push({ kind: "demo", i, p, me: S.me, R: score(S.me, p) }));
   // Your turn first, then the scores, then the ones you're waiting for.
   const at = x => x.turn === "mine" ? 99 : x.turn ? -1 : x.R.total;
@@ -2770,7 +2756,7 @@ SCREENS.home = () => {
   const open = x => () => { S.view = { kind: x.kind, i: x.i }; go("pair"); };
   const whyNews = x => { const y = S.partners[x.i], w = !x.turn && y.remote && y.why ? whyStep(y) : ""; return w === "answer" ? "Asked you why" : w === "open" && !y.why.opened ? "Both whys are ready" : w === "wait" ? "Waiting for their why" : x.turn || !y.try ? "" : tryNew(y) ? y.try.howTheirs !== undefined ? "Tried one of yours" : "Trying one of yours" : y.try.mine && y.try.how === undefined ? `You're trying “${faveName(y.try.mine)}”` : ""; };
   const row = x => { const s = x.R && bestPin(x.me, x.p, x.R);
-    return h("button", { class: "match", type: "button", onclick: open(x) }, s ? wide(s.key, `${s.t}, both of you`) : h("span", { class: "pair" }, arts([picOf(S.me, S.me.w[0]), picOf(x.p, x.p.w[0])])),
+    return h("button", { class: "match", type: "button", onclick: open(x) }, s ? wide(s.key, `${s.t}, both of you`) : h("span", { class: "pair" }, arts([picOf(x.me, x.me.w[0]), picOf(x.p, x.p.w[0])])),
       h("span", { class: "under" }, h("span", { class: "name" }, x.p.n), x.turn ? null : rate(x.R)), h("span", { class: "muted" }, x.turn === "mine" ? "Your turn to visit" : x.turn ? "Waiting for their visit" : whyNews(x) || x.R.band.name)); };
   const screen = h("div", { class: "screen" }, h("div", { class: "body" },
     h("div", { class: "tight in lead" }, h("h1", { class: "hero" }, mine ? `${mine.p.n} is waiting for you.` : asks ? whyStep(S.partners[asks.i]) === "answer" ? `${asks.p.n} asked you why.` : `You and ${asks.p.n}, both answered.` : tries ? `${tries.p.n} ${S.partners[tries.i].try.howTheirs !== undefined ? "tried" : "is trying"} one of yours.` : top ? `${top.p.n} is your closest.` : real.length ? `Over to ${real[0].p.n}.` : "Now, who's your same same?"),
@@ -2796,7 +2782,7 @@ function compare(A, B, wi) {
 
 /* Halfway: one of you has visited and the other hasn't. What matched so far, but no score: half a score would only change later */
 function halfway(x, turn) {
-  const B = x.p, mine = turn === "mine", wi = mine ? B.v : x.visit.w, me = withVisit(S.me, x), came = mine ? S.me.w.includes(wi) : true;
+  const B = x.p, mine = turn === "mine", wi = mine ? B.v : x.visit.w, me = meWith(x), came = mine ? mineIn(x).w.includes(wi) : true;
   const L = came ? layers(me, B, wi) : [], hits = L.filter(l => l.same).length, W = came ? WORLDS[wi].name.toLowerCase() : "";
   const tally = !L.length ? "" : hits === L.length ? "Every answer the same." : hits ? `${hits} of ${L.length} answers the same.` : "Not one answer the same. That's what the second visit is for.";
   const screen = h("div", { class: "screen" }, bar(() => go("home"), null, true),
@@ -2806,14 +2792,14 @@ function halfway(x, turn) {
       L.length ? h("div", { class: "in" }, h("div", { class: "legend" }, who("You"), who(B.n, true)), core(L, B.n)) : null),
     h("div", { class: "dock" }, mine ? cta("Pick a world to visit", () => startTune("visit", false, B, x))
       : cta(`Send it to ${B.n}`, () => sendSheet(screen, { title: `Invite ${B.n} over.`, head: "Your turn to visit", card: `I visited your ${W}. ${hits} of ${L.length} the same. Now come see one of my worlds.`, pics: S.me.w.slice(0, 3).map(w => picOf(S.me, w)),
-          text: `We picked nothing in common, so I visited your ${W}. ${hits} of ${L.length} the same.\n\n${EMOJI[WORLDS[wi].key]} ${L.map(l => l.same ? "🟩" : "⬜").join("")}\n\nNow come visit one of my worlds, and we'll both get our score:`, link: linkFor("r6", me, x.mg),
+          text: `We picked nothing in common, so I visited your ${W}. ${hits} of ${L.length} the same.\n\n${EMOJI[WORLDS[wi].key]} ${L.map(l => l.same ? "🟩" : "⬜").join("")}\n\nNow come visit one of my worlds, and we'll both get our score:`, link: linkFor("r6", me, x.mg, null, null, x.p),
           note: `${B.n} answers a few questions and sends it back. Open that link here.` }))));
   return screen;
 }
 
 const seen = new WeakSet();
 // Everything a result needs, for the person you're looking at.
-function looking() { const demo = S.view.kind === "demo", x = demo ? demoX[S.view.i] : S.partners[S.view.i], turn = demo ? null : turnOf(x); if (turn) return { x, turn, B: x.p }; const me = withVisit(S.me, x); return { demo, x, B: x.p, me, R: score(me, x.p) }; }
+function looking() { const demo = S.view.kind === "demo", x = demo ? demoX[S.view.i] : S.partners[S.view.i], turn = demo ? null : turnOf(x); if (turn) return { x, turn, B: x.p }; const me = meWith(x); return { demo, x, B: x.p, me, R: score(me, x.p) }; }
 
 // Both boards as one wall: yours down the left, theirs down the right, and what you share in the middle, with a heart.
 function wall(me, B, R, s, also) {
@@ -2840,10 +2826,10 @@ SCREENS.pair = () => {
   const { demo, x, turn, B, me, R } = looking();
   if (turn) return halfway(x, turn);
   // The first time, they have their back to you.
-  if (!seen.has(x.p)) return h("div", { class: "screen" }, palat(() => { seen.add(x.p); go("pair"); }));
+  if (!seen.has(x.p)) return h("div", { class: "screen" }, palat(() => { seen.add(x.p); go("pair"); if (R.common) setTimeout(cupidHit, 500); }));
   // Over a link, each phone only knows its own guesses, so they're told apart from the score.
   const right = (gs, p) => { const t = truths(p); return gs && gs.length === t.length ? { n: same(gs, t), of: t.length } : null; };
-  const ofB = right(x.mg, B), ofMe = right(x.tg, S.me);
+  const ofB = right(x.mg, B), ofMe = right(x.tg, mineIn(x));
   // Every guess next to the answer. Yours is always on the left, so what they guessed about you goes on the right.
   const guessRows = (gs, p, me2) => guessList(p).map((g, i) => { const say = v => g.vals ? WORLDS.find(w => w.key === g.area).branches[v].t : g.opts()[v], [a, b] = me2 ? [gs[i], g.truth] : [g.truth, gs[i]]; return { q: g.vals ? WORLDS.find(w => w.key === g.area).name : CONFESS[g.area][3] || CONFESS[g.area][0], a: say(a), b: say(b), same: a === b }; });
   const s = bestPin(me, B, R), rest = (p, o) => pinsOf(p).filter(k => (!s || k.pic !== s.key) && !pinned(o, k.wi).some(x => lfKey(k.wi, x) === k.pic)).slice(0, 3), also = inCommon(me, B, R, s && s.key);
@@ -2856,20 +2842,20 @@ SCREENS.pair = () => {
     factsOf(R)), !R.low && !CALM ? petals(18, "once") : null);
   part("To try", ...tryPart(x, me, B));
   if (ofB) part("Your guesses", h("h1", { class: "guessline" }, `You got ${ofB.n} of ${ofB.of}`), h("div", null, h("div", { class: "legend" }, who("Your guess"), who(B.n, true)), core(guessRows(x.mg, B, true), B.n)));
-  if (ofMe) part(`${B.n}'s guesses`, h("h1", { class: "guessline" }, `${B.n} got ${ofMe.n} of ${ofMe.of}`), h("div", null, h("div", { class: "legend" }, who("You"), who(`${B.n}'s guess`, true)), core(guessRows(x.tg, S.me, false), B.n)));
+  if (ofMe) part(`${B.n}'s guesses`, h("h1", { class: "guessline" }, `${B.n} got ${ofMe.n} of ${ofMe.of}`), h("div", null, h("div", { class: "legend" }, who("You"), who(`${B.n}'s guess`, true)), core(guessRows(x.tg, mineIn(x), false), B.n)));
   spread(also.slice(0, 12)).forEach((L, i, all) => part(i ? `${L.length} more` : `${both2} faves`, h("h1", null, i ? `And ${L.length} more` : `${both2} faves in common`), page(L.map(x => pin(x.key, x.t)))));
   if (rest(me, B).length || rest(B, me).length) part("Only one of you", h("h1", null, "Saved by one of you"), h("div", { class: "sides fill" }, [[who("You"), rest(me, B)], [who(B.n, true), rest(B, me)]].map(([w, L]) => h("div", null, w, L.map(k => art(k.pic, ""))))));
   if (R.rows.length) part("Both go for", h("h1", null, "What you both go for"), core(R.rows.map(r => ({ q: cap(MEANS[r.t]), a: r.a, b: r.b })), B.n));
   R.order.forEach(wi => part(WORLDS[wi].name, h("div", { class: "tight" }, h("h1", null, R.visits.includes(wi) ? WORLDS[wi].name : `${WORLDS[wi].name}, both of you`),
-    R.visits.includes(wi) ? h("p", { class: "muted" }, S.me.w.includes(wi) ? `Your world. ${B.n} came to visit.` : `${B.n}'s world. You came to visit.`) : null), compare(me, B, wi)));
-  if (R.onlyA.length || R.onlyB.length) part("Introduce", h("h1", null, "Yours to introduce"), h("div", { class: "sides fill" }, [[who("You"), R.onlyA, S.me], [who(B.n, true), R.onlyB, B]].map(([w, ws, p]) => h("div", null, w, ws.slice(0, 3).map(wi => pin(picOf(p, wi), WORLDS[wi].name))))));
-  if (S.me.l || B.l) part("In your words", h("h1", null, "In your words"), S.me.l ? h("div", { class: "tight" }, who("You"), lineNote(S.me.l, "gold")) : null, B.l ? h("div", { class: "tight" }, who(B.n, true), lineNote(B.l, "rani")) : null);
+    R.visits.includes(wi) ? h("p", { class: "muted" }, mineIn(x).w.includes(wi) ? `Your world. ${B.n} came to visit.` : `${B.n}'s world. You came to visit.`) : null), compare(me, B, wi)));
+  if (R.onlyA.length || R.onlyB.length) part("Introduce", h("h1", null, "Yours to introduce"), h("div", { class: "sides fill" }, [[who("You"), R.onlyA, mineIn(x)], [who(B.n, true), R.onlyB, B]].map(([w, ws, p]) => h("div", null, w, ws.slice(0, 3).map(wi => pin(picOf(p, wi), WORLDS[wi].name))))));
+  if (me.l || B.l) part("In your words", h("h1", null, "In your words"), me.l ? h("div", { class: "tight" }, who("You"), lineNote(me.l, "gold")) : null, B.l ? h("div", { class: "tight" }, who(B.n, true), lineNote(B.l, "rani")) : null);
   part("How it adds up", h("h1", null, "How it adds up"), [["Your taste score", R.total, 100]].concat(R.sum).filter(r => r[1] || r[2]).map(([k, a, b]) => h("div", { class: "arealine" }, h("span", null, k), h("span", { class: "b" }, b === null ? a : `${a} of ${b}`))),
     h("p", { class: "muted" }, "Everyone gets five topics and five faves in each, so nobody can match with everybody by picking everything."));
   const date = () => go("date"), why = () => go("why"), known = whyStep(x) === "open" && x.why.opened, whyLink = t => link(t, why);
   // Before it's sent, one more tap: something of theirs to try. It travels in the same message.
   const y = x.try || {}, toPick = /^pick/.test(tryStep(x)), send = () => { if (y.mine) { y.sent = true; persist(); } sendSheet(screen, { title: `Send this to ${B.n}.`, head: `${R.band.name}, ${scoreOf(R)}`, card: y.mine ? `I'm trying your “${faveName(y.mine)}”. Now pick one of mine.` : s ? `You both saved ${list(R.order.map(wi => shared(me, B, wi)).filter(Boolean).slice(0, 3).map(x => x[1]))}.` : R.band.say, pics: y.mine ? [faveKey(y.mine)].concat(toTry(B, me).L.slice(0, 2).map(faveKey)) : (s ? [s.key] : []).concat(rest(me, B).slice(0, 1).map(k => k.pic), rest(B, me).slice(0, 1).map(k => k.pic)),
-          text: `Same Same says we're ${R.band.we}, ${R.low ? "with " : ""}${scoreOf(R)}.\n\n${grid(me, R, B)}${ofB && ofB.n ? `\n\nI guessed ${ofB.n} of your ${ofB.of} faves.` : ""}\n\n${y.mine ? `I'm trying your “${faveName(y.mine)}”. Pick one of mine:` : "See our boards:"}`, link: linkFor("r6", me, x.mg, null, y), note: `${B.n} sees the same result` + (x.mg ? ", and how many faves you guessed." : ".") }); };
+          text: `Same Same says we're ${R.band.we}, ${R.low ? "with " : ""}${scoreOf(R)}.\n\n${grid(me, R, B)}${ofB && ofB.n ? `\n\nI guessed ${ofB.n} of your ${ofB.of} faves.` : ""}\n\n${y.mine ? `I'm trying your “${faveName(y.mine)}”. Pick one of mine:` : "See our boards:"}`, link: linkFor("r6", me, x.mg, null, y, x.p), note: `${B.n} sees the same result` + (x.mg ? ", and how many faves you guessed." : ".") }); };
   const screen = h("div", { class: "screen" }, bar(() => go("home"), `You and ${B.n}`),
     h("div", { class: "body" }, slider(parts, { tabs: "words", peek: false, nudge: "result" }).el),
     h("div", { class: "dock" }, x.remote === "in" && !x.why ? [cta(`Send this to ${B.n}`, () => { if (y.mine || y.skip) return send(); S.trySend = x; go("try"); }), h("div", { class: "links" }, whyLink(whyWords(x, B)), link("Your first date", date))]
@@ -2968,22 +2954,31 @@ function sendSheet(screen, o) {
 }
 
 /* Someone sent you their link: their board, with what they saved still a blur */
+function coverWall(L) { const c = [[], []]; L.forEach((e, i) => { e.style.setProperty("--tall", [0.82, 1.04, 0.82, 0.66, 1.04, 1.04][i]); c[i % 2].push(e); }); return h("div", { class: "theirs", "aria-hidden": "true" }, two(c[0], c[1])); }
 SCREENS.invite = () => {
   const A = S.invite.p, apart = S.me && !both(S.me.w, A.w).length;
   const start = () => { S.invite = null; startTune("me", false, A); };
   nextGuess(guessList(A), 0);
   const useMine = () => {
     if (apart) { S.invite = null; return startTune("visit", false, A); }
-    S.partners.unshift({ p: A, mg: null, tg: null, remote: "in" }); S.invite = null; persist(); Cloud.result(S.partners[0]);
+    S.partners.unshift({ p: A, me: S.me, from: linkFrom(), mg: null, tg: null, remote: "in" }); S.invite = null; persist(); Cloud.result(S.partners[0]);
     S.view = { kind: "real", i: 0 }; go("pair");
   };
-  const clear = A.w.slice(0, 3).map(w => art(`area:${WORLDS[w].key}`)), blur = A.w.concat(A.w).slice(0, 6 - clear.length).map((w, i) => h("span", { class: "locked" }, art(i < A.w.length ? picOf(A, w) : brKey(A, w)))), c = [[], []];
-  [blur[0], clear[0], clear[1], blur[1], blur[2], clear[2] || blur[3]].filter(Boolean).forEach((e, i) => { e.style.setProperty("--tall", [0.82, 1.04, 0.82, 0.66, 1.04, 1.04][i]); c[i % 2].push(e); });
-  return h("div", { class: "screen" }, h("div", { class: "theirs", "aria-hidden": "true" }, two(c[0], c[1])),
+  const clear = A.w.slice(0, 3).map(w => art(`area:${WORLDS[w].key}`)), blur = A.w.concat(A.w).slice(0, 6 - clear.length).map((w, i) => h("span", { class: "locked" }, art(i < A.w.length ? picOf(A, w) : brKey(A, w))));
+  return h("div", { class: "screen" }, coverWall([blur[0], clear[0], clear[1], blur[1], blur[2], clear[2] || blur[3]].filter(Boolean)),
     h("div", { class: "body fit" }, h("div", { class: "tight in" }, h("h1", { class: "mid-size" }, `${A.n} made this for you.`),
-      h("p", null, apart ? `${cap(names(A.w))}. You picked none of those, so visit one, and ${A.n} will visit one of yours.` : `Photos only say so much. Guess ${A.n}'s faves, pick your own, and get your taste score together.`),
+      h("p", null, apart ? `${cap(names(A.w))}. You picked none of those, so visit one, and ${A.n} will visit one of yours.` : `Guess ${A.n}'s faves, then pick your own. ${A.n}'s answers stay secret until you've finished. Then you both get the same score.`),
       h("p", { class: "muted" }, "Two minutes. No app, no sign‑up. " + (Cloud.on ? `Your board is saved as you go, and ${A.n} gets it when you finish. The Same Same team can see it too.` : "Nothing is sent until you send it.")))),
     h("div", { class: "dock" }, S.me ? cta(apart ? "Pick a world to visit" : `See the result with ${A.n}`, useMine) : cta(`See ${A.n}'s board`, start), S.me ? h("div", { class: "mid-link" }, link("Play again first", start)) : null));
+};
+
+/* Their answer came back, but your board isn't in this browser */
+SCREENS.claim = () => {
+  const L = S.claim, me = L.yours, B = L.p;
+  const mine = () => { if (!S.me) S.me = me; const { rec } = takeReply(L); S.claim = null; persist(); S.view = { kind: "real", i: S.partners.indexOf(rec) }; go("pair"); };
+  const ws = B.w.concat(me.w.filter(w => !B.w.includes(w))), pics = arts([...new Set(ws.map(w => `area:${WORLDS[w].key}`).concat(ws.map(w => brKey(B.w.includes(w) ? B : me, w))))].slice(0, 6));
+  return h("div", { class: "screen" }, coverWall(pics.map((e, i) => i % 3 ? e : h("span", { class: "locked" }, e))), h("div", { class: "body fit" }, h("div", { class: "tight in" }, h("h1", { class: "mid-size" }, `${B.n} answered ${me.n}.`), h("p", null, `Is that you, ${me.n}? Your score is ready, the same one ${B.n} sees.`))),
+    h("div", { class: "dock" }, cta(`I'm ${me.n}. See our score`, once(mine, 0)), h("div", { class: "mid-link" }, link("I'm someone else", () => { S.claim = null; S.invite = { p: without(B) }; go("invite"); }))));
 };
 
 SCREENS.badlink = () => h("div", { class: "screen" }, h("div", { class: "body" }, h("div", { class: "tight in push" },
@@ -3129,8 +3124,8 @@ const once2 = fn => { let done = false; return () => { if (!done) done = fn(); }
 function whySheet(screen, x, me, B) {
   const y = x.why, mine = y.asked && y.asked.a, all = mine && y.ask && y.ask.a, name = faveName(y.ask ? y.ask.f : y.asked.f);
   y.sent = true; if (!x.demo) persist();
-  sendSheet(screen, all ? { title: `Send yours to ${B.n}.`, head: "Both whys are in", card: `I told you about ${faveName(y.asked.f)}. Open it, and yours opens with it.`, pics: [faveKey(y.ask.f), faveKey(y.asked.f)], text: `Both our whys are in. Yours about ${name}, mine about ${faveName(y.asked.f)}. Open them here:`, note: `They open together on ${B.n}'s phone too.`, link: linkFor("w6", me, x.mg, y, x.try) }
-    : { title: `Send it to ${B.n}.`, head: `${name}?`, card: y.ask.q, pics: [faveKey(y.ask.f)], text: mine ? `I answered your why about ${faveName(y.asked.f)}. It opens when you've answered mine. ${name}: ${y.ask.q}` : `One why each, before we meet. Yours is ${name}: ${y.ask.q}\n\nAnswer it here, then ask me one:`, note: mine ? "Your answer stays shut until theirs is written." : `${B.n} answers, then asks you one back. Open that link here.`, link: linkFor("w6", me, x.mg, y, x.try) });
+  sendSheet(screen, all ? { title: `Send yours to ${B.n}.`, head: "Both whys are in", card: `I told you about ${faveName(y.asked.f)}. Open it, and yours opens with it.`, pics: [faveKey(y.ask.f), faveKey(y.asked.f)], text: `Both our whys are in. Yours about ${name}, mine about ${faveName(y.asked.f)}. Open them here:`, note: `They open together on ${B.n}'s phone too.`, link: linkFor("w6", me, x.mg, y, x.try, x.p) }
+    : { title: `Send it to ${B.n}.`, head: `${name}?`, card: y.ask.q, pics: [faveKey(y.ask.f)], text: mine ? `I answered your why about ${faveName(y.asked.f)}. It opens when you've answered mine. ${name}: ${y.ask.q}` : `One why each, before we meet. Yours is ${name}: ${y.ask.q}\n\nAnswer it here, then ask me one:`, note: mine ? "Your answer stays shut until theirs is written." : `${B.n} answers, then asks you one back. Open that link here.`, link: linkFor("w6", me, x.mg, y, x.try, x.p) });
 }
 function waitWhy(x, me, B) {
   const y = x.why, mine = y.asked && y.asked.a, screen = photoTop(faveKey(y.ask.f), faveLine(y.ask.f, `${B.n}'s`), [h("div", { class: "tight in ask" }, h("h1", null, y.ask.q), h("p", null, mine ? `You've both asked, and yours is sealed. Both answers open when ${B.n} has written theirs.` : `When ${B.n} has answered, it's your turn to be asked. Then both answers open together.`))],
@@ -3235,7 +3230,7 @@ function trySheet(screen, x, me, B) {
   if (done) y.told = true; y.sent = true; keepTry(x);
   sendSheet(screen, { title: done ? `Tell ${B.n}.` : `Send it to ${B.n}.`, head: done ? `I tried “${t}”` : `I'm trying “${t}”`, card: done ? HOW_WENT[y.how].pick + "." : y.theirs ? `And you're trying “${faveName(y.theirs)}”.` : "Now pick one of mine.", pics: [faveKey(y.mine)].concat(y.theirs ? [faveKey(y.theirs)] : []),
     text: done ? `${HOW_WENT[y.how].say(t)}\n\n${y.theirs && y.howTheirs === undefined ? `How's “${faveName(y.theirs)}” going?` : "See it here:"}` : y.theirs ? `I'm trying your “${t}”, and you're trying my “${faveName(y.theirs)}”. Tell me how it goes:` : `I'm trying your “${t}”. Now pick one of mine:`,
-    note: done ? `${B.n} sees how it went.` : y.theirs ? "When you've tried it, tell each other how it went." : `${B.n} picks one of yours, and sends it back.`, link: linkFor("r6", me, x.mg, null, y) });
+    note: done ? `${B.n} sees how it went.` : y.theirs ? "When you've tried it, tell each other how it went." : `${B.n} picks one of yours, and sends it back.`, link: linkFor("r6", me, x.mg, null, y, x.p) });
 }
 
 // One each, side by side, or yours alone until they've picked.
@@ -3299,9 +3294,10 @@ const Cloud = (() => {
   const queue = b => { if (!on) return; box.push(b); if (box.length > 40) box = box.slice(-40); put("ss.out", box); flush(); };
   let last = ""; const save = o => { const s = JSON.stringify(o); if (s === last) return; last = s; queue({ do: "save", ...o }); };
   const faves = p => p.w.map(w => ({ topic: WORLDS[w].name, faves: pinned(p, w).map(([b, k]) => k === null || !WORLDS[w].branches[b].l[k] ? WORLDS[w].branches[b].t : WORLDS[w].branches[b].l[k][0]) }));
-  const matched = x => { if (x && !turnOf(x)) save({ match: { name: x.p.n, score: score(withVisit(S.me, x), x.p).total } }); };
+  const matched = x => { if (x && !turnOf(x)) save({ match: { name: x.p.n, score: score(meWith(x), x.p).total } }); };
   return {
     on, flush,
+    mine: f => on && !!f && f === who.id,
     from: () => on ? `?f=${who.id}` : "",
     opened() { if (on) save({ stage: "opened" }); },
     // While you're picking: which topics, and how many boards are done.
@@ -3309,13 +3305,13 @@ const Cloud = (() => {
     signed(p) { if (on) save({ stage: "finished", name: p.n, topics: p.w.map(w => WORLDS[w].name), of: p.w.length, done: p.w.length, board: faves(p), code: linkFor("v6", p).split("#")[1] }); },
     sent() { if (on && S.me) save({ sent: true }); },
     // Your answers go to whoever sent you theirs, and the score is kept with your board.
-    result(x) { if (!on || !S.me) return; const to = Q.get("f"), l = readLink(location.hash); if (to && to !== who.id && l && l.kind === "v" && sameOne(l.p) === sameOne(x.p)) queue({ do: "tell", to, from: who.id, code: linkFor("r6", withVisit(S.me, x), x.mg).split("#")[1] }); matched(x); },
+    result(x) { if (!on || !S.me) return; const to = Q.get("f"), l = readLink(location.hash); if (to && to !== who.id && l && l.kind === "v" && sameOne(l.p) === sameOne(x.p)) queue({ do: "tell", to, from: who.id, code: linkFor("r6", meWith(x), x.mg, null, null, x.p).split("#")[1] }); matched(x); },
     matched,
     // Results that came in while you were away.
     async news() {
       if (!on || !S.me) return; const old = get("ss.seen") || []; let L; try { L = (await post({ do: "news", id: who.id, key: who.key })).news || []; } catch { return; }
       const fresh = L.filter(x => !old.includes(x.k)); if (!fresh.length || !S.me) return;
-      const recs = fresh.map(x => { const l = readLink(x.code); return l && l.kind !== "v" ? takeReply(l).rec : null; }).filter(Boolean);
+      const recs = fresh.map(x => { const l = readLink(x.code); return l && l.kind !== "v" ? takeReply(l, x.from).rec : null; }).filter(Boolean);
       put("ss.seen", old.concat(fresh.map(x => x.k)).slice(-300)); persist(); recs.forEach(matched);
       if (!recs.length || !["home", "mine", "cover"].includes(S.screen)) return;
       if (recs.length === 1) { S.view = { kind: "real", i: S.partners.indexOf(recs[0]) }; go("pair"); } else go("home");
@@ -3625,13 +3621,16 @@ function uncodeX(t, w) {
   for (const wi of w) { const n = parseInt(t[i++], 36); if (!(n >= 0)) return null; if (n) x[wi] = Array.from({ length: n }, () => { const v = [parseInt(t[i], 36), t[i + 1] === "z" ? null : parseInt(t[i + 1], 36)]; i += 2; return v; }); }
   return i === t.length ? x : null;
 }
-function linkFor(kind, p, guesses, why, tries) {
+// versus: the board these answers were matched with. It goes back with them, so the result is the same in any browser that opens it.
+function linkFor(kind, p, guesses, why, tries, versus) {
   const more = codeX(p), body = [more ? kind[0] + "7" : kind, code5(p), okFace(p.f) ? p.f : "zz", ...(kind[0] !== "v" ? [(guesses || []).map(b36).join("").padEnd(4, "z")] : []), hexOf(p.n.slice(0, 24)), hexOf((p.l || "").slice(0, 80)), ...(more ? [more] : []), ...(why ? [packWhy(why)] : []), ...(tries && (tries.mine || tries.theirs) ? [packTry(tries)] : [])].join("-");
-  return `${APP_URL}${kind[0] === "v" ? Cloud.from() : ""}#${body}-${sumCheck(body)}`;
+  return `${APP_URL}${kind[0] === "v" ? Cloud.from() : ""}#${body}-${sumCheck(body)}${versus ? "-b-" + linkFor("v6", without(versus)).split("#")[1] : ""}`;
 }
 const LINK_RE = /^([vrw][67])-([0-9a-z]{9,105})-(zz|[0-9ab][0-3])-(?:([0-9a-z]{4})-)?([0-9a-f]{2,192})-(x|[0-9a-f]{2,640})(?:-(e[0-9a-z]{2,600}))?(?:-(y[0-9a-z]{0,5400}))?(?:-(t[0-9a-z]{6}[0-2z]{2}))?-(\d{4})$/;
 function readLink(hash) {
-  const m = String(hash || "").replace(/^#/, "").match(LINK_RE);
+  const all = String(hash || "").replace(/^#/, ""), cut = all.indexOf("-b-"), yours = cut < 0 ? null : readLink(all.slice(cut + 3));
+  if (cut >= 0 && (!yours || yours.kind !== "v" || all[0] === "v")) return null;
+  const m = (cut < 0 ? all : all.slice(0, cut)).match(LINK_RE);
   if (!m || (m[1][0] !== "v") !== !!m[4] || (m[1][0] === "w") !== !!m[8] || (m[1][0] === "v" && m[9])) return null;
   const body = m[0].slice(0, -5);
   if (sumCheck(body) !== m[10] || (m[1][1] === "7") !== !!m[7]) return null;
@@ -3644,16 +3643,20 @@ function readLink(hash) {
   const why = m[8] ? unpackWhy(m[8]) : null; if (m[8] && !why) return null;
   const tries = m[9] ? unpackTry(m[9]) : null; if (m[9] && !tries) return null;
   const gs = m[1][0] !== "v" && /^[0-9a-z]{4}$/.test(m[4]) && /^[0-9a-f]{1,4}z*$/.test(m[4]) ? [...m[4].replace(/z/g, "")].map(c => parseInt(c, 36)) : null;
-  return { kind: m[1][0], p, guesses: gs, ...(why ? { why } : {}), ...(tries ? { tries } : {}) };
+  return { kind: m[1][0], p, guesses: gs, ...(yours ? { yours: yours.p } : {}), ...(why ? { why } : {}), ...(tries ? { tries } : {}) };
 }
 
 // The same person, whatever they visited: their answers and their name.
 const sameOne = p => code5(without(p)) + p.n;
 // Someone's answers came back, by link or by themselves: keep them with that person.
-function takeReply(L) {
-  const x = S.partners.find(x => x.remote && sameOne(x.p) === sameOne(L.p)), early = !x || !!turnOf(x), rec = x || { p: L.p, mg: null, tg: L.guesses, remote: "back" }; // early: no score seen yet, so that comes first
+const known = (p, from) => S.partners.find(x => x.remote && sameOne(x.p) === sameOne(p)) || (from && S.partners.find(x => x.remote && x.from === from)) || null;
+function takeReply(L, from) {
+  const x = known(L.p, from); if (x && from && !x.from) x.from = from;
+  if (x && sameOne(x.p) !== sameOne(L.p)) return { rec: x, early: false, news: false }; // the same phone, with a newer board: the first score stands
+  const early = !x || !!turnOf(x), rec = x || { p: L.p, me: L.yours || S.me, from: from || null, mg: null, tg: L.guesses, remote: "back" }; // early: no score seen yet, so that comes first
   if (!x) S.partners.unshift(rec);
   else {
+    if (x.loose && L.yours) { x.me = L.yours; delete x.loose; } // their reply says which of your boards it was: now both phones agree
     if (L.p.v === undefined || x.p.v === undefined) x.remote = "back"; // news from them: they have your answers now
     if (L.p.v !== undefined) x.p = L.p; else if (L.p.f) x.p.f = L.p.f;
     if (L.guesses) x.tg = L.guesses;
@@ -3668,14 +3671,17 @@ function openLink(hash) {
   S.oldLink = /^[vr][1-5]-/.test(clean);
   const L = readLink(clean);
   if (!L) { go("badlink"); return true; }
-  const x = S.me && S.partners.find(x => x.remote && sameOne(x.p) === sameOne(L.p));
   if (L.kind === "w" && !S.me) { S.whyElse = L; go("whyelse"); return true; }
+  // Their answer, opened in a browser that doesn't have your board, or by somebody else: ask, and the result opens here too.
+  if (L.kind === "r" && L.yours && (!S.me || S.me.n.trim().toLowerCase() !== L.yours.n.trim().toLowerCase())) { S.claim = L; go("claim"); return true; }
   if (L.kind !== "v" && S.me) {
     const { rec, early, news } = takeReply(L);
     persist(); Cloud.matched(rec); S.view = { kind: "real", i: S.partners.indexOf(rec) }; go(early || turnOf(rec) ? "pair" : L.why ? "why" : news ? "try" : "pair"); return true;
   }
-  // Their first link again, while one of you still has a visit to make: carry on from there.
-  if (x && turnOf(x)) { S.view = { kind: "real", i: S.partners.indexOf(x) }; go("pair"); return true; }
+  // Your own link, opened by you.
+  if (S.me && (sameOne(L.p) === sameOne(S.me) || Cloud.mine(linkFrom()))) { go("mine"); return true; }
+  // Their first link again, or a new one from the same phone: you two already have a score, or a visit still to make.
+  const x = S.me && known(L.p, linkFrom()); if (x) { S.view = { kind: "real", i: S.partners.indexOf(x) }; go("pair"); return true; }
   S.invite = { p: without(L.p) }; go("invite"); return true;
 }
 
